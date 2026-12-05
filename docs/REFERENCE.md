@@ -15,6 +15,7 @@
 | `sprites` | UI textures per variant. |
 | `evolutions` | New evolutions for species that aren't yours. |
 | `megas`, `megaAccessories` | Mega evolutions for your species (or for Cobblemon Bedrock ones, through `additions`), and the items that work as a Key Stone. See [Megas](#megas). |
+| `megaAnimation` | **API 4.** Your own mega evolution animation in battle. See [Mega animation](#mega-animation). |
 | `partyItems` | Your items that are used on a party Pokémon. See [Items used on a Pokémon](#items-used-on-a-pokémon). |
 | `npcs` | Trainers, merchants, nurses and people who talk. See [NPCs](#npcs). |
 | `zones` | Places with their own Pokémon, like your villages. See [Spawn zones](#spawn-zones). |
@@ -265,6 +266,7 @@ registerAddon({
 | `form` | The id of the mega form. |
 | `stones` | Item ids that trigger it, held by the Pokémon. They become holdable items. |
 | `ability` | Ability while mega evolved. Defaults to the form's first ability. |
+| `animation` | **API 4.** `{ durationMs, swapAtMs }`: this mega's own animation, overriding `megaAnimation`. See [Mega animation](#mega-animation). |
 
 **Cobblemon Bedrock doesn't provide a Key Stone**, so `megaAccessories` must
 list at least one of your items, with `minecraft:allow_off_hand`. The player
@@ -273,6 +275,63 @@ Pokémon holding the stone is out.
 
 Sprites for the mega form use its id like any other form:
 `"myaddon:voltrix|mega|0"`.
+
+### Mega animation
+
+**API 4** (Cobblemon Bedrock 1.8.15 or later). By default, the model just
+changes to the mega one. To play your own animation in battle (camera,
+particles, sounds), declare how long it lasts and when the model should
+change:
+
+```js
+registerAddon({
+  // …
+  megas: [{ species: "myaddon:voltrix", form: "mega", stones: ["myaddon:voltrite"] }],
+  megaAnimation: { durationMs: 10700, swapAtMs: 6200 },
+});
+
+onCobblemonEvent("mega_evolution", (e) => {
+  if (e.animationAddon !== "myaddon") return;
+  if (e.phase === "start") playMyAnimation(e.viewers, e.location);
+  else if (e.phase === "end" && e.interrupted) stopMyAnimation();
+});
+```
+
+| Field | Notes |
+| --- | --- |
+| `durationMs` | How long the whole animation lasts: 1000 to 15000 ms. The battle waits this long. |
+| `swapAtMs` | When the model changes to the mega one: 0 to `durationMs`. |
+| `appliesTo` | Only in `megaAnimation`. `"own"` (default): your `megas`. `"all"`: also other add-ons' megas that bring no animation of their own. |
+
+What happens when a Pokémon mega evolves:
+
+1. Cobblemon Bedrock sends [`mega_evolution`](#events) with `phase: "start"`
+   and stops moving the camera of everyone watching. The Pokémon still has
+   its normal model. Play your animation now.
+2. At `swapAtMs`, the model changes to the mega one: `phase: "swap"`, with
+   the `entityId` and `location` of the new entity.
+3. At `durationMs`, Cobblemon Bedrock sets its battle camera again and the
+   turn goes on: `phase: "end"`.
+
+Things to keep in mind:
+
+- **The timing is fixed when you register, on purpose.** The battle never
+  waits for a message from your add-on, so it can't get stuck if your script
+  fails. In PvP, both players wait the same.
+- **Cobblemon Bedrock plays nothing of its own** in between: no particles,
+  no sound, no cry. That's up to your animation.
+- **The camera.** For viewers with `battleCamera: true`, Cobblemon Bedrock
+  sets its own camera again at `durationMs`, and `end` reaches you a tick
+  later. Stop moving their camera a little before `durationMs` and **don't
+  clear it**, or they'll see their normal view for a moment. Viewers with
+  `battleCamera: false` use the basic camera: clear yours on them at `end`.
+- **If the battle ends midway**, `end` comes with `interrupted: true` (and
+  the model may not have changed): stop what you're doing.
+- **Who animates which mega:** the add-on that registered the mega wins,
+  first with that mega's `animation`, then with its `megaAnimation`. If it
+  has none, the first add-on registered with `appliesTo: "all"`. Check
+  `animationAddon` before playing.
+- With no animation from anyone, the mega looks as before.
 
 ## Items used on a Pokémon
 
@@ -501,6 +560,7 @@ except battle events, `player` (`{ id, name }`). `pokemon` is a summary:
 | `wild_spawned` | `player` (the one it spawned around, or the one fishing; `null` for a Poké Snack), `pokemon` (as in `nearby`, without `distance`) | **API 3.** One of Cobblemon Bedrock's spawners put a wild Pokémon in the world. Sent two ticks later, once its level and form are set. |
 | `fishing` | `player`, `stage` (`cast`, `approach`, `bite`, `end`), `rod`, `location`; `pokemon` on `bite`; `outcome` (`pokemon`, `item`, `nothing`, `escaped`, `cancelled`) and `item` on `end` | **API 3.** A player's fishing. See [Fishing](#fishing). |
 | `pokemon_encountered` | `player`, `via` (`battle`, `capture`, `scan`), `pokemon` (as in `nearby`, without `distance`) | **API 3.** A player came across a wild Pokémon: a battle with it started, a Poké Ball was thrown at it outside battle, or the Pokédex scanner registered it. Sent every time, not only the first; `pokemon.entryId` says which spawn entry it came from. |
+| `mega_evolution` | `phase` (`start`, `swap`, `end`), `kind`, `player` (the trainer), `viewers` (`{ id, name, battleCamera }`), `pokemon`, `megaForm`, `animationAddon`, `entityId`, `location` (`{ x, y, z, dimension }`), `durationMs`, `swapAtMs`; `interrupted` on `end` | **API 4.** A mega evolution in battle that plays an add-on's animation. See [Mega animation](#mega-animation). |
 
 **In a chat message**, every parameter of a `rawtext` must be an object: the
 level goes as `{ text: "10" }`. A bare number makes `sendMessage` fail with

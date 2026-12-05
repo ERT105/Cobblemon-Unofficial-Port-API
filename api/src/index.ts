@@ -81,7 +81,13 @@ export function registerAddon(def: AddonDefinition): CobblemonClient {
     if (def.spawn?.entries.length) sendPacket("spawn", "spawn", def.spawn);
     if (def.sprites && Object.keys(def.sprites).length) sendPacket("sprites", "sprites", def.sprites);
     if (def.evolutions && Object.keys(def.evolutions).length) sendPacket("evolutions", "evolutions", def.evolutions);
-    if (def.megas?.length) sendPacket("megas", "megas", { entries: def.megas, accessories: def.megaAccessories ?? [] });
+    if (def.megas?.length || def.megaAnimation) {
+      sendPacket("megas", "megas", {
+        entries: def.megas ?? [],
+        accessories: def.megaAccessories ?? [],
+        ...(def.megaAnimation ? { animation: def.megaAnimation } : {}),
+      });
+    }
     if (def.partyItems?.length) sendPacket("party_items", "party_items", { items: def.partyItems });
     // NPCs last: their teams can use the species and moves sent above.
     if (def.npcs && Object.keys(def.npcs).length) sendPacket("npcs", "npcs", def.npcs);

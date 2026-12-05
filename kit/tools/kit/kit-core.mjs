@@ -1051,8 +1051,8 @@ function estaTapada(cube, eje, todos) {
   }
   return false;
 }
-function tieneDelante(cube, eje, todos) {
-  const caja = cajaDe(cube);
+function tieneDelante(cube, eje, todos, sinGrosor = false) {
+  const caja = cajaDe(sinGrosor ? { ...cube, inflate: 0 } : cube);
   if (!caja) return null;
   let masCerca = null;
   const actual = typeof cube.inflate === "number" ? cube.inflate : 0;
@@ -1064,7 +1064,7 @@ function tieneDelante(cube, eje, todos) {
     if (!Array.isArray(otro.size) || !otro.size.some((x) => x === 0)) continue;
     const suyo = typeof otro.inflate === "number" ? otro.inflate : 0;
     if (suyo <= actual) continue;
-    const caja2 = cajaDe(otro);
+    const caja2 = cajaDe(sinGrosor ? { ...otro, inflate: 0 } : otro);
     if (!caja2) continue;
     if (Math.abs(caja.min[eje] - caja2.min[eje]) > STACK_DEPTH) continue;
     const solape = ejes.reduce(
@@ -1091,10 +1091,14 @@ function huecoConVecina(cube, eje, todos) {
   }
   return hueco;
 }
-function inflateFlatCubes(bones) {
+function inflateFlatCubes(bones, forzar = []) {
   const todos = [];
+  const forzados = /* @__PURE__ */ new Set();
   for (const bone of bones) {
-    for (const cube of bone.cubes ?? []) todos.push(cube);
+    for (const cube of bone.cubes ?? []) {
+      todos.push(cube);
+      if (bone.name && forzar.includes(bone.name)) forzados.add(cube);
+    }
   }
   let tocados = 0;
   for (const cube of todos) {
@@ -1104,7 +1108,7 @@ function inflateFlatCubes(bones) {
     if (eje < 0) continue;
     const actual = typeof cube.inflate === "number" ? cube.inflate : 0;
     if (actual >= 2 * FLAT_CUBE_INFLATE) continue;
-    if (estaTapada(cube, eje, todos)) continue;
+    if (!forzados.has(cube) && estaTapada(cube, eje, todos)) continue;
     const delante = tieneDelante(cube, eje, todos);
     if (delante !== null) {
       if (Math.abs(actual) >= GROSOR_MINIMO) continue;
@@ -1121,6 +1125,22 @@ function inflateFlatCubes(bones) {
       if (vecina / 2 < GROSOR_MINIMO) continue;
       grosor = Math.min(grosor, vecina / 2);
     }
+    cube.inflate = Number(grosor.toFixed(4));
+    tocados++;
+  }
+  for (const cube of todos) {
+    const size = cube.size;
+    if (!Array.isArray(size)) continue;
+    const eje = size.findIndex((x) => x === 0);
+    if (eje < 0) continue;
+    const actual = typeof cube.inflate === "number" ? cube.inflate : 0;
+    if (Math.abs(actual) >= GROSOR_MINIMO) continue;
+    let grosor = FLAT_CUBE_INFLATE;
+    const delante = tieneDelante(cube, eje, todos, true);
+    if (delante !== null) grosor = Math.min(grosor, delante / 2);
+    const vecina = huecoConVecina(cube, eje, todos);
+    if (vecina !== null) grosor = Math.min(grosor, vecina / 2);
+    if (grosor < GROSOR_MINIMO) continue;
     cube.inflate = Number(grosor.toFixed(4));
     tocados++;
   }
@@ -1160,7 +1180,7 @@ function sanitizeGeometry(data, speciesId) {
   }
   for (const geometry of data["minecraft:geometry"] ?? []) {
     quitarCarasDeDitto(geometry);
-    inflateFlatCubes(geometry.bones ?? []);
+    inflateFlatCubes(geometry.bones ?? [], FORZAR_GROSOR[geometry.description?.identifier ?? ""]);
   }
   ensureDefaultParticleLocators(data, speciesId);
   return data;
@@ -1168,7 +1188,7 @@ function sanitizeGeometry(data, speciesId) {
 function sanitizeGeometryJson(raw, speciesId) {
   return JSON.stringify(sanitizeGeometry(JSON.parse(raw), speciesId));
 }
-var GEO_ID_BODY, EYE_LOCATOR, DEFAULT_PARTICLE_LOCATORS, FLAT_CUBE_INFLATE, GROSOR_MINIMO, STACK_DEPTH, STACK_COVERAGE;
+var GEO_ID_BODY, EYE_LOCATOR, DEFAULT_PARTICLE_LOCATORS, FLAT_CUBE_INFLATE, GROSOR_MINIMO, STACK_DEPTH, STACK_COVERAGE, FORZAR_GROSOR;
 var init_sanitize_geometry = __esm({
   "tools/lib/sanitize-geometry.ts"() {
     init_copy_pokemon_particles();
@@ -1186,6 +1206,12 @@ var init_sanitize_geometry = __esm({
     GROSOR_MINIMO = 1e-3;
     STACK_DEPTH = 0.5;
     STACK_COVERAGE = 0.5;
+    FORZAR_GROSOR = {
+      "geometry.ledyba": ["shell_left", "shell_right"],
+      "geometry.ledyba_female": ["shell_left", "shell_right"],
+      "geometry.ledian": ["shell_left", "shell_right"],
+      "geometry.ledian_female": ["shell_left", "shell_right"]
+    };
   }
 });
 
@@ -1861,6 +1887,10 @@ var COBBLEMON_TAG_SELECTORS = {
   is_highlands: [{ any: ["meadow"] }],
   // --- Humedales ---
   is_swamp: [{ any: ["swamp", "mangrove_swamp"] }],
+  // El mod agrupa aquí los biomas con barro en el suelo. De su lista, el único
+  // que existe en vanilla es el manglar; los demás son de otros mods. Lo piden
+  // Clodsire y el Wooper de Paldea, que sin esto no salían en ninguna parte.
+  "has_block/mud": [{ any: ["mangrove_swamp"] }],
   is_river: [{ any: ["river"] }],
   is_freshwater: [{ any: ["river"] }],
   // --- Áridos ---
@@ -1937,6 +1967,12 @@ var COBBLEMON_TAG_SELECTORS = {
   is_wasteland: [{ any: ["nether_wastes"] }],
   is_soul_sand: [{ any: ["soulsand_valley"] }]
 };
+var VANILLA_BIOME_SELECTORS = {
+  mushroom_fields: { any: ["mooshroom_island"] },
+  snowy_beach: { all: ["beach", "cold"] },
+  sunflower_plains: { all: ["plains", "mutated"] },
+  frozen_river: { all: ["river", "frozen"] }
+};
 var COBBLEMON_TAG_TO_BEDROCK = Object.fromEntries(
   Object.entries(COBBLEMON_TAG_SELECTORS).map(([tag, selectors]) => [
     tag,
@@ -1989,6 +2025,11 @@ function mapCobblemonBiomes(biomes, options) {
       const mapped2 = NETHER_TAG_TO_BEDROCK[tag2];
       if (!mapped2) continue;
       for (const biome of mapped2) result.add(biome);
+      continue;
+    }
+    if (raw.startsWith("minecraft:")) {
+      const vanilla = VANILLA_BIOME_SELECTORS[raw.slice("minecraft:".length)];
+      if (vanilla) for (const b of [...vanilla.any ?? [], ...vanilla.all ?? []]) result.add(b);
       continue;
     }
     if (!raw.startsWith("#cobblemon:")) continue;
@@ -2046,6 +2087,11 @@ function mapCobblemonSelectors(biomes) {
     if (raw.startsWith("#c:")) {
       const tag2 = CONVENTIONAL_TAG_ALIASES[raw.slice("#c:".length)];
       if (tag2) for (const selector of COBBLEMON_TAG_SELECTORS[tag2] ?? []) push(selector, tag2);
+      continue;
+    }
+    if (raw.startsWith("minecraft:")) {
+      const vanilla = VANILLA_BIOME_SELECTORS[raw.slice("minecraft:".length)];
+      if (vanilla) push(vanilla, raw.slice("minecraft:".length));
       continue;
     }
     if (!raw.startsWith("#cobblemon:")) continue;
@@ -5456,7 +5502,7 @@ var EXTRA_BIOME_FALLBACKS = {
   "has_block/sand": ["desert"],
   "has_block/red_sand": ["mesa"]
 };
-var VANILLA_BIOME_SELECTORS = {
+var VANILLA_BIOME_SELECTORS2 = {
   "minecraft:ocean": { any: ["ocean"] },
   // Bedrock no tiene tag `deep_ocean`: los profundos llevan `deep` + `ocean`.
   "minecraft:deep_ocean": { all: ["ocean", "deep"] },
@@ -5526,7 +5572,7 @@ function biomeTagFilters(biomesRaw) {
     selectors.push({ any: [f.slice("#fake:".length)] });
   }
   for (const raw of real) {
-    const direct = VANILLA_BIOME_SELECTORS[raw];
+    const direct = VANILLA_BIOME_SELECTORS2[raw];
     if (direct) selectors.push(direct);
   }
   if (selectors.length === 0) {

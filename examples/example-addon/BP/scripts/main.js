@@ -44,7 +44,7 @@ import { BATTLE_CLIPS, LOCATORS } from "./battleData.js";
 
 /** Your namespace: the one of your entities and your species. */
 const ADDON = "ejemplo";
-const VERSION = "1.9.0";
+const VERSION = "1.11.0";
 
 const SPECIES = {
   id: "ejemplo:pikachu_surf",
@@ -206,6 +206,13 @@ const SPRITES = {
  * Stone, so this add-on brings a generic one just for testing.
  */
 const MEGAS = [{ species: "ejemplo:pikachu_surf", form: "mega", stones: ["ejemplo:surfite"], ability: "drizzle" }];
+
+/**
+ * API 4. Our own mega animation in battle: Cobblemon Bedrock waits 4 s, and
+ * changes the model at 2.5 s. What plays is in `onCobblemonEvent("mega_evolution")`
+ * below.
+ */
+const MEGA_ANIMATION = { durationMs: 4000, swapAtMs: 2500 };
 const MEGA_ACCESSORIES = ["ejemplo:key_stone"];
 
 /** Cobblemon Bedrock's Pikachu evolves into this one with a Water Stone. */
@@ -371,6 +378,7 @@ const cobblemon = registerAddon({
   evolutions: EVOLUTIONS,
   megas: MEGAS,
   megaAccessories: MEGA_ACCESSORIES,
+  megaAnimation: MEGA_ANIMATION,
   partyItems: PARTY_ITEMS,
   npcs: NPCS,
   buttons: BUTTONS,
@@ -379,6 +387,68 @@ const cobblemon = registerAddon({
 // The marker block: in a structure, it becomes the NPC when the chunk loads.
 // It must be registered now, while the script loads.
 cobblemon.npcMarker("ejemplo:npc_marker", NPC_MARKER, { tag: "example_village" });
+
+// Our mega animation (`megaAnimation` above): the camera circles the Pokémon,
+// water rises, and it bursts when the model changes. Cobblemon Bedrock stops
+// moving the camera of viewers with `battleCamera` until `end`, and then sets
+// its own back: we only clear it for those using the basic camera.
+const megaOrbits = new Map();
+onCobblemonEvent("mega_evolution", (e) => {
+  if (e.animationAddon !== ADDON) return;
+  const viewers = e.viewers
+    .map((v) => ({ player: world.getAllPlayers().find((p) => p.id === v.id), battleCamera: v.battleCamera }))
+    .filter((v) => v.player);
+  const dimension = e.location ? world.getDimension(e.location.dimension) : null;
+  const key = e.pokemon.uuid;
+
+  if (e.phase === "start" && e.location) {
+    const center = e.location;
+    // Stop moving the camera a little before `durationMs`: at that moment
+    // Cobblemon Bedrock sets its own again, and `end` arrives a tick later.
+    const lastStep = Math.floor((e.durationMs / 50 - 4) / 2);
+    let step = 0;
+    const orbit = system.runInterval(() => {
+      if (step > lastStep) {
+        system.clearRun(orbit);
+        return;
+      }
+      const angle = (step / 40) * Math.PI * 2;
+      for (const { player } of viewers) {
+        try {
+          player.camera.setCamera("minecraft:free", {
+            location: { x: center.x + Math.cos(angle) * 4, y: center.y + 1.8, z: center.z + Math.sin(angle) * 4 },
+            facingLocation: { x: center.x, y: center.y + 0.8, z: center.z },
+            easeOptions: { easeTime: 0.25 },
+          });
+        } catch {
+          // Camera not available for this player.
+        }
+      }
+      try {
+        dimension?.spawnParticle("minecraft:water_splash_particle_manual", { x: center.x, y: center.y + (step % 20) / 10, z: center.z });
+      } catch {
+        // Chunk unloading.
+      }
+      step++;
+    }, 2);
+    megaOrbits.set(key, orbit);
+    for (const { player } of viewers) player.playSound("beacon.activate");
+  } else if (e.phase === "swap" && e.location) {
+    try {
+      dimension?.spawnParticle("minecraft:huge_explosion_emitter", { x: e.location.x, y: e.location.y + 1, z: e.location.z });
+    } catch {
+      // Chunk unloading.
+    }
+    for (const { player } of viewers) player.playSound("random.explode", { volume: 0.6, pitch: 1.4 });
+  } else if (e.phase === "end") {
+    const orbit = megaOrbits.get(key);
+    if (orbit !== undefined) system.clearRun(orbit);
+    megaOrbits.delete(key);
+    for (const { player, battleCamera } of viewers) {
+      if (!battleCamera) player.camera.clear();
+    }
+  }
+});
 
 // Battles against our NPCs come with their id and tag.
 onCobblemonEvent("battle_end", (e) => {

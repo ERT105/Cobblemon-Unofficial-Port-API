@@ -128,6 +128,13 @@ function resolveCobblemonJavaRoot() {
     ].join("\n")
   );
 }
+function cobblemonData(relativePath) {
+  const rel = relativePath.split("\\").join("/");
+  const repo = resolveFromRoot(
+    path.join("recursos/cobblemon/common/src/main/resources", ...rel.split("/"))
+  );
+  return existsSync(repo) ? repo : cobblemonJava(rel);
+}
 function cobblemonJava(relativePath) {
   return path.join(resolveCobblemonJavaRoot(), ...relativePath.replace(/\\/g, "/").split("/"));
 }
@@ -264,18 +271,24 @@ function stdev(values) {
   const mean = values.reduce((a, b) => a + b, 0) / Math.max(values.length, 1);
   return Math.sqrt(values.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(values.length, 1));
 }
-var ASSET_ROOTS = [cobblemonJava("assets/cobblemon"), allTheMonsJava("assets/cobblemon")].filter(
-  (root) => typeof root === "string" && existsSync2(root)
-);
+var ASSET_ROOTS = [
+  cobblemonJava("assets/cobblemon"),
+  allTheMonsJava("assets/cobblemon"),
+  cobblemonData("resourcepacks/gyaradosjump/assets/cobblemon")
+].filter((root) => typeof root === "string" && existsSync2(root));
 async function speciesFolder(kind, speciesId) {
+  return (await speciesFolders(kind, speciesId))[0] ?? null;
+}
+async function speciesFolders(kind, speciesId) {
+  const found = [];
   for (const root of ASSET_ROOTS) {
     const dir = path2.join(root, "bedrock/pokemon", kind);
     if (!existsSync2(dir)) continue;
     for (const entry of await readdir(dir)) {
-      if (entry.replace(/^\d+_/, "") === speciesId) return path2.join(dir, entry);
+      if (entry.replace(/^\d+_/, "") === speciesId) found.push(path2.join(dir, entry));
     }
   }
-  return null;
+  return found;
 }
 async function readJson(file) {
   return JSON.parse((await readFile(file, "utf8")).replace(/^﻿/, ""));
@@ -299,11 +312,12 @@ async function tryReadJson(file) {
   }
 }
 async function resolveBaseAssets(speciesId, aspects = []) {
-  const resolverDir = await speciesFolder("resolvers", speciesId);
-  if (!resolverDir) return null;
-  const dex = path2.basename(resolverDir).split("_")[0];
+  const resolverDirs = await speciesFolders("resolvers", speciesId);
+  if (resolverDirs.length === 0) return null;
+  const dex = path2.basename(resolverDirs[0]).split("_")[0];
+  const resolverFiles = (await Promise.all(resolverDirs.map((dir) => jsonFiles(dir)))).flat();
   const resolvers = (await Promise.all(
-    (await jsonFiles(resolverDir)).map((f) => tryReadJson(f))
+    resolverFiles.map((f) => tryReadJson(f))
   )).filter((r) => r !== null);
   resolvers.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const wanted = new Set(aspects);

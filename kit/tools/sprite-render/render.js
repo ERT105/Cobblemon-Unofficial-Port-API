@@ -115,6 +115,36 @@ const QUERY = new Proxy(
   { get: (_, key) => (key === "anim_time" || key === "life_time" ? animTime : 0) }
 );
 
+/**
+ * Variables que el mod define en el juego y aquí no existen.
+ *
+ * Las de **factor de velocidad** (`sf`, `sf2`, `speed`) multiplican al tiempo:
+ * valen 1, porque a cero congelarían la animación. Cualquier otra vale 0, que
+ * es lo que vale una variable sin poner.
+ *
+ * **Antes no valían nada: reventaban.** Un identificador suelto es un
+ * `ReferenceError` dentro de la función, el `catch` devolvía 0 y la expresión
+ * **entera** se perdía. En una rotación eso es una postura un poco más recta y
+ * no se nota; en una **escala** es un hueso de tamaño cero, y así desapareció
+ * la campana de Frillish —su `water_idle` es la única pose de retrato que
+ * escala un hueso con `sf` junto con la de Wattrel—.
+ */
+const FREE_VARS = { sf: 1, sf2: 1, speed: 1 };
+
+/** Ámbito del `with`: lo conocido, y 0 para todo lo demás. */
+function molangScope() {
+  const base = { math: MATH, q: QUERY, query: QUERY, v: ZERO, variable: ZERO, t: ZERO, temp: ZERO, c: ZERO, context: ZERO };
+  return new Proxy(base, {
+    has: () => true,
+    get: (target, key) => {
+      if (key === Symbol.unscopables) return undefined;
+      if (key in target) return target[key];
+      return Object.prototype.hasOwnProperty.call(FREE_VARS, key) ? FREE_VARS[key] : 0;
+    },
+  });
+}
+
+const SCOPE = molangScope();
 const molangCache = new Map();
 
 function molang(expr) {
@@ -134,14 +164,16 @@ function molang(expr) {
       .replace(/^return\s+/, "")
       .replace(/;\s*$/, "");
     try {
-      fn = new Function("math", "q", "v", "t", "c", `"use strict"; return (${js});`);
+      // Sin `"use strict"` a propósito: hace falta `with` para que una variable
+      // que el mod define y aquí no exista se resuelva en vez de reventar.
+      fn = new Function("__scope", `with (__scope) { return (${js}); }`);
     } catch {
       fn = () => 0;
     }
     molangCache.set(src, fn);
   }
   try {
-    const value = Number(fn(MATH, QUERY, ZERO, ZERO, ZERO));
+    const value = Number(fn(SCOPE));
     return Number.isFinite(value) ? value : 0;
   } catch {
     return 0;

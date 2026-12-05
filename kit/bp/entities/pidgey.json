@@ -41,6 +41,10 @@
           "default": false,
           "client_sync": true
         },
+        "cooblemon:marked_prey": {
+          "type": "bool",
+          "default": false
+        },
         "cooblemon:form": {
           "type": "enum",
           "values": [
@@ -81,6 +85,31 @@
           "client_sync": true
         },
         "cooblemon:sleeping": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "cooblemon:herd_leader": {
+          "type": "bool",
+          "default": false
+        },
+        "cooblemon:herd_tag": {
+          "type": "int",
+          "range": [
+            0,
+            8
+          ],
+          "default": 0
+        },
+        "cooblemon:size": {
+          "type": "int",
+          "range": [
+            0,
+            4
+          ],
+          "default": 2
+        },
+        "cooblemon:ride_air": {
           "type": "bool",
           "default": false,
           "client_sync": true
@@ -211,15 +240,21 @@
         },
         "minecraft:behavior.follow_mob": {
           "priority": 2,
-          "search_range": 16,
-          "speed_multiplier": 1,
-          "stop_distance": 2,
+          "search_range": 24,
+          "speed_multiplier": 1.3,
+          "stop_distance": 4,
           "filters": {
             "all_of": [
               {
                 "test": "bool_property",
                 "subject": "self",
                 "domain": "cooblemon:alpha",
+                "value": false
+              },
+              {
+                "test": "bool_property",
+                "subject": "self",
+                "domain": "cooblemon:herd_leader",
                 "value": false
               },
               {
@@ -258,9 +293,9 @@
       "cooblemon:herd_follow": {
         "minecraft:behavior.follow_mob": {
           "priority": 2,
-          "search_range": 16,
-          "speed_multiplier": 1,
-          "stop_distance": 2,
+          "search_range": 24,
+          "speed_multiplier": 1.3,
+          "stop_distance": 4,
           "filters": {
             "all_of": [
               {
@@ -270,31 +305,171 @@
                 "value": false
               },
               {
-                "any_of": [
+                "test": "bool_property",
+                "subject": "self",
+                "domain": "cooblemon:herd_leader",
+                "value": false
+              },
+              {
+                "all_of": [
                   {
                     "test": "is_family",
                     "subject": "other",
-                    "value": "tranquill"
+                    "value": "pokemon"
                   },
                   {
-                    "test": "is_family",
+                    "test": "bool_property",
                     "subject": "other",
-                    "value": "staravia"
+                    "domain": "cooblemon:herd_leader",
+                    "value": true
                   },
                   {
-                    "test": "is_family",
-                    "subject": "other",
-                    "value": "pidgeotto"
-                  },
-                  {
-                    "test": "is_family",
-                    "subject": "other",
-                    "value": "unfezant"
-                  },
-                  {
-                    "test": "is_family",
-                    "subject": "other",
-                    "value": "pidgeot"
+                    "any_of": [
+                      {
+                        "all_of": [
+                          {
+                            "test": "int_property",
+                            "subject": "self",
+                            "domain": "cooblemon:herd_tag",
+                            "operator": "==",
+                            "value": 1
+                          },
+                          {
+                            "test": "int_property",
+                            "subject": "other",
+                            "domain": "cooblemon:herd_tag",
+                            "operator": "==",
+                            "value": 1
+                          }
+                        ]
+                      },
+                      {
+                        "all_of": [
+                          {
+                            "test": "int_property",
+                            "subject": "self",
+                            "domain": "cooblemon:herd_tag",
+                            "operator": "==",
+                            "value": 2
+                          },
+                          {
+                            "test": "int_property",
+                            "subject": "other",
+                            "domain": "cooblemon:herd_tag",
+                            "operator": "==",
+                            "value": 2
+                          }
+                        ]
+                      },
+                      {
+                        "all_of": [
+                          {
+                            "test": "int_property",
+                            "subject": "self",
+                            "domain": "cooblemon:herd_tag",
+                            "operator": "==",
+                            "value": 3
+                          },
+                          {
+                            "test": "int_property",
+                            "subject": "other",
+                            "domain": "cooblemon:herd_tag",
+                            "operator": "==",
+                            "value": 3
+                          }
+                        ]
+                      },
+                      {
+                        "all_of": [
+                          {
+                            "test": "int_property",
+                            "subject": "self",
+                            "domain": "cooblemon:herd_tag",
+                            "operator": "==",
+                            "value": 4
+                          },
+                          {
+                            "test": "int_property",
+                            "subject": "other",
+                            "domain": "cooblemon:herd_tag",
+                            "operator": "==",
+                            "value": 4
+                          }
+                        ]
+                      },
+                      {
+                        "all_of": [
+                          {
+                            "test": "int_property",
+                            "subject": "self",
+                            "domain": "cooblemon:herd_tag",
+                            "operator": "==",
+                            "value": 5
+                          },
+                          {
+                            "test": "int_property",
+                            "subject": "other",
+                            "domain": "cooblemon:herd_tag",
+                            "operator": "==",
+                            "value": 5
+                          }
+                        ]
+                      },
+                      {
+                        "all_of": [
+                          {
+                            "test": "int_property",
+                            "subject": "self",
+                            "domain": "cooblemon:herd_tag",
+                            "operator": "==",
+                            "value": 6
+                          },
+                          {
+                            "test": "int_property",
+                            "subject": "other",
+                            "domain": "cooblemon:herd_tag",
+                            "operator": "==",
+                            "value": 6
+                          }
+                        ]
+                      },
+                      {
+                        "all_of": [
+                          {
+                            "test": "int_property",
+                            "subject": "self",
+                            "domain": "cooblemon:herd_tag",
+                            "operator": "==",
+                            "value": 7
+                          },
+                          {
+                            "test": "int_property",
+                            "subject": "other",
+                            "domain": "cooblemon:herd_tag",
+                            "operator": "==",
+                            "value": 7
+                          }
+                        ]
+                      },
+                      {
+                        "all_of": [
+                          {
+                            "test": "int_property",
+                            "subject": "self",
+                            "domain": "cooblemon:herd_tag",
+                            "operator": "==",
+                            "value": 8
+                          },
+                          {
+                            "test": "int_property",
+                            "subject": "other",
+                            "domain": "cooblemon:herd_tag",
+                            "operator": "==",
+                            "value": 8
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               }
@@ -822,6 +997,266 @@
           "priority": 0
         }
       },
+      "cooblemon:order_attack": {
+        "minecraft:damage_sensor": {
+          "triggers": {
+            "cause": "fall",
+            "deals_damage": "no"
+          }
+        },
+        "minecraft:underwater_movement": {
+          "value": 0.28
+        },
+        "minecraft:environment_sensor": {
+          "triggers": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "in_water",
+                    "operator": "==",
+                    "value": true
+                  },
+                  {
+                    "test": "rider_count",
+                    "operator": "==",
+                    "value": 0
+                  },
+                  {
+                    "test": "bool_property",
+                    "domain": "cooblemon:in_water",
+                    "operator": "==",
+                    "value": false
+                  }
+                ]
+              },
+              "event": "cooblemon:flyer_enter_water"
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "in_water",
+                    "operator": "!=",
+                    "value": true
+                  },
+                  {
+                    "test": "rider_count",
+                    "operator": "==",
+                    "value": 0
+                  },
+                  {
+                    "test": "bool_property",
+                    "domain": "cooblemon:in_water",
+                    "operator": "==",
+                    "value": true
+                  }
+                ]
+              },
+              "event": "cooblemon:flyer_leave_water"
+            }
+          ]
+        },
+        "minecraft:movement": {
+          "value": 0.28
+        },
+        "minecraft:flying_speed": {
+          "value": 0.35
+        },
+        "minecraft:can_fly": {},
+        "minecraft:navigation.fly": {
+          "can_path_from_air": true,
+          "can_path_over_water": true,
+          "avoid_water": true,
+          "avoid_damage_blocks": true
+        },
+        "minecraft:movement.fly": {},
+        "minecraft:physics": {},
+        "minecraft:pushable": {
+          "is_pushable": true,
+          "is_pushable_by_piston": true
+        },
+        "minecraft:attack": {
+          "damage": 3
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 1,
+          "must_see": false,
+          "reselect_targets": true,
+          "within_radius": 24,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "pokemon"
+                  },
+                  {
+                    "test": "bool_property",
+                    "subject": "other",
+                    "domain": "cooblemon:marked_prey",
+                    "value": true
+                  }
+                ]
+              },
+              "max_dist": 24
+            }
+          ]
+        },
+        "minecraft:behavior.melee_attack": {
+          "priority": 2,
+          "speed_multiplier": 1.5,
+          "track_target": true,
+          "require_complete_path": false,
+          "reach_multiplier": 2,
+          "melee_fov": 360
+        },
+        "minecraft:behavior.look_at_target": {
+          "priority": 3,
+          "look_distance": 16
+        },
+        "minecraft:behavior.follow_owner": {
+          "priority": 5,
+          "speed_multiplier": 1.45,
+          "start_distance": 6,
+          "stop_distance": 2,
+          "can_teleport": false
+        },
+        "minecraft:behavior.teleport_to_owner": {
+          "priority": 4,
+          "cooldown": 1,
+          "filters": {
+            "all_of": [
+              {
+                "test": "owner_distance",
+                "operator": ">",
+                "value": 32
+              }
+            ]
+          }
+        },
+        "minecraft:behavior.float": {
+          "priority": 0
+        }
+      },
+      "cooblemon:order_retaliate": {
+        "minecraft:damage_sensor": {
+          "triggers": {
+            "cause": "fall",
+            "deals_damage": "no"
+          }
+        },
+        "minecraft:underwater_movement": {
+          "value": 0.28
+        },
+        "minecraft:environment_sensor": {
+          "triggers": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "in_water",
+                    "operator": "==",
+                    "value": true
+                  },
+                  {
+                    "test": "rider_count",
+                    "operator": "==",
+                    "value": 0
+                  },
+                  {
+                    "test": "bool_property",
+                    "domain": "cooblemon:in_water",
+                    "operator": "==",
+                    "value": false
+                  }
+                ]
+              },
+              "event": "cooblemon:flyer_enter_water"
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "in_water",
+                    "operator": "!=",
+                    "value": true
+                  },
+                  {
+                    "test": "rider_count",
+                    "operator": "==",
+                    "value": 0
+                  },
+                  {
+                    "test": "bool_property",
+                    "domain": "cooblemon:in_water",
+                    "operator": "==",
+                    "value": true
+                  }
+                ]
+              },
+              "event": "cooblemon:flyer_leave_water"
+            }
+          ]
+        },
+        "minecraft:movement": {
+          "value": 0.29750000000000004
+        },
+        "minecraft:flying_speed": {
+          "value": 0.35
+        },
+        "minecraft:can_fly": {},
+        "minecraft:navigation.fly": {
+          "can_path_from_air": true,
+          "can_path_over_water": true,
+          "avoid_water": true,
+          "avoid_damage_blocks": true
+        },
+        "minecraft:movement.fly": {},
+        "minecraft:physics": {},
+        "minecraft:pushable": {
+          "is_pushable": true,
+          "is_pushable_by_piston": true
+        },
+        "minecraft:attack": {
+          "damage": 3
+        },
+        "minecraft:behavior.hurt_by_target": {
+          "priority": 1
+        },
+        "minecraft:behavior.melee_attack": {
+          "priority": 3,
+          "speed_multiplier": 1.55,
+          "track_target": true,
+          "require_complete_path": false,
+          "reach_multiplier": 2,
+          "melee_fov": 360
+        },
+        "minecraft:behavior.move_towards_target": {
+          "priority": 4,
+          "speed_multiplier": 1.25,
+          "within_radius": 1.25
+        },
+        "minecraft:behavior.look_at_target": {
+          "priority": 5,
+          "look_distance": 16
+        },
+        "minecraft:behavior.float": {
+          "priority": 0
+        },
+        "minecraft:behavior.random_stroll": {
+          "priority": 7,
+          "speed_multiplier": 1.1333333333333335
+        },
+        "minecraft:behavior.random_fly": {
+          "priority": 6,
+          "speed_multiplier": 1.25,
+          "xz_dist": 12,
+          "y_dist": 6
+        }
+      },
       "cooblemon:asleep": {
         "minecraft:movement": {
           "value": 0
@@ -877,7 +1312,7 @@
       },
       "cooblemon:size_xs": {
         "minecraft:scale": {
-          "value": 0.672
+          "value": 0.616
         },
         "minecraft:collision_box": {
           "width": 0.5,
@@ -886,7 +1321,7 @@
       },
       "cooblemon:size_s": {
         "minecraft:scale": {
-          "value": 0.686
+          "value": 0.658
         },
         "minecraft:collision_box": {
           "width": 0.5,
@@ -895,7 +1330,7 @@
       },
       "cooblemon:size_l": {
         "minecraft:scale": {
-          "value": 0.714
+          "value": 0.742
         },
         "minecraft:collision_box": {
           "width": 0.5,
@@ -904,7 +1339,7 @@
       },
       "cooblemon:size_xl": {
         "minecraft:scale": {
-          "value": 0.728
+          "value": 0.784
         },
         "minecraft:collision_box": {
           "width": 0.5,
@@ -1158,18 +1593,93 @@
           {
             "slot": "slot.weapon.offhand",
             "drop_chance": 0
+          },
+          {
+            "slot": "slot.armor.feet",
+            "drop_chance": 0
           }
         ]
       }
     },
     "events": {
       "minecraft:entity_spawned": {
-        "add": {
-          "component_groups": [
-            "cooblemon:wild_behavior",
-            "cooblemon:body_scale"
-          ]
-        }
+        "sequence": [
+          {
+            "add": {
+              "component_groups": [
+                "cooblemon:wild_behavior"
+              ]
+            },
+            "remove": {
+              "component_groups": [
+                "cooblemon:size_xs",
+                "cooblemon:size_s",
+                "cooblemon:size_l",
+                "cooblemon:size_xl"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 0
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_xs"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 1
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_s"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 3
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_l"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 4
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_xl"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 2
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:body_scale"
+              ]
+            }
+          }
+        ]
       },
       "cooblemon:as_habitat_resident": {
         "add": {
@@ -1219,6 +1729,9 @@
           "component_groups": [
             "cooblemon:size_xs"
           ]
+        },
+        "set_property": {
+          "cooblemon:size": 0
         }
       },
       "cooblemon:size_s": {
@@ -1235,6 +1748,9 @@
           "component_groups": [
             "cooblemon:size_s"
           ]
+        },
+        "set_property": {
+          "cooblemon:size": 1
         }
       },
       "cooblemon:size_l": {
@@ -1251,6 +1767,9 @@
           "component_groups": [
             "cooblemon:size_l"
           ]
+        },
+        "set_property": {
+          "cooblemon:size": 3
         }
       },
       "cooblemon:size_xl": {
@@ -1267,6 +1786,9 @@
           "component_groups": [
             "cooblemon:size_xl"
           ]
+        },
+        "set_property": {
+          "cooblemon:size": 4
         }
       },
       "cooblemon:size_m": {
@@ -1282,6 +1804,9 @@
           "component_groups": [
             "cooblemon:body_scale"
           ]
+        },
+        "set_property": {
+          "cooblemon:size": 2
         }
       },
       "cooblemon:as_alpha": {
@@ -1314,19 +1839,82 @@
         }
       },
       "cooblemon:clear_alpha": {
-        "set_property": {
-          "cooblemon:alpha": false
-        },
-        "remove": {
-          "component_groups": [
-            "cooblemon:alpha_scale"
-          ]
-        },
-        "add": {
-          "component_groups": [
-            "cooblemon:body_scale"
-          ]
-        }
+        "sequence": [
+          {
+            "set_property": {
+              "cooblemon:alpha": false
+            },
+            "remove": {
+              "component_groups": [
+                "cooblemon:alpha_scale",
+                "cooblemon:size_xs",
+                "cooblemon:size_s",
+                "cooblemon:size_l",
+                "cooblemon:size_xl"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 0
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_xs"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 1
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_s"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 3
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_l"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 4
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_xl"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 2
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:body_scale"
+              ]
+            }
+          }
+        ]
       },
       "cooblemon:shoulder_start": {
         "add": {
@@ -1355,82 +1943,220 @@
         }
       },
       "cooblemon:make_companion": {
-        "remove": {
-          "component_groups": [
-            "cooblemon:wild_behavior",
-            "cooblemon:herd_follow",
-            "cooblemon:fof_hostile",
-            "cooblemon:fof_fleeing",
-            "cooblemon:fof_companion_defend",
-            "cooblemon:battle_frozen",
-            "cooblemon:alpha_scale",
-            "cooblemon:dynamax_grow_1",
-            "cooblemon:dynamax_grow_2",
-            "cooblemon:dynamax_grow_3",
-            "cooblemon:dynamax_grow_4",
-            "cooblemon:dynamax_grow_5",
-            "cooblemon:dynamax_grow_6",
-            "cooblemon:dynamax_grow_7",
-            "cooblemon:dynamax_grow_8",
-            "cooblemon:dynamax_scale",
-            "cooblemon:despawn_allowed",
-            "cooblemon:despawn_allowed_habitat",
-            "cooblemon:pasture_wander"
-          ]
-        },
-        "add": {
-          "component_groups": [
-            "cooblemon:companion_behavior",
-            "cooblemon:body_scale",
-            "cooblemon:owned_clock"
-          ],
-          "components": {
-            "minecraft:persistent": {}
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "cooblemon:wild_behavior",
+                "cooblemon:herd_follow",
+                "cooblemon:fof_hostile",
+                "cooblemon:fof_fleeing",
+                "cooblemon:fof_companion_defend",
+                "cooblemon:battle_frozen",
+                "cooblemon:alpha_scale",
+                "cooblemon:dynamax_grow_1",
+                "cooblemon:dynamax_grow_2",
+                "cooblemon:dynamax_grow_3",
+                "cooblemon:dynamax_grow_4",
+                "cooblemon:dynamax_grow_5",
+                "cooblemon:dynamax_grow_6",
+                "cooblemon:dynamax_grow_7",
+                "cooblemon:dynamax_grow_8",
+                "cooblemon:dynamax_scale",
+                "cooblemon:despawn_allowed",
+                "cooblemon:despawn_allowed_habitat",
+                "cooblemon:pasture_wander",
+                "cooblemon:size_xs",
+                "cooblemon:size_s",
+                "cooblemon:size_l",
+                "cooblemon:size_xl"
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:companion_behavior",
+                "cooblemon:owned_clock"
+              ],
+              "components": {
+                "minecraft:persistent": {}
+              }
+            },
+            "set_property": {
+              "cooblemon:is_wild": false,
+              "cooblemon:in_battle": false,
+              "cooblemon:herd_leader": false,
+              "cooblemon:herd_tag": 0
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 0
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_xs"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 1
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_s"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 3
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_l"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 4
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_xl"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 2
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:body_scale"
+              ]
+            }
           }
-        },
-        "set_property": {
-          "cooblemon:is_wild": false,
-          "cooblemon:in_battle": false
-        }
+        ]
       },
       "cooblemon:make_pastured": {
-        "remove": {
-          "component_groups": [
-            "cooblemon:wild_behavior",
-            "cooblemon:herd_follow",
-            "cooblemon:fof_hostile",
-            "cooblemon:fof_fleeing",
-            "cooblemon:fof_companion_defend",
-            "cooblemon:battle_frozen",
-            "cooblemon:alpha_scale",
-            "cooblemon:dynamax_grow_1",
-            "cooblemon:dynamax_grow_2",
-            "cooblemon:dynamax_grow_3",
-            "cooblemon:dynamax_grow_4",
-            "cooblemon:dynamax_grow_5",
-            "cooblemon:dynamax_grow_6",
-            "cooblemon:dynamax_grow_7",
-            "cooblemon:dynamax_grow_8",
-            "cooblemon:dynamax_scale",
-            "cooblemon:despawn_allowed",
-            "cooblemon:despawn_allowed_habitat"
-          ]
-        },
-        "add": {
-          "component_groups": [
-            "cooblemon:companion_behavior",
-            "cooblemon:body_scale",
-            "cooblemon:owned_clock",
-            "cooblemon:pasture_wander"
-          ],
-          "components": {
-            "minecraft:persistent": {}
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "cooblemon:wild_behavior",
+                "cooblemon:herd_follow",
+                "cooblemon:fof_hostile",
+                "cooblemon:fof_fleeing",
+                "cooblemon:fof_companion_defend",
+                "cooblemon:battle_frozen",
+                "cooblemon:alpha_scale",
+                "cooblemon:dynamax_grow_1",
+                "cooblemon:dynamax_grow_2",
+                "cooblemon:dynamax_grow_3",
+                "cooblemon:dynamax_grow_4",
+                "cooblemon:dynamax_grow_5",
+                "cooblemon:dynamax_grow_6",
+                "cooblemon:dynamax_grow_7",
+                "cooblemon:dynamax_grow_8",
+                "cooblemon:dynamax_scale",
+                "cooblemon:despawn_allowed",
+                "cooblemon:despawn_allowed_habitat",
+                "cooblemon:size_xs",
+                "cooblemon:size_s",
+                "cooblemon:size_l",
+                "cooblemon:size_xl"
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:companion_behavior",
+                "cooblemon:owned_clock",
+                "cooblemon:pasture_wander"
+              ],
+              "components": {
+                "minecraft:persistent": {}
+              }
+            },
+            "set_property": {
+              "cooblemon:is_wild": false,
+              "cooblemon:in_battle": false,
+              "cooblemon:herd_leader": false,
+              "cooblemon:herd_tag": 0
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 0
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_xs"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 1
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_s"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 3
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_l"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 4
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_xl"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 2
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:body_scale"
+              ]
+            }
           }
-        },
-        "set_property": {
-          "cooblemon:is_wild": false,
-          "cooblemon:in_battle": false
-        }
+        ]
       },
       "cooblemon:on_tame": {
         "remove": {
@@ -1633,24 +2359,87 @@
         }
       },
       "cooblemon:end_dynamax": {
-        "remove": {
-          "component_groups": [
-            "cooblemon:dynamax_grow_1",
-            "cooblemon:dynamax_grow_2",
-            "cooblemon:dynamax_grow_3",
-            "cooblemon:dynamax_grow_4",
-            "cooblemon:dynamax_grow_5",
-            "cooblemon:dynamax_grow_6",
-            "cooblemon:dynamax_grow_7",
-            "cooblemon:dynamax_grow_8",
-            "cooblemon:dynamax_scale"
-          ]
-        },
-        "add": {
-          "component_groups": [
-            "cooblemon:body_scale"
-          ]
-        }
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "cooblemon:dynamax_grow_1",
+                "cooblemon:dynamax_grow_2",
+                "cooblemon:dynamax_grow_3",
+                "cooblemon:dynamax_grow_4",
+                "cooblemon:dynamax_grow_5",
+                "cooblemon:dynamax_grow_6",
+                "cooblemon:dynamax_grow_7",
+                "cooblemon:dynamax_grow_8",
+                "cooblemon:dynamax_scale",
+                "cooblemon:size_xs",
+                "cooblemon:size_s",
+                "cooblemon:size_l",
+                "cooblemon:size_xl"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 0
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_xs"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 1
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_s"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 3
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_l"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 4
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_xl"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 2
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:body_scale"
+              ]
+            }
+          }
+        ]
       },
       "cooblemon:as_herd_follower": {
         "add": {
@@ -1664,6 +2453,21 @@
           "component_groups": [
             "cooblemon:herd_follow"
           ]
+        }
+      },
+      "cooblemon:become_herd_leader": {
+        "set_property": {
+          "cooblemon:herd_leader": true
+        },
+        "remove": {
+          "component_groups": [
+            "cooblemon:herd_follow"
+          ]
+        }
+      },
+      "cooblemon:clear_herd_leader": {
+        "set_property": {
+          "cooblemon:herd_leader": false
         }
       },
       "cooblemon:fall_asleep": {
@@ -1713,65 +2517,201 @@
             "cooblemon:fof_hostile",
             "cooblemon:fof_fleeing",
             "cooblemon:fof_companion_defend",
+            "cooblemon:order_attack",
+            "cooblemon:order_retaliate",
             "cooblemon:companion_behavior",
             "cooblemon:herd_follow"
           ]
         }
       },
       "cooblemon:end_battle": {
-        "remove": {
-          "component_groups": [
-            "cooblemon:battle_frozen",
-            "cooblemon:dynamax_grow_1",
-            "cooblemon:dynamax_grow_2",
-            "cooblemon:dynamax_grow_3",
-            "cooblemon:dynamax_grow_4",
-            "cooblemon:dynamax_grow_5",
-            "cooblemon:dynamax_grow_6",
-            "cooblemon:dynamax_grow_7",
-            "cooblemon:dynamax_grow_8",
-            "cooblemon:dynamax_scale",
-            "cooblemon:fof_hostile",
-            "cooblemon:fof_fleeing"
-          ]
-        },
-        "set_property": {
-          "cooblemon:in_battle": false
-        },
-        "add": {
-          "component_groups": [
-            "cooblemon:wild_behavior",
-            "cooblemon:body_scale"
-          ]
-        }
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "cooblemon:battle_frozen",
+                "cooblemon:dynamax_grow_1",
+                "cooblemon:dynamax_grow_2",
+                "cooblemon:dynamax_grow_3",
+                "cooblemon:dynamax_grow_4",
+                "cooblemon:dynamax_grow_5",
+                "cooblemon:dynamax_grow_6",
+                "cooblemon:dynamax_grow_7",
+                "cooblemon:dynamax_grow_8",
+                "cooblemon:dynamax_scale",
+                "cooblemon:fof_hostile",
+                "cooblemon:fof_fleeing",
+                "cooblemon:size_xs",
+                "cooblemon:size_s",
+                "cooblemon:size_l",
+                "cooblemon:size_xl"
+              ]
+            },
+            "set_property": {
+              "cooblemon:in_battle": false
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:wild_behavior"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 0
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_xs"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 1
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_s"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 3
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_l"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 4
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_xl"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 2
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:body_scale"
+              ]
+            }
+          }
+        ]
       },
       "cooblemon:end_battle_resume_hostile": {
-        "remove": {
-          "component_groups": [
-            "cooblemon:battle_frozen",
-            "cooblemon:dynamax_grow_1",
-            "cooblemon:dynamax_grow_2",
-            "cooblemon:dynamax_grow_3",
-            "cooblemon:dynamax_grow_4",
-            "cooblemon:dynamax_grow_5",
-            "cooblemon:dynamax_grow_6",
-            "cooblemon:dynamax_grow_7",
-            "cooblemon:dynamax_grow_8",
-            "cooblemon:dynamax_scale",
-            "cooblemon:wild_behavior",
-            "cooblemon:fof_fleeing",
-            "cooblemon:fof_hostile"
-          ]
-        },
-        "set_property": {
-          "cooblemon:in_battle": false
-        },
-        "add": {
-          "component_groups": [
-            "cooblemon:fof_hostile",
-            "cooblemon:body_scale"
-          ]
-        }
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "cooblemon:battle_frozen",
+                "cooblemon:dynamax_grow_1",
+                "cooblemon:dynamax_grow_2",
+                "cooblemon:dynamax_grow_3",
+                "cooblemon:dynamax_grow_4",
+                "cooblemon:dynamax_grow_5",
+                "cooblemon:dynamax_grow_6",
+                "cooblemon:dynamax_grow_7",
+                "cooblemon:dynamax_grow_8",
+                "cooblemon:dynamax_scale",
+                "cooblemon:wild_behavior",
+                "cooblemon:fof_fleeing",
+                "cooblemon:fof_hostile",
+                "cooblemon:size_xs",
+                "cooblemon:size_s",
+                "cooblemon:size_l",
+                "cooblemon:size_xl"
+              ]
+            },
+            "set_property": {
+              "cooblemon:in_battle": false
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:fof_hostile"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 0
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_xs"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 1
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_s"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 3
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_l"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 4
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:size_xl"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "cooblemon:size",
+              "value": 2
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:body_scale"
+              ]
+            }
+          }
+        ]
       },
       "cooblemon:fof_become_hostile": {
         "set_property": {
@@ -1815,6 +2755,7 @@
           "component_groups": [
             "cooblemon:fof_hostile",
             "cooblemon:fof_fleeing",
+            "cooblemon:order_retaliate",
             "cooblemon:wild_behavior"
           ]
         },
@@ -1840,6 +2781,51 @@
         "remove": {
           "component_groups": [
             "cooblemon:fof_companion_defend"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "cooblemon:companion_behavior"
+          ]
+        }
+      },
+      "cooblemon:order_retaliate": {
+        "set_property": {
+          "cooblemon:sleeping": false
+        },
+        "remove": {
+          "component_groups": [
+            "cooblemon:asleep",
+            "cooblemon:wild_behavior",
+            "cooblemon:battle_frozen",
+            "cooblemon:fof_fleeing",
+            "cooblemon:order_retaliate"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "cooblemon:order_retaliate"
+          ]
+        }
+      },
+      "cooblemon:order_attack_on": {
+        "remove": {
+          "component_groups": [
+            "cooblemon:companion_behavior",
+            "cooblemon:fof_companion_defend",
+            "cooblemon:order_attack"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "cooblemon:order_attack"
+          ]
+        }
+      },
+      "cooblemon:order_attack_off": {
+        "remove": {
+          "component_groups": [
+            "cooblemon:order_attack"
           ]
         },
         "add": {

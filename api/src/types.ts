@@ -198,6 +198,31 @@ export interface MegaDefinition {
   stones: string[];
   /** Ability while mega evolved. Defaults to the form's first ability. */
   ability?: string;
+  /**
+   * API 4. Your own animation for this mega, overriding `megaAnimation`.
+   * See {@link MegaAnimation}.
+   */
+  animation?: MegaAnimation;
+}
+
+/**
+ * API 4. Your own mega evolution animation in battle.
+ *
+ * When the mega happens, Cobblemon Bedrock sends `mega_evolution` with
+ * `phase: "start"`, stops moving the camera of everyone watching, and waits:
+ * at `swapAtMs` it changes the Pokémon to its mega model (`phase: "swap"`), and
+ * at `durationMs` it takes the camera back and the battle goes on
+ * (`phase: "end"`). Cobblemon Bedrock plays no particles, sound or cry of its
+ * own meanwhile: that's up to your animation.
+ *
+ * The timing is fixed when you register, on purpose: the battle never waits
+ * for a message from your add-on, so it can't get stuck if your script fails.
+ */
+export interface MegaAnimation {
+  /** How long the whole animation lasts, 1000–15000 ms. The battle waits this long. */
+  durationMs: number;
+  /** When the model changes to the mega one, from 0 to `durationMs`. */
+  swapAtMs: number;
 }
 
 /** Stat changes with Showdown's keys, from -6 to 6: `{ atk: 1, spe: -1 }`. */
@@ -277,6 +302,13 @@ export interface AddonDefinition {
    * Cobblemon Bedrock doesn't provide one, so your add-on must.
    */
   megaAccessories?: string[];
+  /**
+   * API 4. Your mega animation in battle (see {@link MegaAnimation}), for all
+   * your `megas` that don't set their own `animation`. With
+   * `appliesTo: "all"` it also plays for other add-ons' megas that bring no
+   * animation; if several add-ons offer one, the first registered wins.
+   */
+  megaAnimation?: MegaAnimation & { appliesTo?: "own" | "all" };
   /** Items used on a party Pokémon: you get `item_used` and apply the effect. */
   partyItems?: PartyItemDefinition[];
   /**
@@ -580,6 +612,42 @@ export interface CobblemonEvents {
    * (`pokemon` says which it is) and `end` (`outcome`: `pokemon`, `item`,
    * `nothing`, `escaped` or `cancelled`; `item` with an item).
    */
+  /**
+   * API 4. A mega evolution in battle that plays an add-on's animation (yours
+   * or another's: check `animationAddon`). Three phases:
+   *
+   * - `start`: play your animation now. The Pokémon still has its normal model.
+   * - `swap`: the model just changed to the mega one, at `swapAtMs`.
+   *   `entityId` and `location` are those of the new entity.
+   * - `end`: the battle goes on. With `interrupted: true` the battle ended
+   *   midway (and the model may not have changed): stop your animation.
+   *
+   * `viewers` are the players watching the battle. For those with
+   * `battleCamera: true`, Cobblemon Bedrock stops moving their camera from
+   * `start` to `end` and sets its own again at `end`: **don't clear their
+   * camera when you finish**, or they'll briefly see their normal view. Players
+   * with `battleCamera: false` use the basic camera: clear yours on them.
+   */
+  mega_evolution: {
+    api: number;
+    phase: "start" | "swap" | "end";
+    kind: BattleKind;
+    /** The trainer whose Pokémon mega evolves. */
+    player: PlayerRef | null;
+    viewers: Array<PlayerRef & { battleCamera: boolean }>;
+    pokemon: PokemonSummary;
+    /** The mega form id: `mega`, `mega_x`… */
+    megaForm: string | null;
+    /** The add-on whose animation plays. */
+    animationAddon: string;
+    /** The Pokémon's entity in battle, to find it with `world.getEntity`. */
+    entityId: string | null;
+    location: { x: number; y: number; z: number; dimension: string } | null;
+    durationMs: number;
+    swapAtMs: number;
+    /** Only on `end`. */
+    interrupted?: boolean;
+  };
   fishing: {
     api: number;
     player: PlayerRef;

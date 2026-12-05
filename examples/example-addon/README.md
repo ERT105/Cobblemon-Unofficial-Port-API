@@ -26,7 +26,7 @@ own.
 1. Zip `BP` and `RP` into a `.mcaddon` (or copy them to the game's
    development folders).
 2. Enable it in a world with Cobblemon Bedrock, **above** Cobblemon Bedrock.
-3. In the content log: `[ejemplo] registered in Cobblemon Bedrock (API 3)`.
+3. In the content log: `[ejemplo] registered in Cobblemon Bedrock (API 4)`.
 4. `/scriptevent cooblemon:debug.registry` to see the state.
 
 What should happen:
@@ -52,7 +52,7 @@ What should happen:
 | `/scriptevent ejemplo:heal` | Heals your party. |
 | `/scriptevent ejemplo:info` | Your party, your Pokédex totals and the wild Pokémon within 32 blocks. |
 | `/scriptevent ejemplo:items` | Gives you Surf Sodas (heal 40 HP, only if hurt) and Surf Charms (+1 level, only Surfing Pikachu). Use one looking at your Pokémon, or anywhere to choose from your party. |
-| `/scriptevent ejemplo:mega` | Gives you the test Key Stone and a Surfite, and a Surfing Pikachu already holding one. Put the Key Stone in your offhand and battle: the Mega button turns it into Mega Surfing Pikachu (green, Electric/Water, Drizzle). |
+| `/scriptevent ejemplo:mega` | Gives you the test Key Stone and a Surfite, and a Surfing Pikachu already holding one. Put the Key Stone in your offhand and battle: the Mega button turns it into Mega Surfing Pikachu (green, Electric/Water, Drizzle). **API 4:** it plays the example's own mega animation (`megaAnimation`): the camera circles it, water rises, and it bursts when the model changes, 4 s in all. Needs Cobblemon Bedrock 1.8.15. |
 | `/scriptevent ejemplo:npcs` | Three NPCs in front of you: Kai, a trainer with a greeting window and a team with its own levels; Marina, a nurse; and Nico, a shopkeeper who opens his shop straight away. Hit Kai or Marina and talk to them again: they won't. To try the marker, `/setblock ~2 ~ ~ ejemplo:npc_marker ["ejemplo:npc"=1]` turns into Marina. Needs Cobblemon Bedrock 1.8.13. |
 
 | `/scriptevent ejemplo:spawns` | **API 3.** What can spawn where you stand, bucket by bucket, with the chance of each. Needs Cobblemon Bedrock 1.8.14. |

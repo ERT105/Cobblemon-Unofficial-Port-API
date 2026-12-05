@@ -2,7 +2,7 @@
 import { system as system2, world as world2 } from "@minecraft/server";
 
 // packages/api/src/protocol.generated.ts
-var API_VERSION = 3;
+var API_VERSION = 4;
 var ApiEvents = {
   HELLO: "cooblemon:api.hello",
   PART: "cooblemon:api.part",
@@ -409,7 +409,13 @@ function registerAddon(def) {
     if (def.spawn?.entries.length) sendPacket("spawn", "spawn", def.spawn);
     if (def.sprites && Object.keys(def.sprites).length) sendPacket("sprites", "sprites", def.sprites);
     if (def.evolutions && Object.keys(def.evolutions).length) sendPacket("evolutions", "evolutions", def.evolutions);
-    if (def.megas?.length) sendPacket("megas", "megas", { entries: def.megas, accessories: def.megaAccessories ?? [] });
+    if (def.megas?.length || def.megaAnimation) {
+      sendPacket("megas", "megas", {
+        entries: def.megas ?? [],
+        accessories: def.megaAccessories ?? [],
+        ...def.megaAnimation ? { animation: def.megaAnimation } : {}
+      });
+    }
     if (def.partyItems?.length) sendPacket("party_items", "party_items", { items: def.partyItems });
     if (def.npcs && Object.keys(def.npcs).length) sendPacket("npcs", "npcs", def.npcs);
     if (def.buttons?.length) sendPacket("ui", "ui", { buttons: def.buttons });
