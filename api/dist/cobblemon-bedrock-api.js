@@ -2,7 +2,7 @@
 import { system as system2, world as world2 } from "@minecraft/server";
 
 // packages/api/src/protocol.generated.ts
-var API_VERSION = 4;
+var API_VERSION = 6;
 var ApiEvents = {
   HELLO: "cooblemon:api.hello",
   PART: "cooblemon:api.part",
@@ -15,6 +15,29 @@ var ApiEvents = {
   RESULT: "cooblemon:api.result"
 };
 var EVENT_PREFIX = "cooblemon:event.";
+
+// packages/api/src/types.ts
+var TERA_TYPES = [
+  "normal",
+  "fire",
+  "water",
+  "electric",
+  "grass",
+  "ice",
+  "fighting",
+  "poison",
+  "ground",
+  "flying",
+  "psychic",
+  "bug",
+  "rock",
+  "ghost",
+  "dragon",
+  "dark",
+  "steel",
+  "fairy",
+  "stellar"
+];
 
 // packages/api/src/chestScreen.ts
 import {
@@ -416,6 +439,20 @@ function registerAddon(def) {
         ...def.megaAnimation ? { animation: def.megaAnimation } : {}
       });
     }
+    if (def.teraAccessories?.length) {
+      sendPacket("tera", "tera", {
+        accessories: def.teraAccessories,
+        ...def.teraAnimation ? { animation: def.teraAnimation } : {}
+      });
+    }
+    if (def.dynamaxAccessories?.length) {
+      sendPacket("dynamax", "dynamax", {
+        accessories: def.dynamaxAccessories,
+        ...def.dynamaxSpots ? { spots: def.dynamaxSpots } : {},
+        ...def.dynamaxAnimation ? { animation: def.dynamaxAnimation } : {},
+        ...def.gigantamax?.length ? { gigantamax: def.gigantamax } : {}
+      });
+    }
     if (def.partyItems?.length) sendPacket("party_items", "party_items", { items: def.partyItems });
     if (def.npcs && Object.keys(def.npcs).length) sendPacket("npcs", "npcs", def.npcs);
     if (def.buttons?.length) sendPacket("ui", "ui", { buttons: def.buttons });
@@ -506,6 +543,7 @@ function registerAddon(def) {
     fishingTable: (player, bucket) => query("fishing_table", { player: playerId(player), bucket }),
     sprites: (pokemon) => query("sprites", { pokemon }),
     itemInfo: (ids) => query("item_info", { ids }),
+    battleGimmicks: (player) => query("battle_gimmicks", { player: playerId(player) }),
     spawnEntries: async (species) => {
       const ids = [];
       let offset = 0;
@@ -593,6 +631,7 @@ export {
   CHEST_EMPTY_ITEM,
   CHEST_EMPTY_NAME,
   CHEST_SLOT_ITEM,
+  TERA_TYPES,
   closeChestScreen,
   hasOpenChestScreen,
   onCobblemonEvent,

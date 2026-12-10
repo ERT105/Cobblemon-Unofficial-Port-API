@@ -127,6 +127,24 @@
           "type": "bool",
           "default": true,
           "client_sync": true
+        },
+        "cooblemon:tera_type": {
+          "type": "int",
+          "range": [
+            0,
+            19
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "cooblemon:tera_flash": {
+          "type": "float",
+          "range": [
+            0.0,
+            1.0
+          ],
+          "default": 0.0,
+          "client_sync": true
         }
       }
     },

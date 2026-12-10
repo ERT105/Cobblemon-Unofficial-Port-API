@@ -23,6 +23,7 @@ import { existsSync, mkdirSync, readdirSync } from "node:fs";
 
 // bp/src/config/retiredFeatures.ts
 var TERA_FEATURE = true;
+var TERA_PORT_ITEMS = false;
 var MEGA_SHOWDOWN_COMPONENT_IDS = [
   // Bloques.
   "cooblemon:rotom_appliance",
@@ -33,10 +34,11 @@ var MEGA_SHOWDOWN_COMPONENT_IDS = [
   "cooblemon:max_mushroom",
   "cooblemon:max_soup",
   "cooblemon:dynamax_candy",
-  // El de los fragmentos solo sigue aquí si la Teracristalización está
-  // apagada: es suyo, no de Mega Showdown, y con la mecánica encendida tiene
-  // que registrarse o usar un fragmento no haría nada.
-  ...TERA_FEATURE ? [] : ["cooblemon:tera_shard"],
+  // El de los fragmentos solo sigue aquí si el port no genera los objetos de
+  // la Teracristalización: es suyo, no de Mega Showdown, y con los fragmentos
+  // en el paquete tiene que registrarse o usar uno no haría nada. Desde 1.8.16
+  // los fragmentos son de Cobblemon Plus.
+  ...TERA_FEATURE && TERA_PORT_ITEMS ? [] : ["cooblemon:tera_shard"],
   // La bolsa sí se queda fuera: su modelo venía de Mega Showdown y no se
   // genera ningún objeto que la use.
   "cooblemon:tera_pouch",

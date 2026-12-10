@@ -14,10 +14,11 @@ var __export = (target, all) => {
 };
 
 // bp/src/config/retiredFeatures.ts
-var TERA_FEATURE, MEGA_SHOWDOWN_COMPONENT_IDS;
+var TERA_FEATURE, TERA_PORT_ITEMS, MEGA_SHOWDOWN_COMPONENT_IDS;
 var init_retiredFeatures = __esm({
   "bp/src/config/retiredFeatures.ts"() {
     TERA_FEATURE = true;
+    TERA_PORT_ITEMS = false;
     MEGA_SHOWDOWN_COMPONENT_IDS = [
       // Bloques.
       "cooblemon:rotom_appliance",
@@ -28,10 +29,11 @@ var init_retiredFeatures = __esm({
       "cooblemon:max_mushroom",
       "cooblemon:max_soup",
       "cooblemon:dynamax_candy",
-      // El de los fragmentos solo sigue aquí si la Teracristalización está
-      // apagada: es suyo, no de Mega Showdown, y con la mecánica encendida tiene
-      // que registrarse o usar un fragmento no haría nada.
-      ...TERA_FEATURE ? [] : ["cooblemon:tera_shard"],
+      // El de los fragmentos solo sigue aquí si el port no genera los objetos de
+      // la Teracristalización: es suyo, no de Mega Showdown, y con los fragmentos
+      // en el paquete tiene que registrarse o usar uno no haría nada. Desde 1.8.16
+      // los fragmentos son de Cobblemon Plus.
+      ...TERA_FEATURE && TERA_PORT_ITEMS ? [] : ["cooblemon:tera_shard"],
       // La bolsa sí se queda fuera: su modelo venía de Mega Showdown y no se
       // genera ningún objeto que la use.
       "cooblemon:tera_pouch",
@@ -4166,7 +4168,7 @@ var ITEM_BLOCK_ALIAS = {
   x_special_attack: "x_sp_atk",
   x_special_defence: "x_sp_def"
 };
-var EXTRA = ["relic_coin_sack"];
+var EXTRA = ["relic_coin_sack", "metronome"];
 function leerEtiqueta() {
   const file = cobblemonJava("data/cobblemon/tags/item/item_blocks.json");
   const tag = JSON.parse(readFileSync(file, "utf8"));
@@ -5753,7 +5755,23 @@ function mapOutputState(state) {
   return out;
 }
 var GIMMIGHOUL_CHEST = "cobblemon:gimmighoul_chest";
-var GIMMIGHOUL_CHEST_LOOT = "cobblemon:ruins/gilded_chests/ruins";
+function gimmighoulChestRule(rule) {
+  const input = rule.input_predicate ?? {};
+  const state = input.block_state ?? {};
+  const from = mapJavaBlockState(String(state.Name ?? ""), state.Properties ?? {});
+  const facing = from.states["minecraft:cardinal_direction"];
+  if (String(input.predicate_type ?? "") !== "minecraft:random_blockstate_match" || typeof facing !== "string") {
+    return null;
+  }
+  return {
+    input_predicate: {
+      predicate_type: "minecraft:random_blockstate_match",
+      block_state: { name: from.name, states: { "minecraft:cardinal_direction": facing } },
+      probability: typeof input.probability === "number" ? input.probability : 1
+    },
+    output_state: { name: "cooblemon:gimmighoul_chest", states: { "minecraft:cardinal_direction": facing } }
+  };
+}
 function javaProcessorListToBedrock(relativeId, java, namespace = "cobblemon") {
   const identifier = remapStructureRef(`${namespace}:${relativeId.replace(/\\/g, "/")}`);
   const processorsIn = Array.isArray(java.processors) ? java.processors : [];
@@ -5763,6 +5781,11 @@ function javaProcessorListToBedrock(relativeId, java, namespace = "cobblemon") {
     if (type === "minecraft:rule") {
       const rules = [];
       for (const rule of proc.rules ?? []) {
+        if (String(rule.output_state?.Name ?? "") === GIMMIGHOUL_CHEST) {
+          const gimmighoul = gimmighoulChestRule(rule);
+          if (gimmighoul) rules.push(gimmighoul);
+          continue;
+        }
         const input = rule.input_predicate ?? {};
         const predType = String(input.predicate_type ?? "");
         let input_predicate = null;
@@ -5774,7 +5797,13 @@ function javaProcessorListToBedrock(relativeId, java, namespace = "cobblemon") {
           };
         } else if (predType === "minecraft:random_blockstate_match") {
           const bs = input.block_state ?? {};
-          input_predicate = {
+          const from = mapJavaBlockState(String(bs.Name ?? ""), bs.Properties ?? {});
+          const facing = from.states["minecraft:cardinal_direction"];
+          input_predicate = from.name === "minecraft:chest" && typeof facing === "string" ? {
+            predicate_type: "minecraft:random_blockstate_match",
+            block_state: { name: from.name, states: { "minecraft:cardinal_direction": facing } },
+            probability: typeof input.probability === "number" ? input.probability : 1
+          } : {
             predicate_type: "minecraft:random_block_match",
             block: remapBlockId(String(bs.Name ?? "minecraft:air")),
             probability: typeof input.probability === "number" ? input.probability : 1
@@ -5782,17 +5811,20 @@ function javaProcessorListToBedrock(relativeId, java, namespace = "cobblemon") {
         }
         const output = mapOutputState(rule.output_state);
         if (!input_predicate || !output) continue;
-        if (input_predicate.block === output.name && output.name === "minecraft:chest") {
-          delete output.states;
+        const inputFacing = input_predicate.block_state?.states;
+        if (output.name === "minecraft:chest") {
+          if (inputFacing) {
+            output.states = { "minecraft:cardinal_direction": inputFacing["minecraft:cardinal_direction"] };
+          } else if (input_predicate.block === output.name) {
+            delete output.states;
+          }
         }
         const outRule = {
           input_predicate,
           output_state: output
         };
         const bem = rule.block_entity_modifier;
-        let lootRef = bem && String(bem.type ?? "").includes("append_loot") ? String(bem.loot_table ?? "") : "";
-        const outputName = String(rule.output_state?.Name ?? "");
-        if (!lootRef && outputName === GIMMIGHOUL_CHEST) lootRef = GIMMIGHOUL_CHEST_LOOT;
+        const lootRef = bem && String(bem.type ?? "").includes("append_loot") ? String(bem.loot_table ?? "") : "";
         if (lootRef) {
           const loot = remapLootTableRef(lootRef);
           if (loot) {

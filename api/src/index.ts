@@ -88,6 +88,20 @@ export function registerAddon(def: AddonDefinition): CobblemonClient {
         ...(def.megaAnimation ? { animation: def.megaAnimation } : {}),
       });
     }
+    if (def.teraAccessories?.length) {
+      sendPacket("tera", "tera", {
+        accessories: def.teraAccessories,
+        ...(def.teraAnimation ? { animation: def.teraAnimation } : {}),
+      });
+    }
+    if (def.dynamaxAccessories?.length) {
+      sendPacket("dynamax", "dynamax", {
+        accessories: def.dynamaxAccessories,
+        ...(def.dynamaxSpots ? { spots: def.dynamaxSpots } : {}),
+        ...(def.dynamaxAnimation ? { animation: def.dynamaxAnimation } : {}),
+        ...(def.gigantamax?.length ? { gigantamax: def.gigantamax } : {}),
+      });
+    }
     if (def.partyItems?.length) sendPacket("party_items", "party_items", { items: def.partyItems });
     // NPCs last: their teams can use the species and moves sent above.
     if (def.npcs && Object.keys(def.npcs).length) sendPacket("npcs", "npcs", def.npcs);
@@ -190,6 +204,7 @@ export function registerAddon(def: AddonDefinition): CobblemonClient {
     fishingTable: (player, bucket) => query("fishing_table", { player: playerId(player), bucket }),
     sprites: (pokemon) => query("sprites", { pokemon }),
     itemInfo: (ids) => query("item_info", { ids }),
+    battleGimmicks: (player) => query("battle_gimmicks", { player: playerId(player) }),
     spawnEntries: async (species) => {
       // Por páginas: la lista entera no cabe en un mensaje.
       const ids: string[] = [];

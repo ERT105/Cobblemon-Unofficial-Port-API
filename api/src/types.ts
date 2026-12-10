@@ -225,6 +225,95 @@ export interface MegaAnimation {
   swapAtMs: number;
 }
 
+/**
+ * API 5. The Tera types, in the order of the `cooblemon:tera_type` entity
+ * property: index 0 here is property value 1 (`normal`), and so on up to
+ * `stellar` (19). Property value 0 means not terastallized. This order never
+ * changes.
+ */
+export const TERA_TYPES = [
+  "normal",
+  "fire",
+  "water",
+  "electric",
+  "grass",
+  "ice",
+  "fighting",
+  "poison",
+  "ground",
+  "flying",
+  "psychic",
+  "bug",
+  "rock",
+  "ghost",
+  "dragon",
+  "dark",
+  "steel",
+  "fairy",
+  "stellar",
+] as const;
+
+export type TeraType = (typeof TERA_TYPES)[number];
+
+/**
+ * API 5. Your Terastallization animation in battle. Same rules as
+ * {@link MegaAnimation}: 1000–15000 ms, fixed when you register, the battle
+ * waits that long and gives you the camera of the players watching.
+ *
+ * At `swapAtMs` Cobblemon Bedrock sets the Pokémon's `cooblemon:tera_type`
+ * property and the crystal look appears.
+ */
+export interface TeraAnimation {
+  /** How long the whole animation lasts, 1000–15000 ms. */
+  durationMs: number;
+  /** When the crystal look appears, from 0 to `durationMs`. */
+  swapAtMs: number;
+}
+
+/**
+ * API 6. Your Dynamax animation in battle. Same rules as
+ * {@link MegaAnimation}: 1000–15000 ms, fixed when you register, the battle
+ * waits that long and gives you the camera of the players watching.
+ *
+ * At `swapAtMs` the Pokémon starts to grow (Cobblemon Bedrock does that, in
+ * about 2 s); a Gigantamax one changes to its G-Max model first.
+ */
+export interface DynamaxAnimation {
+  /** How long the whole animation lasts, 1000–15000 ms. */
+  durationMs: number;
+  /** When it starts to grow, from 0 to `durationMs`. */
+  swapAtMs: number;
+}
+
+/** API 6. Blocks a player must be near to dynamax (your Power Spot). */
+export interface DynamaxSpots {
+  /** Your block ids. */
+  blocks: string[];
+  /** Blocks from the center of the battle, 1–12. Default 8. */
+  radius?: number;
+}
+
+/**
+ * API 6. A Gigantamax Pokémon. For one of your species, or a Cobblemon
+ * Bedrock one whose form you added with `additions`.
+ *
+ * You don't need this to give a model to the 33 Gigantamax Pokémon Cobblemon
+ * Bedrock already knows (Charizard, Pikachu…): add a form named `gmax` to
+ * them with `additions` (`gmax_rapid` for Rapid Strike Urshifu) and it's
+ * used. Use this to make another species Gigantamax, or to change the G-Max
+ * move of one.
+ */
+export interface GigantamaxDefinition {
+  /** `myaddon:voltrix`, or a Cobblemon Bedrock species. */
+  species: string;
+  /** The form with the G-Max model, usually `battleOnly: true`. */
+  form: string;
+  /** One of Cobblemon Bedrock's G-Max moves: `gmaxvoltcrash`, `gmaxwildfire`… Its effect comes with it. */
+  move: string;
+  /** Moves of this type become the G-Max move. Defaults to the type it has in the games. */
+  moveType?: string;
+}
+
 /** Stat changes with Showdown's keys, from -6 to 6: `{ atk: 1, spe: -1 }`. */
 export type Boosts = Partial<Record<"atk" | "def" | "spa" | "spd" | "spe" | "accuracy" | "evasion", number>>;
 
@@ -309,6 +398,46 @@ export interface AddonDefinition {
    * animation; if several add-ons offer one, the first registered wins.
    */
   megaAnimation?: MegaAnimation & { appliesTo?: "own" | "all" };
+  /**
+   * API 5. Item ids that let a player terastallize, held in the offhand.
+   * Cobblemon Bedrock keeps the battle side of Terastallization (Tera types,
+   * STAB, Tera Blast, Ogerpon, Terapagos) but has no Tera Orb of its own:
+   * **the Tera button only shows up if an add-on registers this**.
+   */
+  teraAccessories?: string[];
+  /**
+   * API 5. Your Terastallization animation in battle (see
+   * {@link TeraAnimation}). Needs `teraAccessories`. If several add-ons
+   * bring one, the first registered wins. Without any, Cobblemon Bedrock
+   * plays a short one of its own (a close-up and the cry, about 2.5 s) and
+   * still sends the `terastallization` events.
+   */
+  teraAnimation?: TeraAnimation;
+  /**
+   * API 6. Item ids that let a player dynamax, held in the offhand (a
+   * Dynamax Band). Cobblemon Bedrock keeps the battle side of Dynamax and
+   * Gigantamax (HP by Dynamax Level, three turns, Max Moves and G-Max moves
+   * with their effects) and makes the Pokémon grow, but has no band, clouds
+   * or sounds: **the Dynamax button only shows up if an add-on registers
+   * this**.
+   */
+  dynamaxAccessories?: string[];
+  /**
+   * API 6. Where players can dynamax. If any add-on registers spots, a
+   * player needs one of those blocks near the battle; if none does, they can
+   * dynamax anywhere. Needs `dynamaxAccessories`.
+   */
+  dynamaxSpots?: DynamaxSpots;
+  /**
+   * API 6. Your Dynamax animation in battle (see {@link DynamaxAnimation}).
+   * Needs `dynamaxAccessories`. If several add-ons bring one, the first
+   * registered wins. Without any, Cobblemon Bedrock plays a short one of its
+   * own (the growth, a close-up and the cry, about 3 s) and still sends the
+   * `dynamax` events.
+   */
+  dynamaxAnimation?: DynamaxAnimation;
+  /** API 6. More Gigantamax Pokémon (see {@link GigantamaxDefinition}). Needs `dynamaxAccessories`. */
+  gigantamax?: GigantamaxDefinition[];
   /** Items used on a party Pokémon: you get `item_used` and apply the effect. */
   partyItems?: PartyItemDefinition[];
   /**
@@ -552,6 +681,16 @@ export interface PokemonSummary {
   ball: string | null;
   /** The tag an add-on gave it with `spawn` or `give`, or `null`. */
   tag: string | null;
+  /** API 5. Its Tera type: one of {@link TERA_TYPES}. Missing with an older Cobblemon Bedrock. */
+  teraType?: TeraType;
+  /** API 5. Whether it's terastallized right now, in a battle. */
+  terastallized?: boolean;
+  /** API 6. Dynamax Level, 0–10: how much its HP grows when it dynamaxes. */
+  dynamaxLevel?: number;
+  /** API 6. Whether it has the Gigantamax Factor. Without it, a Gigantamax species only dynamaxes. */
+  gigantamaxFactor?: boolean;
+  /** API 6. Whether it's dynamaxed right now, in a battle. */
+  dynamaxed?: boolean;
 }
 
 export type BattleKind = "wild" | "trainer" | "raid" | "pvp";
@@ -648,6 +787,87 @@ export interface CobblemonEvents {
     /** Only on `end`. */
     interrupted?: boolean;
   };
+  /**
+   * API 5. Terastallization in battle. Four phases:
+   *
+   * - `start`: play your animation now (`animationAddon` says whose plays;
+   *   `null` is Cobblemon Bedrock's short one).
+   * - `swap`: at `swapAtMs`, Cobblemon Bedrock set `cooblemon:tera_type` on
+   *   `entityId` and the crystal look is on.
+   * - `end`: the battle goes on. `interrupted: true` if the battle ended midway.
+   * - `lost`: the Pokémon is no longer terastallized. `reason` is
+   *   `battle_end`, `fainted` or `recalled` (back to its Ball). Cobblemon
+   *   Bedrock has already set `cooblemon:tera_type` and `cooblemon:tera_flash`
+   *   to 0, and **the entity may be gone right after** (a recalled Pokémon,
+   *   a trainer's puppet): use `location` for a shatter effect. The battle
+   *   doesn't wait for it and the camera isn't yours.
+   *
+   * Camera rules for `start` to `end` are the same as in `mega_evolution`.
+   * `cooblemon:tera_flash` (float 0–1) is yours: Cobblemon Bedrock only
+   * resets it on `lost`.
+   */
+  terastallization: {
+    api: number;
+    phase: "start" | "swap" | "end" | "lost";
+    kind: BattleKind | string;
+    /** The trainer whose Pokémon terastallizes. */
+    player: PlayerRef | null;
+    /** Not on `lost`. */
+    viewers?: Array<PlayerRef & { battleCamera: boolean }>;
+    pokemon: PokemonSummary;
+    teraType: TeraType | null;
+    /** Not on `lost`. `null`: Cobblemon Bedrock's short animation. */
+    animationAddon?: string | null;
+    entityId: string | null;
+    location: { x: number; y: number; z: number; dimension: string } | null;
+    /** Not on `lost`. */
+    durationMs?: number;
+    swapAtMs?: number;
+    /** Only on `end`. */
+    interrupted?: boolean;
+    /** Only on `lost`. */
+    reason?: "battle_end" | "fainted" | "recalled";
+  };
+  /**
+   * API 6. Dynamax and Gigantamax in battle. Four phases, as in
+   * `terastallization`:
+   *
+   * - `start`: play your animation now (`animationAddon` says whose plays;
+   *   `null` is Cobblemon Bedrock's short one).
+   * - `swap`: at `swapAtMs`, the Pokémon starts to grow (about 2 s). With
+   *   `gigantamax: true` it has already changed to its G-Max model:
+   *   `entityId` is the new entity. Put your clouds on it now.
+   * - `end`: the battle goes on. `interrupted: true` if the battle ended midway.
+   * - `lost`: the Pokémon is no longer dynamaxed. `reason` is `turns_over`
+   *   (it shrinks back now, in about 2 s), `battle_end`, `fainted` or
+   *   `recalled`. **The entity may be gone right after**: use `location`.
+   *
+   * Camera rules for `start` to `end` are the same as in `mega_evolution`.
+   */
+  dynamax: {
+    api: number;
+    phase: "start" | "swap" | "end" | "lost";
+    kind: BattleKind | string;
+    /** The trainer whose Pokémon dynamaxes. */
+    player: PlayerRef | null;
+    /** Not on `lost`. */
+    viewers?: Array<PlayerRef & { battleCamera: boolean }>;
+    pokemon: PokemonSummary;
+    gigantamax: boolean;
+    /** Not on `lost`. The G-Max form (`gmax`…), or `null` when it only dynamaxes. */
+    gigantamaxForm?: string | null;
+    /** Not on `lost`. `null`: Cobblemon Bedrock's short animation. */
+    animationAddon?: string | null;
+    entityId: string | null;
+    location: { x: number; y: number; z: number; dimension: string } | null;
+    /** Not on `lost`. */
+    durationMs?: number;
+    swapAtMs?: number;
+    /** Only on `end`. */
+    interrupted?: boolean;
+    /** Only on `lost`. */
+    reason?: "turns_over" | "battle_end" | "fainted" | "recalled";
+  };
   fishing: {
     api: number;
     player: PlayerRef;
@@ -743,6 +963,10 @@ export interface PokemonUpdate {
   cure?: boolean;
   /** Levels to gain, like a Rare Candy: new moves and evolution included. */
   levels?: number;
+  /** API 6. Dynamax Level, 0–10 (a Dynamax Candy adds 1). */
+  dynamaxLevel?: number;
+  /** API 6. The Gigantamax Factor (Max Soup). Only for Pokémon with a Gigantamax form. */
+  gigantamaxFactor?: boolean;
   nature?: string;
   /** Each 0–31. Stats left out don't change. */
   ivs?: Partial<Stats>;
@@ -1137,6 +1361,27 @@ export interface FishingTableResult {
   entries: FishingTableEntry[];
 }
 
+/** API 5. What `battleGimmicks` answers. Only `inBattle` when not in a battle. */
+export interface BattleGimmicks {
+  inBattle: boolean;
+  megaUsed?: boolean;
+  dynamaxUsed?: boolean;
+  teraUsed?: boolean;
+  zUsed?: boolean;
+  canMegaEvolve?: boolean;
+  canTerastallize?: boolean;
+  /** Whether the Pokémon in battle is terastallized, and to which type. */
+  terastallized?: boolean;
+  teraType?: TeraType | null;
+  /** API 6. Whether it can dynamax now (band in the offhand, near a spot if any add-on requires one). */
+  canDynamax?: boolean;
+  /** API 6. Whether it's dynamaxed, Gigantamax, and how many turns are left. */
+  dynamaxed?: boolean;
+  gigantamax?: boolean;
+  dynamaxTurnsLeft?: number;
+  pokemon?: PokemonSummary;
+}
+
 /** How to draw and name an item or block (`itemInfo`). */
 export interface ItemInfo {
   id: string;
@@ -1267,6 +1512,12 @@ export interface CobblemonClient {
   spawnEntries(species?: string): Promise<{ ids: string[] }>;
   /** API 3. Icon texture path and lang key for 1–64 item or block ids. */
   itemInfo(ids: string[]): Promise<{ items: ItemInfo[] }>;
+  /**
+   * API 5. Which battle gimmicks a player can still use. Cobblemon Bedrock
+   * enforces one per side per battle (mega, Dynamax, Tera or Z-Move), and a
+   * mega Pokémon never terastallizes; ask here instead of keeping count.
+   */
+  battleGimmicks(player: PlayerLike): Promise<BattleGimmicks>;
   /**
    * API 3. Your part of a player's HUD: marks and lines that Cobblemon
    * Bedrock adds to the title it already sends. `null` takes it away. It
