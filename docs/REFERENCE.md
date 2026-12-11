@@ -416,7 +416,7 @@ The Tera type of a Pokémon is in every event summary as `teraType`, with
 ### Changing the Tera Type
 
 **API 7.** For Tera Shards and the like: register the item in `partyItems`
-with `consume: false`, and on `item_used` call
+with `consume: false` (and, with API 8, `count: 50`), and on `item_used` call
 [`updatePokemon(player, uuid, { teraType })`](#actions). Take the shards only
 once the promise resolves with the new `pokemon.teraType`. It's rejected for
 Ogerpon and Terapagos (their Tera Type is fixed), when the Pokémon already has
@@ -505,6 +505,64 @@ while it's dynamaxed), and you change them with
 yours works, with [`partyItems`](#items-used-on-a-pokémon). Cobblemon Bedrock
 shows them in the party screen once an add-on registers Dynamax.
 
+### Dynamax raids
+
+**API 8.** `startRaid` turns a wild Pokémon you spawned into the boss of a
+Dynamax raid for 1 to 4 players. It works like Cobblemon Bedrock's raid dens:
+one boss and one HP bar, and each player fights it in their own battle, at the
+same time. What one player does, the others see on the boss's HP. Each player
+has one Pokémon and one life: if it faints, that player is out. The raid is
+won when the boss's HP reaches 0, and lost when every player is out.
+
+```js
+const { entityId } = await cobblemon.spawn({ pokemon: { species: "charizard", level: 50, tag: "my_raid" }, nearPlayer: host });
+const { raidId } = await cobblemon.startRaid({
+  entity: entityId,
+  players: [host, ...friends], // 1–4, within 32 blocks of the boss
+  raidTier: 4,                 // HP ×12
+  shields: { count: 4, atHpPercent: 50 },
+});
+```
+
+- **The boss** gets six perfect IVs, a 20% chance of its hidden Ability, and
+  its HP multiplied by the star level: ×5, ×5, ×8, ×12 and ×20 for tiers 1
+  to 5 (the Raid Dens mod's values). With `dynamax` (the default) it is
+  dynamaxed from the first turn to the last, with no turn limit, and uses Max
+  Moves. Its HP is not raised again for the Dynamax: the tier already did
+  that. It dynamaxes but doesn't Gigantamax: the Gigantamax model is a
+  different entity, and the boss is one entity shared by every battle.
+- **Players** may dynamax their own Pokémon in a raid without a Power Spot,
+  as long as an add-on registered Dynamax (see [Dynamax and
+  Gigantamax](#dynamax-and-gigantamax)). Their Pokémon follows the usual
+  three turns.
+- **Shields** (optional) go up once, when the boss drops below
+  `atHpPercent` of its HP (default 50). While any are left, its Defense and
+  Sp. Def are ×1.5 (the Raid Dens mod's shield). Each hit breaks one, and a
+  Max Move breaks two. The battle log shows when they go up, crack and break.
+- **The catch phase** (`capture`, default on): when the boss falls, every
+  player still there is asked whether to catch it, with the Poké Ball they
+  hold in their main hand. If they aren't holding one, Cobblemon Bedrock
+  waits up to two minutes for them to pick one. One try, at `catchRate`
+  (default 1, always caught). What they get is a normal Pokémon of the
+  boss's species, form, level and moves, plus everything you set with
+  `spawn` (`tag`, IVs…). `captured` comes with `source: "raid"`.
+- **Loot**: none by default, so you give your own rewards from `raid_end`.
+  `loot: true` also gives the raid den loot for the tier.
+- **The boss entity is removed** when the raid ends, won or lost. If no
+  player's battle could start, `startRaid` rejects and the Pokémon is left
+  where it was.
+
+Each player's `battle_start` and `battle_end` come with `kind: "raid"`,
+`raidTier`, `raidId` and `bossTag`. `battle_end` is that player's own battle;
+`raid_end` is the outcome for everyone, sent once, after the catch phase:
+
+```js
+onCobblemonEvent("raid_end", (e) => {
+  if (e.bossTag !== "my_raid" || e.result !== "won") return;
+  for (const p of e.players) if (p.result === "won") giveReward(p.player.id);
+});
+```
+
 ## Items used on a Pokémon
 
 Potions, vitamins, candies… Cobblemon Bedrock does the hard part, choosing
@@ -531,7 +589,8 @@ onCobblemonEvent("item_used", (e) => {
 | Field | Notes |
 | --- | --- |
 | `id` | One of your items. Nothing needs to be added to its JSON. |
-| `consume` | Spend one when used. Default `true`. With `false` nothing is spent: remove it yourself if your effect applies. |
+| `consume` | Spend `count` when used. Default `true`. With `false` nothing is spent: remove it yourself if your effect applies. |
+| `count` | **API 8.** How many it takes, from 1 to 2304, counted across the whole inventory. With fewer, the player is told how many are needed and you get no `item_used`. Default 1. |
 | `species` | Only these species. |
 | `fainted` | `true`: only fainted Pokémon (a revive). `false`: only those that aren't. |
 | `hurt` | Only Pokémon missing HP (a potion). |
@@ -721,14 +780,14 @@ except battle events, `player` (`{ id, name }`). `pokemon` is a summary:
 | Event | Data | When |
 | --- | --- | --- |
 | `captured` | `player`, `pokemon`, `ball`, `source` (`wild`, `battle`, `raid`), `destination` (`party`, `pc`) | A capture was saved. |
-| `battle_start` | `kind` (`wild`, `trainer`, `raid`, `pvp`), `players`, `opponent`, `raidTier`, `trainerName`, and against an add-on NPC `npc` and `npcTag` | A battle starts. |
+| `battle_start` | `kind` (`wild`, `trainer`, `raid`, `pvp`), `players`, `opponent`, `raidTier`, `trainerName`, against an add-on NPC `npc` and `npcTag`, and in a raid `raidId` and `bossTag` (API 8) | A battle starts. |
 | `battle_end` | The same plus `result` (`win`, `loss`, `run`, `catch`, `aborted`) | A battle ends. |
 | `level_up` | `player`, `from`, `pokemon` | Levels up (several levels at once are one event). |
 | `evolved` | `player`, `from`, `pokemon` | Evolves. |
 | `released` | `player`, `pokemon`, `from` (`pc`, `party`) | Is released. |
 | `starter_chosen` | `player`, `pokemon` | The starter is chosen. |
 | `pokedex_registered` | `player`, `species`, `status` (`seen`, `caught`) | First time seen or caught. |
-| `item_used` | `player`, `item`, `slot`, `pokemon` (with `hp`, `maxHp` and `status`) | One of your `partyItems` was used on a party Pokémon. |
+| `item_used` | `player`, `item`, `count` (API 8), `slot`, `pokemon` (with `hp`, `maxHp` and `status`) | One of your `partyItems` was used on a party Pokémon. |
 | `ui_button` | `player`, `addon`, `button`, `screen` (`summary`, `pc`), `place` (`{ kind: "party", slot }` or `{ kind: "pc", box, slot }`), `pokemon` (with `hp`, `maxHp` and `status`) | One of your `buttons` was picked. The screen is already closed. |
 | `npc_purchase` | `player`, `npc` (`null` for Cobblemon Bedrock's own merchants), `npcTag`, `merchant` (its name), `item`, `price`, `category`, `wallet` (what the player has left) | Something was bought in a merchant's shop. |
 | `wild_spawned` | `player` (the one it spawned around, or the one fishing; `null` for a Poké Snack), `pokemon` (as in `nearby`, without `distance`) | **API 3.** One of Cobblemon Bedrock's spawners put a wild Pokémon in the world. Sent two ticks later, once its level and form are set. |
@@ -737,6 +796,7 @@ except battle events, `player` (`{ id, name }`). `pokemon` is a summary:
 | `mega_evolution` | `phase` (`start`, `swap`, `end`), `kind`, `player` (the trainer), `viewers` (`{ id, name, battleCamera }`), `pokemon`, `megaForm`, `animationAddon`, `entityId`, `location` (`{ x, y, z, dimension }`), `durationMs`, `swapAtMs`; `interrupted` on `end` | **API 4.** A mega evolution in battle that plays an add-on's animation. See [Mega animation](#mega-animation). |
 | `terastallization` | `phase` (`start`, `swap`, `end`, `lost`), `kind`, `player`, `pokemon`, `teraType`, `entityId`, `location`; on `start`/`swap`/`end` also `viewers`, `animationAddon` (`null`: Cobblemon Bedrock's short one), `durationMs`, `swapAtMs`; `interrupted` on `end`; `reason` (`battle_end`, `fainted`, `recalled`) on `lost` | **API 5.** See [Terastallization](#terastallization). |
 | `dynamax` | `phase` (`start`, `swap`, `end`, `lost`), `kind`, `player`, `pokemon`, `gigantamax`, `entityId`, `location`; on `start`/`swap`/`end` also `viewers`, `gigantamaxForm`, `animationAddon` (`null`: Cobblemon Bedrock's short one), `durationMs`, `swapAtMs`; `interrupted` on `end`; `reason` (`turns_over`, `battle_end`, `fainted`, `recalled`) on `lost` | **API 6.** See [Dynamax and Gigantamax](#dynamax-and-gigantamax). |
+| `raid_end` | `raidId`, `source` (`addon`, `den`), `addon`, `raidTier`, `result` (`won`, `failed`), `boss` (`species`, `form`, `level`, `tag`), `bossTag`, `players` (each `player`, `result` (`won`, `fainted`, `left`), `damage`, `captured`) | **API 8.** A raid ended for everyone, after the catch phase. Also for Cobblemon Bedrock's raid dens. See [Dynamax raids](#dynamax-raids). |
 
 **In a chat message**, every parameter of a `rawtext` must be an object: the
 level goes as `{ text: "10" }`. A bare number makes `sendMessage` fail with
@@ -800,6 +860,7 @@ made.
 | `spawn({ pokemon, at \| nearPlayer, battle? })` | Spawns a wild Pokémon. `at: { dimension, x, y, z }` or `nearPlayer` (two blocks next to them). `battle: player` starts a battle with that player right away. `pokemon.catchable: false` makes it impossible to catch (an event boss). | `{ entityId, battle }` |
 | `give({ player, pokemon, destination? })` | Gives a Pokémon to a player. `destination`: `party` (default, the PC if the party is full) or `pc`. `pokemon.ball`: the Poké Ball it comes in (`cooblemon:ultra_ball`…). It's registered in their Pokédex as caught. | `{ destination, pokemon }` |
 | `startBattle(player, entityId)` | A battle against a wild Pokémon already in the world. | `{ battle }` |
+| `startRaid({ entity, players, raidTier, dynamax?, shields?, capture?, catchRate?, loot? })` | **API 8.** A Dynamax raid for 1–4 players against a wild Pokémon you spawned. See [Dynamax raids](#dynamax-raids). | `{ raidId, entityId, players, notStarted }` |
 | `heal(player)` | Heals the whole party, like a healing machine. | — |
 | `spawnNpc({ npc, at, yaw?, tag? })` | Puts one of your NPCs in the world. See [NPCs](#npcs). | `{ entityId }` |
 | `despawnNpc(entityId)` | Removes one of your NPCs. | — |
@@ -820,7 +881,7 @@ made.
 | `fishingTable(player, bucket?)` | **API 3.** What can bite on the player's rod and how likely it is. See [Fishing](#fishing). |
 | `sprites([{ species, form?, shiny? }])` | **API 3.** `{ sprites: [{ species, form, shiny, sprite, face }] }`: texture paths for 1–64 Pokémon, to use as-is in your UI (resource pack textures are shared between packs). `null` when there's none. For a Pokémon the player hasn't seen, use `textures/ui/dex/mod/platform_unknown`, the mod's "unknown" picture that Cobblemon Bedrock's Pokédex shows. |
 | `itemInfo(ids)` | **API 3.** `{ items: [{ id, kind, nameKey, icon }] }` for 1–64 item or block ids, Cobblemon Bedrock's or Minecraft's. See [Item icons and names](#item-icons-and-names). |
-| `battleGimmicks(player)` | **API 5.** `{ inBattle }`, and in a battle also `megaUsed`, `dynamaxUsed`, `teraUsed`, `zUsed`, `canMegaEvolve`, `canTerastallize`, `terastallized`, `teraType` and `pokemon` (the player's Pokémon in battle); API 6 adds `canDynamax`, `dynamaxed`, `gigantamax` and `dynamaxTurnsLeft`. See [One gimmick per battle](#one-gimmick-per-battle). |
+| `battleGimmicks(player)` | **API 5.** `{ inBattle }`, and in a battle also `megaUsed`, `dynamaxUsed`, `teraUsed`, `zUsed`, `canMegaEvolve`, `canTerastallize`, `terastallized`, `teraType` and `pokemon` (the player's Pokémon in battle); API 6 adds `canDynamax`, `dynamaxed`, `gigantamax` and `dynamaxTurnsLeft`; API 8 adds `maxMoves`, what each move button turns into while dynamaxed (`move`, `maxMove`, `type`, `category`, `power`, `pp`, `maxPp`). See [One gimmick per battle](#one-gimmick-per-battle). |
 
 ### Item icons and names
 

@@ -470,8 +470,13 @@ export interface AddonDefinition {
 export interface PartyItemDefinition {
   /** One of your items: `myaddon:super_potion`. */
   id: string;
-  /** Spend one when used. Default `true`; with `false`, remove it yourself if you want to. */
+  /** Spend `count` when used. Default `true`; with `false`, remove it yourself if you want to. */
   consume?: boolean;
+  /**
+   * API 8. How many it takes, counted across the whole inventory (50 Tera
+   * Shards, say). With fewer, the player is told and nothing happens. Default 1.
+   */
+  count?: number;
   /** Only these species. Others show greyed out in the selector. */
   species?: string[];
   /** `true`: only fainted Pokémon (revives). `false`: only those that aren't. */
@@ -705,6 +710,28 @@ interface BattleInfo {
   /** Against one of your NPCs (or another add-on's): its id and `tag`. */
   npc?: string;
   npcTag?: string | null;
+  /**
+   * API 8, raids only. Which raid it is: with several players you get one
+   * `battle_end` each, so group them by this. The final outcome is `raid_end`.
+   */
+  raidId?: number;
+  /** API 8, raids only. The `tag` you gave the boss with `spawn`, or `null`. */
+  bossTag?: string | null;
+}
+
+/** API 8. How one player did in a raid. */
+export interface RaidPlayerResult {
+  player: PlayerRef;
+  /**
+   * `won`: still standing when the boss fell. `fainted`: their Pokémon went
+   * down (the raid may still have been won by the others). `left`:
+   * disconnected, or their battle never started.
+   */
+  result: "won" | "fainted" | "left";
+  /** HP they took from the boss. */
+  damage: number;
+  /** Whether they caught the boss in the catch phase. */
+  captured: boolean;
 }
 
 export interface CobblemonEvents {
@@ -721,7 +748,8 @@ export interface CobblemonEvents {
    * already picked the Pokémon (and spent the item, unless `consume: false`):
    * apply the effect with `updatePokemon`.
    */
-  item_used: { api: number; player: PlayerRef; item: string; slot: number; pokemon: PartyPokemon };
+  /** `count` is API 8: how many it took (and spent, with `consume`). */
+  item_used: { api: number; player: PlayerRef; item: string; count?: number; slot: number; pokemon: PartyPokemon };
   /**
    * Something was bought in a merchant's shop. `npc` is your NPC's id, or
    * `null` for Cobblemon Bedrock's own merchants. `wallet` is what the
@@ -867,6 +895,23 @@ export interface CobblemonEvents {
     interrupted?: boolean;
     /** Only on `lost`. */
     reason?: "turns_over" | "battle_end" | "fainted" | "recalled";
+  };
+  /**
+   * API 8. A raid ended for everyone: after the catch phase, so `captured` is
+   * final. Also sent for Cobblemon Bedrock's own raid dens (`source: "den"`).
+   */
+  raid_end: {
+    api: number;
+    raidId: number;
+    source: "addon" | "den";
+    /** The add-on that started it with `startRaid`, or `null` for a den. */
+    addon: string | null;
+    raidTier: number;
+    result: "won" | "failed";
+    boss: { species: string; form: string | null; level: number; tag: string | null };
+    /** Same as `boss.tag`. */
+    bossTag: string | null;
+    players: RaidPlayerResult[];
   };
   fishing: {
     api: number;
@@ -1385,7 +1430,26 @@ export interface BattleGimmicks {
   dynamaxed?: boolean;
   gigantamax?: boolean;
   dynamaxTurnsLeft?: number;
+  /**
+   * API 8. While dynamaxed, what each move button turns into (empty
+   * otherwise): Max Guard for status moves, the G-Max Move when it applies.
+   * `pp` and `maxPp` are the regular move's, which is the one spent.
+   */
+  maxMoves?: MaxMoveSlot[];
   pokemon?: PokemonSummary;
+}
+
+/** One move button while dynamaxed (`battleGimmicks`). */
+export interface MaxMoveSlot {
+  /** The regular move. */
+  move: string;
+  /** The Max Move or G-Max Move used instead: `maxflare`, `maxguard`, `gmaxwildfire`… */
+  maxMove: string;
+  type: string;
+  category: "physical" | "special" | "status";
+  power: number;
+  pp: number;
+  maxPp: number;
 }
 
 /** How to draw and name an item or block (`itemInfo`). */
@@ -1480,11 +1544,51 @@ export interface SpeciesInfo {
  * Every call returns a promise that resolves a tick later at the earliest, and
  * rejects with the reason if the request is invalid.
  */
+/** API 8. What `startRaid` takes. */
+export interface StartRaidRequest {
+  /** The boss: a wild Pokémon you spawned with `spawn` (its `entityId`). */
+  entity: string;
+  /** 1 to 4 players, each within 32 blocks of the boss, in its dimension. */
+  players: PlayerLike[];
+  /** Star level, 1–5. Multiplies the boss's HP: ×5, ×5, ×8, ×12, ×20. */
+  raidTier: number;
+  /** Dynamaxed for the whole battle, with no turn limit. Default `true`. */
+  dynamax?: boolean;
+  /**
+   * Shields that go up once, when the boss drops below `atHpPercent` of its
+   * HP (default 50). While any are left, its Defense and Sp. Def are ×1.5;
+   * each hit breaks one, a Max Move two. `count`: 1–8.
+   */
+  shields?: { count: number; atHpPercent?: number };
+  /** A catch phase for every player when the boss falls. Default `true`. */
+  capture?: boolean;
+  /** Chance of that catch, 0–1. Default 1. */
+  catchRate?: number;
+  /** Also give Cobblemon Bedrock's raid den loot for the tier. Default `false`. */
+  loot?: boolean;
+}
+
+/** API 8. What `startRaid` returns. */
+export interface StartRaidResult {
+  raidId: number;
+  entityId: string;
+  /** Ids of the players whose battle started. */
+  players: string[];
+  /** Ids of the ones that didn't: they count as `left` in `raid_end`. */
+  notStarted: string[];
+}
+
 export interface CobblemonClient {
   spawn(request: SpawnRequest): Promise<SpawnResult>;
   give(request: GiveRequest): Promise<GiveResult>;
   /** A battle against a wild Pokémon already in the world. */
   startBattle(player: PlayerLike, entityId: string): Promise<{ battle: boolean }>;
+  /**
+   * API 8. A Dynamax raid against a wild Pokémon you spawned: one boss and
+   * one HP bar, each player in their own battle against it. The outcome
+   * comes in `raid_end`.
+   */
+  startRaid(request: StartRaidRequest): Promise<StartRaidResult>;
   /** Heals the player's whole party, like a healing machine. */
   heal(player: PlayerLike): Promise<void>;
   /**
