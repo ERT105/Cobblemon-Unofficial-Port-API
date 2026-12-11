@@ -99,6 +99,7 @@ export function registerAddon(def: AddonDefinition): CobblemonClient {
         accessories: def.dynamaxAccessories,
         ...(def.dynamaxSpots ? { spots: def.dynamaxSpots } : {}),
         ...(def.dynamaxAnimation ? { animation: def.dynamaxAnimation } : {}),
+        ...(def.dynamaxHeight !== undefined ? { height: def.dynamaxHeight } : {}),
         ...(def.gigantamax?.length ? { gigantamax: def.gigantamax } : {}),
       });
     }

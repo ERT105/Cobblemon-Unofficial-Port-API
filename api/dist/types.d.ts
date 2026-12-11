@@ -412,6 +412,20 @@ export interface AddonDefinition {
      * `dynamax` events.
      */
     dynamaxAnimation?: DynamaxAnimation;
+    /**
+     * API 10. How tall, in blocks, every dynamaxed Pokémon stands, as in the
+     * games: a Charmander and a Charizard end up the same height. Each one
+     * grows by (this height ÷ its normal height), and at least ×2 so the
+     * biggest ones grow too. From 2 to 30. If several add-ons set one, the
+     * first registered wins. Without any, every Pokémon grows ×3.5.
+     *
+     * It applies to Cobblemon Bedrock's entities and to those made from the
+     * kit's current templates (they have the `cooblemon:dmax_table` property).
+     * An entity written by hand, such as a G-Max model, keeps using its own
+     * `cooblemon:dynamax_grow_1`…`8` and `cooblemon:start_dynamax` events, if
+     * it has them.
+     */
+    dynamaxHeight?: number;
     /** API 6. More Gigantamax Pokémon (see {@link GigantamaxDefinition}). Needs `dynamaxAccessories`. */
     gigantamax?: GigantamaxDefinition[];
     /** Items used on a party Pokémon: you get `item_used` and apply the effect. */
@@ -902,6 +916,12 @@ export interface CobblemonEvents {
         gigantamaxForm?: string | null;
         /** Not on `lost`. `null`: Cobblemon Bedrock's short animation. */
         animationAddon?: string | null;
+        /**
+         * API 10. How tall it stands dynamaxed, in blocks: put your clouds and
+         * camera there. `null` if unknown. On a Gigantamax `start` it is still the
+         * model before the change; `swap` has the G-Max one.
+         */
+        height?: number | null;
         entityId: string | null;
         location: {
             x: number;
@@ -1619,7 +1639,11 @@ export interface RaidOptions {
     dynamax?: boolean;
     /**
      * API 9. Play the Dynamax animation when the battle starts. Set `false` if
-     * your add-on already makes the boss giant when it spawns. Default `true`.
+     * the boss should look dynamaxed before the battle. Default `true`.
+     *
+     * API 10: with `false` in `spawn`'s `raid`, Cobblemon Bedrock makes the boss
+     * giant itself when it spawns, at the same size it has in battle. Don't
+     * scale it from your add-on: you would undo that size.
      */
     animation?: boolean;
     /**

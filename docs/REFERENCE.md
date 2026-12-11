@@ -17,7 +17,7 @@
 | `megas`, `megaAccessories` | Mega evolutions for your species (or for Cobblemon Bedrock ones, through `additions`), and the items that work as a Key Stone. See [Megas](#megas). |
 | `megaAnimation` | **API 4.** Your own mega evolution animation in battle. See [Mega animation](#mega-animation). |
 | `teraAccessories`, `teraAnimation` | **API 5.** The items that allow Terastallization, and your animation. See [Terastallization](#terastallization). |
-| `dynamaxAccessories`, `dynamaxSpots`, `dynamaxAnimation`, `gigantamax` | **API 6.** The items and places that allow Dynamax, your animation, and more Gigantamax Pokémon. See [Dynamax and Gigantamax](#dynamax-and-gigantamax). |
+| `dynamaxAccessories`, `dynamaxSpots`, `dynamaxAnimation`, `gigantamax`, `dynamaxHeight` | **API 6.** The items and places that allow Dynamax, your animation, and more Gigantamax Pokémon. **API 10:** `dynamaxHeight`, how tall a dynamaxed Pokémon stands. See [Dynamax and Gigantamax](#dynamax-and-gigantamax). |
 | `partyItems` | Your items that are used on a party Pokémon. See [Items used on a Pokémon](#items-used-on-a-pokémon). |
 | `npcs` | Trainers, merchants, nurses and people who talk. See [NPCs](#npcs). |
 | `zones` | Places with their own Pokémon, like your villages. See [Spawn zones](#spawn-zones). |
@@ -439,12 +439,13 @@ registerAddon({
   dynamaxAccessories: ["myaddon:dynamax_band"],
   dynamaxSpots: { blocks: ["myaddon:power_spot"], radius: 8 },
   dynamaxAnimation: { durationMs: 6000, swapAtMs: 1500 },
+  dynamaxHeight: 8, // every dynamaxed Pokémon about 8 blocks tall
   // Charizard's G-Max model: Cobblemon Bedrock already knows its G-Max move.
   additions: [{ target: "charizard", forms: [{ name: "gmax", entity: "myaddon:charizard_gmax", battleOnly: true }] }],
 });
 
 onCobblemonEvent("dynamax", (e) => {
-  if (e.phase === "swap") attachClouds(e.entityId);
+  if (e.phase === "swap") attachClouds(e.entityId, e.height);
   else if (e.phase === "lost") removeClouds(e.location);
 });
 ```
@@ -455,6 +456,7 @@ onCobblemonEvent("dynamax", (e) => {
 | `dynamaxSpots` | Optional. `{ blocks, radius? }`: your blocks a player must be near (`radius` 1 to 12 blocks from the center of the battle, default 8). If any add-on registers spots, they're required; if none does, players can dynamax anywhere. |
 | `dynamaxAnimation` | Optional. `{ durationMs, swapAtMs }`, same rules as [Mega animation](#mega-animation). If several add-ons bring one, the first registered wins. |
 | `gigantamax` | Optional. More Gigantamax Pokémon: `[{ species, form, move, moveType? }]`. See below. |
+| `dynamaxHeight` | Optional, **API 10**. How tall, in blocks (2 to 30), every dynamaxed Pokémon stands. See [Dynamax size](#dynamax-size). If several add-ons set one, the first registered wins. |
 
 What happens when a Pokémon dynamaxes:
 
@@ -475,6 +477,31 @@ What happens when a Pokémon dynamaxes:
 With no `dynamaxAnimation` from anyone, Cobblemon Bedrock plays a short one
 of its own (the growth, a close-up and the cry, about 3 s) and still sends
 the four phases, with `animationAddon: null`.
+
+### Dynamax size
+
+Without `dynamaxHeight`, every Pokémon grows ×3.5, so small Pokémon stay
+small (a Charmander is under 3 blocks tall, a Charizard about 9). With
+`dynamaxHeight`, they all end up about that tall, as in the games:
+
+- **The size:** each Pokémon grows by (`dynamaxHeight` ÷ its normal height),
+  and at least ×2, so the biggest ones grow too. Its normal height is its
+  hitbox height times its scale.
+- **How exact it is:** the size comes from a table of steps, so the result
+  is within about 6% of the height you ask for. Nothing grows more than ×48:
+  the very smallest Pokémon stay a little under the height.
+- **Where it applies:** it covers the growth at `swap`, the shrinking after
+  `lost` and a raid boss.
+- **The `height` field:** the `dynamax` event comes with `height`, how tall
+  this one stands once grown. Put your clouds and camera there.
+
+This applies to Cobblemon Bedrock's own entities and to the ones you make
+from the kit's templates (they carry the `cooblemon:dmax_table` property and
+the size table). Rebuild your entities from the current kit to get it. An
+entity written by hand, such as a G-Max model, is scaled with the events it
+already has, if any:
+`cooblemon:dynamax_grow_1` to `8` for the growth, `cooblemon:start_dynamax`
+for the final size and `cooblemon:end_dynamax` to go back.
 
 ### Gigantamax models
 
@@ -568,9 +595,12 @@ await cobblemon.spawn({
 });
 ```
 
-**If your add-on already makes the boss giant when it spawns**, pass
-`animation: false` (in `raid` or in `startRaid`). The boss is shown dynamaxed
-from the start without playing the Dynamax animation again.
+**A boss that looks dynamaxed before the battle**: pass `animation: false`
+(in `raid` or in `startRaid`) and the Dynamax animation isn't played when
+the battle starts. With `animation: false` in `spawn`'s `raid` (API 10),
+Cobblemon Bedrock makes the boss giant itself as soon as it spawns, at the
+size it will have in battle. Don't scale it from your add-on, or you would
+undo that size.
 
 Each player's `battle_start` and `battle_end` come with `kind: "raid"`,
 `raidTier`, `raidId` and `bossTag`. `battle_end` is that player's own battle;
@@ -815,7 +845,7 @@ except battle events, `player` (`{ id, name }`). `pokemon` is a summary:
 | `pokemon_encountered` | `player`, `via` (`battle`, `capture`, `scan`), `pokemon` (as in `nearby`, without `distance`) | **API 3.** A player came across a wild Pokémon: a battle with it started, a Poké Ball was thrown at it outside battle, or the Pokédex scanner registered it. Sent every time, not only the first; `pokemon.entryId` says which spawn entry it came from. |
 | `mega_evolution` | `phase` (`start`, `swap`, `end`), `kind`, `player` (the trainer), `viewers` (`{ id, name, battleCamera }`), `pokemon`, `megaForm`, `animationAddon`, `entityId`, `location` (`{ x, y, z, dimension }`), `durationMs`, `swapAtMs`; `interrupted` on `end` | **API 4.** A mega evolution in battle that plays an add-on's animation. See [Mega animation](#mega-animation). |
 | `terastallization` | `phase` (`start`, `swap`, `end`, `lost`), `kind`, `player`, `pokemon`, `teraType`, `entityId`, `location`; on `start`/`swap`/`end` also `viewers`, `animationAddon` (`null`: Cobblemon Bedrock's short one), `durationMs`, `swapAtMs`; `interrupted` on `end`; `reason` (`battle_end`, `fainted`, `recalled`) on `lost` | **API 5.** See [Terastallization](#terastallization). |
-| `dynamax` | `phase` (`start`, `swap`, `end`, `lost`), `kind`, `player`, `pokemon`, `gigantamax`, `entityId`, `location`; on `start`/`swap`/`end` also `viewers`, `gigantamaxForm`, `animationAddon` (`null`: Cobblemon Bedrock's short one), `durationMs`, `swapAtMs`; `interrupted` on `end`; `reason` (`turns_over`, `battle_end`, `fainted`, `recalled`) on `lost` | **API 6.** See [Dynamax and Gigantamax](#dynamax-and-gigantamax). |
+| `dynamax` | `phase` (`start`, `swap`, `end`, `lost`), `kind`, `player`, `pokemon`, `gigantamax`, `entityId`, `location`; on `start`/`swap`/`end` also `viewers`, `gigantamaxForm`, `animationAddon` (`null`: Cobblemon Bedrock's short one), `durationMs`, `swapAtMs`; `interrupted` on `end`; `reason` (`turns_over`, `battle_end`, `fainted`, `recalled`) on `lost`; `height` (API 10, blocks once grown) | **API 6.** See [Dynamax and Gigantamax](#dynamax-and-gigantamax). |
 | `raid_end` | `raidId`, `source` (`addon`, `den`), `addon`, `raidTier`, `result` (`won`, `failed`), `boss` (`species`, `form`, `level`, `tag`), `bossTag`, `players` (each `player`, `result` (`won`, `fainted`, `left`), `damage`, `captured`) | **API 8.** A raid ended for everyone, after the catch phase. Also for Cobblemon Bedrock's raid dens. See [Dynamax raids](#dynamax-raids). |
 
 **In a chat message**, every parameter of a `rawtext` must be an object: the

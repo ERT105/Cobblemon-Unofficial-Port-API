@@ -109,6 +109,10 @@
           ],
           "default": 2
         },
+        "cooblemon:dmax_table": {
+          "type": "bool",
+          "default": true
+        },
         "cooblemon:ride_air": {
           "type": "bool",
           "default": false,
@@ -1364,81 +1368,288 @@
           "height": 0.7
         }
       },
-      "cooblemon:dynamax_scale": {
+      "cooblemon:dmax_1": {
         "minecraft:scale": {
-          "value": 2.45
+          "value": 0.79
         },
         "minecraft:collision_box": {
           "width": 0.5,
           "height": 0.7
         }
       },
-      "cooblemon:dynamax_grow_1": {
+      "cooblemon:dmax_2": {
         "minecraft:scale": {
-          "value": 0.9187
+          "value": 0.8916
         },
         "minecraft:collision_box": {
           "width": 0.5,
           "height": 0.7
         }
       },
-      "cooblemon:dynamax_grow_2": {
+      "cooblemon:dmax_3": {
         "minecraft:scale": {
-          "value": 1.1375
+          "value": 1.0063
         },
         "minecraft:collision_box": {
           "width": 0.5,
           "height": 0.7
         }
       },
-      "cooblemon:dynamax_grow_3": {
+      "cooblemon:dmax_4": {
         "minecraft:scale": {
-          "value": 1.3562
+          "value": 1.1357
         },
         "minecraft:collision_box": {
           "width": 0.5,
           "height": 0.7
         }
       },
-      "cooblemon:dynamax_grow_4": {
+      "cooblemon:dmax_5": {
         "minecraft:scale": {
-          "value": 1.575
+          "value": 1.2817
         },
         "minecraft:collision_box": {
           "width": 0.5,
           "height": 0.7
         }
       },
-      "cooblemon:dynamax_grow_5": {
+      "cooblemon:dmax_6": {
         "minecraft:scale": {
-          "value": 1.7937
+          "value": 1.4465
         },
         "minecraft:collision_box": {
           "width": 0.5,
           "height": 0.7
         }
       },
-      "cooblemon:dynamax_grow_6": {
+      "cooblemon:dmax_7": {
         "minecraft:scale": {
-          "value": 2.0125
+          "value": 1.6326
         },
         "minecraft:collision_box": {
           "width": 0.5,
           "height": 0.7
         }
       },
-      "cooblemon:dynamax_grow_7": {
+      "cooblemon:dmax_8": {
         "minecraft:scale": {
-          "value": 2.2312
+          "value": 1.8425
         },
         "minecraft:collision_box": {
           "width": 0.5,
           "height": 0.7
         }
       },
-      "cooblemon:dynamax_grow_8": {
+      "cooblemon:dmax_9": {
         "minecraft:scale": {
-          "value": 2.45
+          "value": 2.0794
+        },
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 0.7
+        }
+      },
+      "cooblemon:dmax_10": {
+        "minecraft:scale": {
+          "value": 2.3469
+        },
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 0.7
+        }
+      },
+      "cooblemon:dmax_11": {
+        "minecraft:scale": {
+          "value": 2.6487
+        },
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 0.7
+        }
+      },
+      "cooblemon:dmax_12": {
+        "minecraft:scale": {
+          "value": 2.9893
+        },
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 0.7
+        }
+      },
+      "cooblemon:dmax_13": {
+        "minecraft:scale": {
+          "value": 3.3737
+        },
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 0.7
+        }
+      },
+      "cooblemon:dmax_14": {
+        "minecraft:scale": {
+          "value": 3.8075
+        },
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 0.7
+        }
+      },
+      "cooblemon:dmax_15": {
+        "minecraft:scale": {
+          "value": 4.2971
+        },
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 0.7
+        }
+      },
+      "cooblemon:dmax_16": {
+        "minecraft:scale": {
+          "value": 4.8497
+        },
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 0.7
+        }
+      },
+      "cooblemon:dmax_17": {
+        "minecraft:scale": {
+          "value": 5.4734
+        },
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 0.7
+        }
+      },
+      "cooblemon:dmax_18": {
+        "minecraft:scale": {
+          "value": 6.1773
+        },
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 0.7
+        }
+      },
+      "cooblemon:dmax_19": {
+        "minecraft:scale": {
+          "value": 6.9716
+        },
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 0.7
+        }
+      },
+      "cooblemon:dmax_20": {
+        "minecraft:scale": {
+          "value": 7.8682
+        },
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 0.7
+        }
+      },
+      "cooblemon:dmax_21": {
+        "minecraft:scale": {
+          "value": 8.88
+        },
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 0.7
+        }
+      },
+      "cooblemon:dmax_22": {
+        "minecraft:scale": {
+          "value": 10.0219
+        },
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 0.7
+        }
+      },
+      "cooblemon:dmax_23": {
+        "minecraft:scale": {
+          "value": 11.3107
+        },
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 0.7
+        }
+      },
+      "cooblemon:dmax_24": {
+        "minecraft:scale": {
+          "value": 12.7652
+        },
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 0.7
+        }
+      },
+      "cooblemon:dmax_25": {
+        "minecraft:scale": {
+          "value": 14.4068
+        },
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 0.7
+        }
+      },
+      "cooblemon:dmax_26": {
+        "minecraft:scale": {
+          "value": 16.2595
+        },
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 0.7
+        }
+      },
+      "cooblemon:dmax_27": {
+        "minecraft:scale": {
+          "value": 18.3504
+        },
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 0.7
+        }
+      },
+      "cooblemon:dmax_28": {
+        "minecraft:scale": {
+          "value": 20.7102
+        },
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 0.7
+        }
+      },
+      "cooblemon:dmax_29": {
+        "minecraft:scale": {
+          "value": 23.3735
+        },
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 0.7
+        }
+      },
+      "cooblemon:dmax_30": {
+        "minecraft:scale": {
+          "value": 26.3792
+        },
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 0.7
+        }
+      },
+      "cooblemon:dmax_31": {
+        "minecraft:scale": {
+          "value": 29.7715
+        },
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 0.7
+        }
+      },
+      "cooblemon:dmax_32": {
+        "minecraft:scale": {
+          "value": 33.6
         },
         "minecraft:collision_box": {
           "width": 0.5,
@@ -1839,15 +2050,38 @@
             "cooblemon:size_s",
             "cooblemon:size_l",
             "cooblemon:size_xl",
-            "cooblemon:dynamax_grow_1",
-            "cooblemon:dynamax_grow_2",
-            "cooblemon:dynamax_grow_3",
-            "cooblemon:dynamax_grow_4",
-            "cooblemon:dynamax_grow_5",
-            "cooblemon:dynamax_grow_6",
-            "cooblemon:dynamax_grow_7",
-            "cooblemon:dynamax_grow_8",
-            "cooblemon:dynamax_scale"
+            "cooblemon:dmax_1",
+            "cooblemon:dmax_2",
+            "cooblemon:dmax_3",
+            "cooblemon:dmax_4",
+            "cooblemon:dmax_5",
+            "cooblemon:dmax_6",
+            "cooblemon:dmax_7",
+            "cooblemon:dmax_8",
+            "cooblemon:dmax_9",
+            "cooblemon:dmax_10",
+            "cooblemon:dmax_11",
+            "cooblemon:dmax_12",
+            "cooblemon:dmax_13",
+            "cooblemon:dmax_14",
+            "cooblemon:dmax_15",
+            "cooblemon:dmax_16",
+            "cooblemon:dmax_17",
+            "cooblemon:dmax_18",
+            "cooblemon:dmax_19",
+            "cooblemon:dmax_20",
+            "cooblemon:dmax_21",
+            "cooblemon:dmax_22",
+            "cooblemon:dmax_23",
+            "cooblemon:dmax_24",
+            "cooblemon:dmax_25",
+            "cooblemon:dmax_26",
+            "cooblemon:dmax_27",
+            "cooblemon:dmax_28",
+            "cooblemon:dmax_29",
+            "cooblemon:dmax_30",
+            "cooblemon:dmax_31",
+            "cooblemon:dmax_32"
           ]
         },
         "add": {
@@ -1972,15 +2206,38 @@
                 "cooblemon:fof_companion_defend",
                 "cooblemon:battle_frozen",
                 "cooblemon:alpha_scale",
-                "cooblemon:dynamax_grow_1",
-                "cooblemon:dynamax_grow_2",
-                "cooblemon:dynamax_grow_3",
-                "cooblemon:dynamax_grow_4",
-                "cooblemon:dynamax_grow_5",
-                "cooblemon:dynamax_grow_6",
-                "cooblemon:dynamax_grow_7",
-                "cooblemon:dynamax_grow_8",
-                "cooblemon:dynamax_scale",
+                "cooblemon:dmax_1",
+                "cooblemon:dmax_2",
+                "cooblemon:dmax_3",
+                "cooblemon:dmax_4",
+                "cooblemon:dmax_5",
+                "cooblemon:dmax_6",
+                "cooblemon:dmax_7",
+                "cooblemon:dmax_8",
+                "cooblemon:dmax_9",
+                "cooblemon:dmax_10",
+                "cooblemon:dmax_11",
+                "cooblemon:dmax_12",
+                "cooblemon:dmax_13",
+                "cooblemon:dmax_14",
+                "cooblemon:dmax_15",
+                "cooblemon:dmax_16",
+                "cooblemon:dmax_17",
+                "cooblemon:dmax_18",
+                "cooblemon:dmax_19",
+                "cooblemon:dmax_20",
+                "cooblemon:dmax_21",
+                "cooblemon:dmax_22",
+                "cooblemon:dmax_23",
+                "cooblemon:dmax_24",
+                "cooblemon:dmax_25",
+                "cooblemon:dmax_26",
+                "cooblemon:dmax_27",
+                "cooblemon:dmax_28",
+                "cooblemon:dmax_29",
+                "cooblemon:dmax_30",
+                "cooblemon:dmax_31",
+                "cooblemon:dmax_32",
                 "cooblemon:despawn_allowed",
                 "cooblemon:despawn_allowed_habitat",
                 "cooblemon:pasture_wander",
@@ -2080,15 +2337,38 @@
                 "cooblemon:fof_companion_defend",
                 "cooblemon:battle_frozen",
                 "cooblemon:alpha_scale",
-                "cooblemon:dynamax_grow_1",
-                "cooblemon:dynamax_grow_2",
-                "cooblemon:dynamax_grow_3",
-                "cooblemon:dynamax_grow_4",
-                "cooblemon:dynamax_grow_5",
-                "cooblemon:dynamax_grow_6",
-                "cooblemon:dynamax_grow_7",
-                "cooblemon:dynamax_grow_8",
-                "cooblemon:dynamax_scale",
+                "cooblemon:dmax_1",
+                "cooblemon:dmax_2",
+                "cooblemon:dmax_3",
+                "cooblemon:dmax_4",
+                "cooblemon:dmax_5",
+                "cooblemon:dmax_6",
+                "cooblemon:dmax_7",
+                "cooblemon:dmax_8",
+                "cooblemon:dmax_9",
+                "cooblemon:dmax_10",
+                "cooblemon:dmax_11",
+                "cooblemon:dmax_12",
+                "cooblemon:dmax_13",
+                "cooblemon:dmax_14",
+                "cooblemon:dmax_15",
+                "cooblemon:dmax_16",
+                "cooblemon:dmax_17",
+                "cooblemon:dmax_18",
+                "cooblemon:dmax_19",
+                "cooblemon:dmax_20",
+                "cooblemon:dmax_21",
+                "cooblemon:dmax_22",
+                "cooblemon:dmax_23",
+                "cooblemon:dmax_24",
+                "cooblemon:dmax_25",
+                "cooblemon:dmax_26",
+                "cooblemon:dmax_27",
+                "cooblemon:dmax_28",
+                "cooblemon:dmax_29",
+                "cooblemon:dmax_30",
+                "cooblemon:dmax_31",
+                "cooblemon:dmax_32",
                 "cooblemon:despawn_allowed",
                 "cooblemon:despawn_allowed_habitat",
                 "cooblemon:size_xs",
@@ -2196,163 +2476,270 @@
           "cooblemon:is_wild": false
         }
       },
-      "cooblemon:dynamax_grow_1": {
+      "cooblemon:dynamax_clear": {
         "remove": {
           "component_groups": [
             "cooblemon:body_scale",
-            "cooblemon:dynamax_grow_2",
-            "cooblemon:dynamax_grow_3",
-            "cooblemon:dynamax_grow_4",
-            "cooblemon:dynamax_grow_5",
-            "cooblemon:dynamax_grow_6",
-            "cooblemon:dynamax_grow_7",
-            "cooblemon:dynamax_grow_8",
-            "cooblemon:dynamax_scale"
-          ]
-        },
-        "add": {
-          "component_groups": [
-            "cooblemon:dynamax_grow_1"
+            "cooblemon:size_xs",
+            "cooblemon:size_s",
+            "cooblemon:size_l",
+            "cooblemon:size_xl",
+            "cooblemon:dmax_1",
+            "cooblemon:dmax_2",
+            "cooblemon:dmax_3",
+            "cooblemon:dmax_4",
+            "cooblemon:dmax_5",
+            "cooblemon:dmax_6",
+            "cooblemon:dmax_7",
+            "cooblemon:dmax_8",
+            "cooblemon:dmax_9",
+            "cooblemon:dmax_10",
+            "cooblemon:dmax_11",
+            "cooblemon:dmax_12",
+            "cooblemon:dmax_13",
+            "cooblemon:dmax_14",
+            "cooblemon:dmax_15",
+            "cooblemon:dmax_16",
+            "cooblemon:dmax_17",
+            "cooblemon:dmax_18",
+            "cooblemon:dmax_19",
+            "cooblemon:dmax_20",
+            "cooblemon:dmax_21",
+            "cooblemon:dmax_22",
+            "cooblemon:dmax_23",
+            "cooblemon:dmax_24",
+            "cooblemon:dmax_25",
+            "cooblemon:dmax_26",
+            "cooblemon:dmax_27",
+            "cooblemon:dmax_28",
+            "cooblemon:dmax_29",
+            "cooblemon:dmax_30",
+            "cooblemon:dmax_31",
+            "cooblemon:dmax_32"
           ]
         }
       },
-      "cooblemon:dynamax_grow_2": {
-        "remove": {
-          "component_groups": [
-            "cooblemon:body_scale",
-            "cooblemon:dynamax_grow_1",
-            "cooblemon:dynamax_grow_3",
-            "cooblemon:dynamax_grow_4",
-            "cooblemon:dynamax_grow_5",
-            "cooblemon:dynamax_grow_6",
-            "cooblemon:dynamax_grow_7",
-            "cooblemon:dynamax_grow_8",
-            "cooblemon:dynamax_scale"
-          ]
-        },
+      "cooblemon:dmax_1": {
         "add": {
           "component_groups": [
-            "cooblemon:dynamax_grow_2"
+            "cooblemon:dmax_1"
           ]
         }
       },
-      "cooblemon:dynamax_grow_3": {
-        "remove": {
-          "component_groups": [
-            "cooblemon:body_scale",
-            "cooblemon:dynamax_grow_1",
-            "cooblemon:dynamax_grow_2",
-            "cooblemon:dynamax_grow_4",
-            "cooblemon:dynamax_grow_5",
-            "cooblemon:dynamax_grow_6",
-            "cooblemon:dynamax_grow_7",
-            "cooblemon:dynamax_grow_8",
-            "cooblemon:dynamax_scale"
-          ]
-        },
+      "cooblemon:dmax_2": {
         "add": {
           "component_groups": [
-            "cooblemon:dynamax_grow_3"
+            "cooblemon:dmax_2"
           ]
         }
       },
-      "cooblemon:dynamax_grow_4": {
-        "remove": {
-          "component_groups": [
-            "cooblemon:body_scale",
-            "cooblemon:dynamax_grow_1",
-            "cooblemon:dynamax_grow_2",
-            "cooblemon:dynamax_grow_3",
-            "cooblemon:dynamax_grow_5",
-            "cooblemon:dynamax_grow_6",
-            "cooblemon:dynamax_grow_7",
-            "cooblemon:dynamax_grow_8",
-            "cooblemon:dynamax_scale"
-          ]
-        },
+      "cooblemon:dmax_3": {
         "add": {
           "component_groups": [
-            "cooblemon:dynamax_grow_4"
+            "cooblemon:dmax_3"
           ]
         }
       },
-      "cooblemon:dynamax_grow_5": {
-        "remove": {
-          "component_groups": [
-            "cooblemon:body_scale",
-            "cooblemon:dynamax_grow_1",
-            "cooblemon:dynamax_grow_2",
-            "cooblemon:dynamax_grow_3",
-            "cooblemon:dynamax_grow_4",
-            "cooblemon:dynamax_grow_6",
-            "cooblemon:dynamax_grow_7",
-            "cooblemon:dynamax_grow_8",
-            "cooblemon:dynamax_scale"
-          ]
-        },
+      "cooblemon:dmax_4": {
         "add": {
           "component_groups": [
-            "cooblemon:dynamax_grow_5"
+            "cooblemon:dmax_4"
           ]
         }
       },
-      "cooblemon:dynamax_grow_6": {
-        "remove": {
-          "component_groups": [
-            "cooblemon:body_scale",
-            "cooblemon:dynamax_grow_1",
-            "cooblemon:dynamax_grow_2",
-            "cooblemon:dynamax_grow_3",
-            "cooblemon:dynamax_grow_4",
-            "cooblemon:dynamax_grow_5",
-            "cooblemon:dynamax_grow_7",
-            "cooblemon:dynamax_grow_8",
-            "cooblemon:dynamax_scale"
-          ]
-        },
+      "cooblemon:dmax_5": {
         "add": {
           "component_groups": [
-            "cooblemon:dynamax_grow_6"
+            "cooblemon:dmax_5"
           ]
         }
       },
-      "cooblemon:dynamax_grow_7": {
-        "remove": {
-          "component_groups": [
-            "cooblemon:body_scale",
-            "cooblemon:dynamax_grow_1",
-            "cooblemon:dynamax_grow_2",
-            "cooblemon:dynamax_grow_3",
-            "cooblemon:dynamax_grow_4",
-            "cooblemon:dynamax_grow_5",
-            "cooblemon:dynamax_grow_6",
-            "cooblemon:dynamax_grow_8",
-            "cooblemon:dynamax_scale"
-          ]
-        },
+      "cooblemon:dmax_6": {
         "add": {
           "component_groups": [
-            "cooblemon:dynamax_grow_7"
+            "cooblemon:dmax_6"
           ]
         }
       },
-      "cooblemon:dynamax_grow_8": {
-        "remove": {
-          "component_groups": [
-            "cooblemon:body_scale",
-            "cooblemon:dynamax_grow_1",
-            "cooblemon:dynamax_grow_2",
-            "cooblemon:dynamax_grow_3",
-            "cooblemon:dynamax_grow_4",
-            "cooblemon:dynamax_grow_5",
-            "cooblemon:dynamax_grow_6",
-            "cooblemon:dynamax_grow_7",
-            "cooblemon:dynamax_scale"
-          ]
-        },
+      "cooblemon:dmax_7": {
         "add": {
           "component_groups": [
-            "cooblemon:dynamax_grow_8"
+            "cooblemon:dmax_7"
+          ]
+        }
+      },
+      "cooblemon:dmax_8": {
+        "add": {
+          "component_groups": [
+            "cooblemon:dmax_8"
+          ]
+        }
+      },
+      "cooblemon:dmax_9": {
+        "add": {
+          "component_groups": [
+            "cooblemon:dmax_9"
+          ]
+        }
+      },
+      "cooblemon:dmax_10": {
+        "add": {
+          "component_groups": [
+            "cooblemon:dmax_10"
+          ]
+        }
+      },
+      "cooblemon:dmax_11": {
+        "add": {
+          "component_groups": [
+            "cooblemon:dmax_11"
+          ]
+        }
+      },
+      "cooblemon:dmax_12": {
+        "add": {
+          "component_groups": [
+            "cooblemon:dmax_12"
+          ]
+        }
+      },
+      "cooblemon:dmax_13": {
+        "add": {
+          "component_groups": [
+            "cooblemon:dmax_13"
+          ]
+        }
+      },
+      "cooblemon:dmax_14": {
+        "add": {
+          "component_groups": [
+            "cooblemon:dmax_14"
+          ]
+        }
+      },
+      "cooblemon:dmax_15": {
+        "add": {
+          "component_groups": [
+            "cooblemon:dmax_15"
+          ]
+        }
+      },
+      "cooblemon:dmax_16": {
+        "add": {
+          "component_groups": [
+            "cooblemon:dmax_16"
+          ]
+        }
+      },
+      "cooblemon:dmax_17": {
+        "add": {
+          "component_groups": [
+            "cooblemon:dmax_17"
+          ]
+        }
+      },
+      "cooblemon:dmax_18": {
+        "add": {
+          "component_groups": [
+            "cooblemon:dmax_18"
+          ]
+        }
+      },
+      "cooblemon:dmax_19": {
+        "add": {
+          "component_groups": [
+            "cooblemon:dmax_19"
+          ]
+        }
+      },
+      "cooblemon:dmax_20": {
+        "add": {
+          "component_groups": [
+            "cooblemon:dmax_20"
+          ]
+        }
+      },
+      "cooblemon:dmax_21": {
+        "add": {
+          "component_groups": [
+            "cooblemon:dmax_21"
+          ]
+        }
+      },
+      "cooblemon:dmax_22": {
+        "add": {
+          "component_groups": [
+            "cooblemon:dmax_22"
+          ]
+        }
+      },
+      "cooblemon:dmax_23": {
+        "add": {
+          "component_groups": [
+            "cooblemon:dmax_23"
+          ]
+        }
+      },
+      "cooblemon:dmax_24": {
+        "add": {
+          "component_groups": [
+            "cooblemon:dmax_24"
+          ]
+        }
+      },
+      "cooblemon:dmax_25": {
+        "add": {
+          "component_groups": [
+            "cooblemon:dmax_25"
+          ]
+        }
+      },
+      "cooblemon:dmax_26": {
+        "add": {
+          "component_groups": [
+            "cooblemon:dmax_26"
+          ]
+        }
+      },
+      "cooblemon:dmax_27": {
+        "add": {
+          "component_groups": [
+            "cooblemon:dmax_27"
+          ]
+        }
+      },
+      "cooblemon:dmax_28": {
+        "add": {
+          "component_groups": [
+            "cooblemon:dmax_28"
+          ]
+        }
+      },
+      "cooblemon:dmax_29": {
+        "add": {
+          "component_groups": [
+            "cooblemon:dmax_29"
+          ]
+        }
+      },
+      "cooblemon:dmax_30": {
+        "add": {
+          "component_groups": [
+            "cooblemon:dmax_30"
+          ]
+        }
+      },
+      "cooblemon:dmax_31": {
+        "add": {
+          "component_groups": [
+            "cooblemon:dmax_31"
+          ]
+        }
+      },
+      "cooblemon:dmax_32": {
+        "add": {
+          "component_groups": [
+            "cooblemon:dmax_32"
           ]
         }
       },
@@ -2360,19 +2747,46 @@
         "remove": {
           "component_groups": [
             "cooblemon:body_scale",
-            "cooblemon:dynamax_grow_1",
-            "cooblemon:dynamax_grow_2",
-            "cooblemon:dynamax_grow_3",
-            "cooblemon:dynamax_grow_4",
-            "cooblemon:dynamax_grow_5",
-            "cooblemon:dynamax_grow_6",
-            "cooblemon:dynamax_grow_7",
-            "cooblemon:dynamax_grow_8"
+            "cooblemon:size_xs",
+            "cooblemon:size_s",
+            "cooblemon:size_l",
+            "cooblemon:size_xl",
+            "cooblemon:dmax_1",
+            "cooblemon:dmax_2",
+            "cooblemon:dmax_3",
+            "cooblemon:dmax_4",
+            "cooblemon:dmax_5",
+            "cooblemon:dmax_6",
+            "cooblemon:dmax_7",
+            "cooblemon:dmax_8",
+            "cooblemon:dmax_9",
+            "cooblemon:dmax_11",
+            "cooblemon:dmax_12",
+            "cooblemon:dmax_13",
+            "cooblemon:dmax_14",
+            "cooblemon:dmax_15",
+            "cooblemon:dmax_16",
+            "cooblemon:dmax_17",
+            "cooblemon:dmax_18",
+            "cooblemon:dmax_19",
+            "cooblemon:dmax_20",
+            "cooblemon:dmax_21",
+            "cooblemon:dmax_22",
+            "cooblemon:dmax_23",
+            "cooblemon:dmax_24",
+            "cooblemon:dmax_25",
+            "cooblemon:dmax_26",
+            "cooblemon:dmax_27",
+            "cooblemon:dmax_28",
+            "cooblemon:dmax_29",
+            "cooblemon:dmax_30",
+            "cooblemon:dmax_31",
+            "cooblemon:dmax_32"
           ]
         },
         "add": {
           "component_groups": [
-            "cooblemon:dynamax_scale"
+            "cooblemon:dmax_10"
           ]
         }
       },
@@ -2381,15 +2795,38 @@
           {
             "remove": {
               "component_groups": [
-                "cooblemon:dynamax_grow_1",
-                "cooblemon:dynamax_grow_2",
-                "cooblemon:dynamax_grow_3",
-                "cooblemon:dynamax_grow_4",
-                "cooblemon:dynamax_grow_5",
-                "cooblemon:dynamax_grow_6",
-                "cooblemon:dynamax_grow_7",
-                "cooblemon:dynamax_grow_8",
-                "cooblemon:dynamax_scale",
+                "cooblemon:dmax_1",
+                "cooblemon:dmax_2",
+                "cooblemon:dmax_3",
+                "cooblemon:dmax_4",
+                "cooblemon:dmax_5",
+                "cooblemon:dmax_6",
+                "cooblemon:dmax_7",
+                "cooblemon:dmax_8",
+                "cooblemon:dmax_9",
+                "cooblemon:dmax_10",
+                "cooblemon:dmax_11",
+                "cooblemon:dmax_12",
+                "cooblemon:dmax_13",
+                "cooblemon:dmax_14",
+                "cooblemon:dmax_15",
+                "cooblemon:dmax_16",
+                "cooblemon:dmax_17",
+                "cooblemon:dmax_18",
+                "cooblemon:dmax_19",
+                "cooblemon:dmax_20",
+                "cooblemon:dmax_21",
+                "cooblemon:dmax_22",
+                "cooblemon:dmax_23",
+                "cooblemon:dmax_24",
+                "cooblemon:dmax_25",
+                "cooblemon:dmax_26",
+                "cooblemon:dmax_27",
+                "cooblemon:dmax_28",
+                "cooblemon:dmax_29",
+                "cooblemon:dmax_30",
+                "cooblemon:dmax_31",
+                "cooblemon:dmax_32",
                 "cooblemon:size_xs",
                 "cooblemon:size_s",
                 "cooblemon:size_l",
@@ -2548,15 +2985,38 @@
             "remove": {
               "component_groups": [
                 "cooblemon:battle_frozen",
-                "cooblemon:dynamax_grow_1",
-                "cooblemon:dynamax_grow_2",
-                "cooblemon:dynamax_grow_3",
-                "cooblemon:dynamax_grow_4",
-                "cooblemon:dynamax_grow_5",
-                "cooblemon:dynamax_grow_6",
-                "cooblemon:dynamax_grow_7",
-                "cooblemon:dynamax_grow_8",
-                "cooblemon:dynamax_scale",
+                "cooblemon:dmax_1",
+                "cooblemon:dmax_2",
+                "cooblemon:dmax_3",
+                "cooblemon:dmax_4",
+                "cooblemon:dmax_5",
+                "cooblemon:dmax_6",
+                "cooblemon:dmax_7",
+                "cooblemon:dmax_8",
+                "cooblemon:dmax_9",
+                "cooblemon:dmax_10",
+                "cooblemon:dmax_11",
+                "cooblemon:dmax_12",
+                "cooblemon:dmax_13",
+                "cooblemon:dmax_14",
+                "cooblemon:dmax_15",
+                "cooblemon:dmax_16",
+                "cooblemon:dmax_17",
+                "cooblemon:dmax_18",
+                "cooblemon:dmax_19",
+                "cooblemon:dmax_20",
+                "cooblemon:dmax_21",
+                "cooblemon:dmax_22",
+                "cooblemon:dmax_23",
+                "cooblemon:dmax_24",
+                "cooblemon:dmax_25",
+                "cooblemon:dmax_26",
+                "cooblemon:dmax_27",
+                "cooblemon:dmax_28",
+                "cooblemon:dmax_29",
+                "cooblemon:dmax_30",
+                "cooblemon:dmax_31",
+                "cooblemon:dmax_32",
                 "cooblemon:fof_hostile",
                 "cooblemon:fof_fleeing",
                 "cooblemon:size_xs",
@@ -2642,15 +3102,38 @@
             "remove": {
               "component_groups": [
                 "cooblemon:battle_frozen",
-                "cooblemon:dynamax_grow_1",
-                "cooblemon:dynamax_grow_2",
-                "cooblemon:dynamax_grow_3",
-                "cooblemon:dynamax_grow_4",
-                "cooblemon:dynamax_grow_5",
-                "cooblemon:dynamax_grow_6",
-                "cooblemon:dynamax_grow_7",
-                "cooblemon:dynamax_grow_8",
-                "cooblemon:dynamax_scale",
+                "cooblemon:dmax_1",
+                "cooblemon:dmax_2",
+                "cooblemon:dmax_3",
+                "cooblemon:dmax_4",
+                "cooblemon:dmax_5",
+                "cooblemon:dmax_6",
+                "cooblemon:dmax_7",
+                "cooblemon:dmax_8",
+                "cooblemon:dmax_9",
+                "cooblemon:dmax_10",
+                "cooblemon:dmax_11",
+                "cooblemon:dmax_12",
+                "cooblemon:dmax_13",
+                "cooblemon:dmax_14",
+                "cooblemon:dmax_15",
+                "cooblemon:dmax_16",
+                "cooblemon:dmax_17",
+                "cooblemon:dmax_18",
+                "cooblemon:dmax_19",
+                "cooblemon:dmax_20",
+                "cooblemon:dmax_21",
+                "cooblemon:dmax_22",
+                "cooblemon:dmax_23",
+                "cooblemon:dmax_24",
+                "cooblemon:dmax_25",
+                "cooblemon:dmax_26",
+                "cooblemon:dmax_27",
+                "cooblemon:dmax_28",
+                "cooblemon:dmax_29",
+                "cooblemon:dmax_30",
+                "cooblemon:dmax_31",
+                "cooblemon:dmax_32",
                 "cooblemon:wild_behavior",
                 "cooblemon:fof_fleeing",
                 "cooblemon:fof_hostile",

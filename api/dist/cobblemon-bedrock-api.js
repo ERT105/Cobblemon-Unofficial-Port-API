@@ -2,7 +2,7 @@
 import { system as system2, world as world2 } from "@minecraft/server";
 
 // packages/api/src/protocol.generated.ts
-var API_VERSION = 9;
+var API_VERSION = 10;
 var ApiEvents = {
   HELLO: "cooblemon:api.hello",
   PART: "cooblemon:api.part",
@@ -450,6 +450,7 @@ function registerAddon(def) {
         accessories: def.dynamaxAccessories,
         ...def.dynamaxSpots ? { spots: def.dynamaxSpots } : {},
         ...def.dynamaxAnimation ? { animation: def.dynamaxAnimation } : {},
+        ...def.dynamaxHeight !== void 0 ? { height: def.dynamaxHeight } : {},
         ...def.gigantamax?.length ? { gigantamax: def.gigantamax } : {}
       });
     }
