@@ -47,7 +47,16 @@ export const CHEST_EMPTY_NAME = "~v~";
 
 const UI_ITEMS = new Set<string>([CHEST_SLOT_ITEM, CHEST_EMPTY_ITEM]);
 const HELD_DISTANCE = 1.6;
-const REACH = 5;
+/** How far a block can be tapped: a little over 5 (measured at 5.57). */
+const BLOCK_REACH = 6;
+/**
+ * The furthest from the head the entity goes in front of a block. Entities
+ * can only be tapped from about 3 blocks, blocks from about 5: stuck to the
+ * block, the entity was out of reach from about 3.5 blocks and the tap went to
+ * the block. Two blocks out on the same line of sight, it gets the tap from
+ * anywhere the block can be reached.
+ */
+const BLOCK_FRONT_MAX = 2;
 const PARK_TICKS = 20 * 10;
 const PARK_HEIGHT = 20;
 const REFRESH_EVERY = 20;
@@ -68,7 +77,7 @@ export interface ChestScreenDefinition<S> {
   entity?: string;
   /** Items that open it while held in the main hand. */
   items?: string[];
-  /** Blocks that open it while looked at (within 5 blocks). */
+  /** Blocks that open it while looked at (from as far as the player can tap a block). */
   blocks?: string[];
   /** Whether this player can use it right now (default: yes). */
   enabledFor?(player: Player): boolean;
@@ -245,7 +254,7 @@ function aimedBlock(player: Player): Target | null {
   let hit;
   let typeId: string | undefined;
   try {
-    hit = player.getBlockFromViewDirection({ maxDistance: REACH });
+    hit = player.getBlockFromViewDirection({ maxDistance: BLOCK_REACH, includePassableBlocks: false });
     typeId = hit?.block.typeId;
   } catch {
     return null;
@@ -253,10 +262,16 @@ function aimedBlock(player: Player): Target | null {
   const def = typeId ? screens.find((s) => s.blocks?.includes(typeId!)) : undefined;
   if (!def || !hit) return null;
   if (def.enabledFor && !def.enabledFor(player)) return null;
+  // On the line of sight, just before the point looked at and never more than
+  // BLOCK_FRONT_MAX from the head. The entity's origin is at its feet: -0.4
+  // puts the line through the middle of its 0.8 box.
+  const o = player.getHeadLocation();
   const v = player.getViewDirection();
   const f = hit.faceLocation;
   const b = hit.block.location;
-  return { def, block: hit.block, pos: { x: b.x + f.x - v.x * 0.45, y: b.y + f.y - v.y * 0.45 - 0.4, z: b.z + f.z - v.z * 0.45 } };
+  const distance = Math.hypot(b.x + f.x - o.x, b.y + f.y - o.y, b.z + f.z - o.z);
+  const d = Math.max(MIN_FRONT, Math.min(distance - 0.45, BLOCK_FRONT_MAX));
+  return { def, block: hit.block, pos: { x: o.x + v.x * d, y: o.y + v.y * d - 0.4, z: o.z + v.z * d } };
 }
 
 function removeAnchor(playerId: string): void {

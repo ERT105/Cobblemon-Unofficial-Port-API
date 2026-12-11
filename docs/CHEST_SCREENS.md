@@ -133,6 +133,10 @@ Things to know about the names:
 - Up to 54 slots (`cooblemon:addon_screen`). For more, make your own entity
   with a bigger `minecraft:inventory` and pass it in `entity`.
 - Item screens open while holding the item; block screens while looking at the
-  block, within 5 blocks. Sneaking always reaches the block or item as usual.
+  block, from as far as the player can tap it. The engine keeps the invisible
+  entity on your line of sight, at most 2 blocks from your head, because the
+  game lets you tap entities from less far than blocks (library 1.15.1:
+  before that, from about 3.5 blocks away the tap went to the block). Sneaking
+  always reaches the block or item as usual.
 - The UI items (`cooblemon:ui_slot`, `cooblemon:ui_empty`) are invisible and
   are taken back if they end up in the player's inventory.

@@ -44,7 +44,7 @@ export interface ChestScreenDefinition<S> {
     entity?: string;
     /** Items that open it while held in the main hand. */
     items?: string[];
-    /** Blocks that open it while looked at (within 5 blocks). */
+    /** Blocks that open it while looked at (from as far as the player can tap a block). */
     blocks?: string[];
     /** Whether this player can use it right now (default: yes). */
     enabledFor?(player: Player): boolean;

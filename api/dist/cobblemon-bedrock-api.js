@@ -52,7 +52,8 @@ var CHEST_EMPTY_ITEM = "cooblemon:ui_empty";
 var CHEST_EMPTY_NAME = "~v~";
 var UI_ITEMS = /* @__PURE__ */ new Set([CHEST_SLOT_ITEM, CHEST_EMPTY_ITEM]);
 var HELD_DISTANCE = 1.6;
-var REACH = 5;
+var BLOCK_REACH = 6;
+var BLOCK_FRONT_MAX = 2;
 var PARK_TICKS = 20 * 10;
 var PARK_HEIGHT = 20;
 var REFRESH_EVERY = 20;
@@ -172,7 +173,7 @@ function aimedBlock(player) {
   let hit;
   let typeId;
   try {
-    hit = player.getBlockFromViewDirection({ maxDistance: REACH });
+    hit = player.getBlockFromViewDirection({ maxDistance: BLOCK_REACH, includePassableBlocks: false });
     typeId = hit?.block.typeId;
   } catch {
     return null;
@@ -180,10 +181,13 @@ function aimedBlock(player) {
   const def = typeId ? screens.find((s) => s.blocks?.includes(typeId)) : void 0;
   if (!def || !hit) return null;
   if (def.enabledFor && !def.enabledFor(player)) return null;
+  const o = player.getHeadLocation();
   const v = player.getViewDirection();
   const f = hit.faceLocation;
   const b = hit.block.location;
-  return { def, block: hit.block, pos: { x: b.x + f.x - v.x * 0.45, y: b.y + f.y - v.y * 0.45 - 0.4, z: b.z + f.z - v.z * 0.45 } };
+  const distance = Math.hypot(b.x + f.x - o.x, b.y + f.y - o.y, b.z + f.z - o.z);
+  const d = Math.max(MIN_FRONT, Math.min(distance - 0.45, BLOCK_FRONT_MAX));
+  return { def, block: hit.block, pos: { x: o.x + v.x * d, y: o.y + v.y * d - 0.4, z: o.z + v.z * d } };
 }
 function removeAnchor(playerId2) {
   const anchor = anchors.get(playerId2);
