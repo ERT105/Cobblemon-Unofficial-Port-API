@@ -994,6 +994,12 @@ export interface PokemonUpdate {
     dynamaxLevel?: number;
     /** API 6. The Gigantamax Factor (Max Soup). Only for Pokémon with a Gigantamax form. */
     gigantamaxFactor?: boolean;
+    /**
+     * API 7. The Tera Type (what 50 Tera Shards do). Rejected for Pokémon whose
+     * Tera Type is fixed (Ogerpon, Terapagos) and when it already has that type,
+     * so you can charge the shards only when the promise resolves.
+     */
+    teraType?: TeraType;
     nature?: string;
     /** Each 0–31. Stats left out don't change. */
     ivs?: Partial<Stats>;

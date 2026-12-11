@@ -37,7 +37,8 @@
         "cosmetic_sinister_tea_shiny": "textures/pokemon/0025_pikachu/pikachu_cosmetic_sinister_tea_shiny",
         "cosmetic_smoked_tail_curry": "textures/pokemon/0025_pikachu/pikachu_cosmetic_smoked_tail_curry",
         "cosmetic_smoked_tail_curry_shiny": "textures/pokemon/0025_pikachu/pikachu_cosmetic_smoked_tail_curry_shiny",
-        "tera": "textures/pokemon/0025_pikachu/pikachu_tera"
+        "tera": "textures/pokemon/0025_pikachu/pikachu_tera",
+        "tera_shiny": "textures/pokemon/0025_pikachu/pikachu_shiny_tera"
       },
       "geometry": {
         "default": "geometry.pikachu",

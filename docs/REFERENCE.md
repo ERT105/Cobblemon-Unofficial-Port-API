@@ -391,8 +391,17 @@ Every Cobblemon Bedrock Pokémon entity has two properties, synced to clients:
 | `cooblemon:tera_flash` | float 0–1 | A white flash over the crystal. **Yours**: write it from your animation with `entity.setProperty`. Cobblemon Bedrock only resets it to 0 on `lost`. |
 
 With `cooblemon:tera_type` above 0, the Pokémon is drawn with a faceted
-crystal texture tinted with its type's color, and glints slowly. The red tint
-of being recalled to a Poké Ball still wins over it.
+crystal texture that keeps its own colors (a little lighter and less
+saturated), lightly tinted with its type's color (alpha 0.28 ± 0.06), and
+glints slowly. The red tint of being recalled to a Poké Ball still wins over
+it. A shiny Pokémon gets its own crystal, made from its shiny texture.
+
+To draw your own crystal, ship a resource pack placed **above** Cobblemon
+Bedrock's with a PNG at the same path: the crystal texture of each Pokémon is
+its texture's path plus `_tera`, for example
+`textures/pokemon/0025_pikachu/pikachu_tera.png` and
+`textures/pokemon/0025_pikachu/pikachu_shiny_tera.png`. Keep the same size and
+transparent pixels as the original.
 
 ### One gimmick per battle
 
@@ -403,6 +412,16 @@ terastallizes. To know what a player can still do, ask
 
 The Tera type of a Pokémon is in every event summary as `teraType`, with
 `terastallized` telling whether it's terastallized right now.
+
+### Changing the Tera Type
+
+**API 7.** For Tera Shards and the like: register the item in `partyItems`
+with `consume: false`, and on `item_used` call
+[`updatePokemon(player, uuid, { teraType })`](#actions). Take the shards only
+once the promise resolves with the new `pokemon.teraType`. It's rejected for
+Ogerpon and Terapagos (their Tera Type is fixed), when the Pokémon already has
+that type, and in battle. An API 6 base ignores the field and returns the
+Pokémon unchanged.
 
 ## Dynamax and Gigantamax
 
@@ -785,7 +804,7 @@ made.
 | `spawnNpc({ npc, at, yaw?, tag? })` | Puts one of your NPCs in the world. See [NPCs](#npcs). | `{ entityId }` |
 | `despawnNpc(entityId)` | Removes one of your NPCs. | — |
 | `markZone(zone, at)` | Marks the center of one of your zones. See [Spawn zones](#spawn-zones). | `{ added }` |
-| `updatePokemon(player, uuid, changes)` | Changes a Pokémon in the party (not in battle). `changes`: `heal` (HP, or `"full"`; also revives), `cure` (status), `levels` (like a Rare Candy: moves and evolution included), and `nature`, `ivs`, `evs`, `ability`, `moves`, `heldItem`, `friendship`, `nickname`, `tag` as above; `dynamaxLevel` (0–10) and `gigantamaxFactor` (API 6, only for species with a Gigantamax form). HP isn't refilled by the other fields. | `{ pokemon, evolved }` |
+| `updatePokemon(player, uuid, changes)` | Changes a Pokémon in the party (not in battle). `changes`: `heal` (HP, or `"full"`; also revives), `cure` (status), `levels` (like a Rare Candy: moves and evolution included), and `nature`, `ivs`, `evs`, `ability`, `moves`, `heldItem`, `friendship`, `nickname`, `tag` as above; `dynamaxLevel` (0–10) and `gigantamaxFactor` (API 6, only for species with a Gigantamax form); `teraType` (API 7: rejected for Ogerpon and Terapagos, whose Tera Type is fixed, and when the Pokémon already has that type, so charge for it only once the promise resolves). HP isn't refilled by the other fields. Unknown fields are ignored, so on an older base check the returned Pokémon. | `{ pokemon, evolved }` |
 
 ### Queries
 
