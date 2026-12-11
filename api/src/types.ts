@@ -1042,6 +1042,13 @@ export interface SpawnRequest {
   nearPlayer?: PlayerLike;
   /** Start a battle with this player as soon as it spawns. */
   battle?: PlayerLike;
+  /**
+   * API 9. Makes it a Dynamax raid boss: the raid opens when a player throws
+   * their Equipo Ball at it (or a battle with it starts any other way, such as
+   * `battle` above), and the other players within 32 blocks who can battle
+   * join, up to 4 in all, closest first. Until then no Poké Ball can catch it.
+   */
+  raid?: RaidOptions;
 }
 
 export interface SpawnResult {
@@ -1539,21 +1546,17 @@ export interface SpeciesInfo {
   entity: string;
 }
 
-/**
- * What `registerAddon` returns: ask Cobblemon Bedrock to do or tell you things.
- * Every call returns a promise that resolves a tick later at the earliest, and
- * rejects with the reason if the request is invalid.
- */
-/** API 8. What `startRaid` takes. */
-export interface StartRaidRequest {
-  /** The boss: a wild Pokémon you spawned with `spawn` (its `entityId`). */
-  entity: string;
-  /** 1 to 4 players, each within 32 blocks of the boss, in its dimension. */
-  players: PlayerLike[];
+/** API 8. How a Dynamax raid plays, for `startRaid` and (API 9) `spawn`'s `raid`. */
+export interface RaidOptions {
   /** Star level, 1–5. Multiplies the boss's HP: ×5, ×5, ×8, ×12, ×20. */
   raidTier: number;
   /** Dynamaxed for the whole battle, with no turn limit. Default `true`. */
   dynamax?: boolean;
+  /**
+   * API 9. Play the Dynamax animation when the battle starts. Set `false` if
+   * your add-on already makes the boss giant when it spawns. Default `true`.
+   */
+  animation?: boolean;
   /**
    * Shields that go up once, when the boss drops below `atHpPercent` of its
    * HP (default 50). While any are left, its Defense and Sp. Def are ×1.5;
@@ -1568,6 +1571,14 @@ export interface StartRaidRequest {
   loot?: boolean;
 }
 
+/** API 8. What `startRaid` takes. */
+export interface StartRaidRequest extends RaidOptions {
+  /** The boss: a wild Pokémon you spawned with `spawn` (its `entityId`). */
+  entity: string;
+  /** 1 to 4 players, each within 32 blocks of the boss, in its dimension. */
+  players: PlayerLike[];
+}
+
 /** API 8. What `startRaid` returns. */
 export interface StartRaidResult {
   raidId: number;
@@ -1578,6 +1589,11 @@ export interface StartRaidResult {
   notStarted: string[];
 }
 
+/**
+ * What `registerAddon` returns: ask Cobblemon Bedrock to do or tell you things.
+ * Every call returns a promise that resolves a tick later at the earliest, and
+ * rejects with the reason if the request is invalid.
+ */
 export interface CobblemonClient {
   spawn(request: SpawnRequest): Promise<SpawnResult>;
   give(request: GiveRequest): Promise<GiveResult>;

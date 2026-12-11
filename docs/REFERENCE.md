@@ -552,6 +552,26 @@ const { raidId } = await cobblemon.startRaid({
   player's battle could start, `startRaid` rejects and the Pokémon is left
   where it was.
 
+**Starting it with the Equipo Ball (API 9).** Instead of calling
+`startRaid`, give `spawn` a `raid` with the same options. The boss then waits
+in the world, and the raid opens when a player throws their Equipo Ball at it,
+just as they would start a wild battle. That player and the other players
+within 32 blocks who can battle join, up to 4, closest first. Any other way of
+starting a battle with it (`spawn`'s `battle`, `startBattle`) opens the raid
+too. Until then no Poké Ball can catch it.
+
+```js
+await cobblemon.spawn({
+  pokemon: { species: "charizard", level: 50, tag: "my_raid" },
+  at: { dimension: "minecraft:overworld", x: 120, y: 64, z: -40 },
+  raid: { raidTier: 4, shields: { count: 4 }, animation: false },
+});
+```
+
+**If your add-on already makes the boss giant when it spawns**, pass
+`animation: false` (in `raid` or in `startRaid`). The boss is shown dynamaxed
+from the start without playing the Dynamax animation again.
+
 Each player's `battle_start` and `battle_end` come with `kind: "raid"`,
 `raidTier`, `raidId` and `bossTag`. `battle_end` is that player's own battle;
 `raid_end` is the outcome for everyone, sent once, after the catch phase:
@@ -857,10 +877,10 @@ made.
 
 | Call | What it does | Result |
 | --- | --- | --- |
-| `spawn({ pokemon, at \| nearPlayer, battle? })` | Spawns a wild Pokémon. `at: { dimension, x, y, z }` or `nearPlayer` (two blocks next to them). `battle: player` starts a battle with that player right away. `pokemon.catchable: false` makes it impossible to catch (an event boss). | `{ entityId, battle }` |
+| `spawn({ pokemon, at \| nearPlayer, battle?, raid? })` | Spawns a wild Pokémon. `at: { dimension, x, y, z }` or `nearPlayer` (two blocks next to them). `battle: player` starts a battle with that player right away. `pokemon.catchable: false` makes it impossible to catch (an event boss). **API 9:** `raid: { raidTier, … }` makes it a raid boss that players start with the Equipo Ball (see [Dynamax raids](#dynamax-raids)). | `{ entityId, battle }` |
 | `give({ player, pokemon, destination? })` | Gives a Pokémon to a player. `destination`: `party` (default, the PC if the party is full) or `pc`. `pokemon.ball`: the Poké Ball it comes in (`cooblemon:ultra_ball`…). It's registered in their Pokédex as caught. | `{ destination, pokemon }` |
 | `startBattle(player, entityId)` | A battle against a wild Pokémon already in the world. | `{ battle }` |
-| `startRaid({ entity, players, raidTier, dynamax?, shields?, capture?, catchRate?, loot? })` | **API 8.** A Dynamax raid for 1–4 players against a wild Pokémon you spawned. See [Dynamax raids](#dynamax-raids). | `{ raidId, entityId, players, notStarted }` |
+| `startRaid({ entity, players, raidTier, dynamax?, animation?, shields?, capture?, catchRate?, loot? })` | **API 8.** A Dynamax raid for 1–4 players against a wild Pokémon you spawned. See [Dynamax raids](#dynamax-raids). | `{ raidId, entityId, players, notStarted }` |
 | `heal(player)` | Heals the whole party, like a healing machine. | — |
 | `spawnNpc({ npc, at, yaw?, tag? })` | Puts one of your NPCs in the world. See [NPCs](#npcs). | `{ entityId }` |
 | `despawnNpc(entityId)` | Removes one of your NPCs. | — |

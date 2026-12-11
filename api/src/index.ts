@@ -187,7 +187,13 @@ export function registerAddon(def: AddonDefinition): CobblemonClient {
 
   return {
     spawn: (req) =>
-      action("spawn", { pokemon: req.pokemon, at: req.at, nearPlayer: playerId(req.nearPlayer), battle: playerId(req.battle) }),
+      action("spawn", {
+        pokemon: req.pokemon,
+        at: req.at,
+        nearPlayer: playerId(req.nearPlayer),
+        battle: playerId(req.battle),
+        raid: req.raid,
+      }),
     give: (req) => action("give", { player: playerId(req.player), pokemon: req.pokemon, destination: req.destination }),
     startBattle: (player, entityId) => action("start_battle", { player: playerId(player), entity: entityId }),
     startRaid: (req) => action("start_raid", { ...req, players: req.players.map((p) => playerId(p)) }),
