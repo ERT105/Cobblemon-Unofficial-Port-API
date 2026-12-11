@@ -1661,6 +1661,14 @@ export interface RaidOptions {
     catchRate?: number;
     /** Also give Cobblemon Bedrock's raid den loot for the tier. Default `false`. */
     loot?: boolean;
+    /**
+     * API 11. The least distance, in blocks (2–32), from the boss to each
+     * player's Pokémon. The boss always stays where you spawned it; each
+     * player's Pokémon stands this far from it, or farther if their sizes need
+     * more room (a dynamaxed Pokémon steps back). Default: worked out from both
+     * Pokémon's sizes.
+     */
+    stationDistance?: number;
 }
 /** API 8. What `startRaid` takes. */
 export interface StartRaidRequest extends RaidOptions {

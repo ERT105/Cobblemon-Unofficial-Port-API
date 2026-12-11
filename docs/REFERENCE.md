@@ -478,6 +478,10 @@ With no `dynamaxAnimation` from anyone, Cobblemon Bedrock plays a short one
 of its own (the growth, a close-up and the cry, about 3 s) and still sends
 the four phases, with `animationAddon: null`.
 
+While it grows, a dynamaxed Pokémon steps back so it doesn't overlap the
+other one, and the camera pulls back. When its Dynamax ends, it comes forward
+again. This is in singles; in doubles each Pokémon keeps its spot.
+
 ### Dynamax size
 
 Without `dynamaxHeight`, every Pokémon grows ×3.5, so small Pokémon stay
@@ -575,6 +579,12 @@ const { raidId } = await cobblemon.startRaid({
   `spawn` (`tag`, IVs…). `captured` comes with `source: "raid"`.
 - **Loot**: none by default, so you give your own rewards from `raid_end`.
   `loot: true` also gives the raid den loot for the tier.
+- **Where everyone stands:** the boss stays exactly where you spawned it,
+  and each player's Pokémon stands in front of it, spread around it. The
+  distance between them counts the boss's Dynamax size, so they don't
+  overlap. A player's Pokémon that dynamaxes steps back, and comes forward
+  again when its Dynamax ends. `stationDistance` (API 11, 2 to 32 blocks)
+  sets the least distance, for an arena of your own.
 - **The boss entity is removed** when the raid ends, won or lost. If no
   player's battle could start, `startRaid` rejects and the Pokémon is left
   where it was.
@@ -910,7 +920,7 @@ made.
 | `spawn({ pokemon, at \| nearPlayer, battle?, raid? })` | Spawns a wild Pokémon. `at: { dimension, x, y, z }` or `nearPlayer` (two blocks next to them). `battle: player` starts a battle with that player right away. `pokemon.catchable: false` makes it impossible to catch (an event boss). **API 9:** `raid: { raidTier, … }` makes it a raid boss that players start with the Equipo Ball (see [Dynamax raids](#dynamax-raids)). | `{ entityId, battle }` |
 | `give({ player, pokemon, destination? })` | Gives a Pokémon to a player. `destination`: `party` (default, the PC if the party is full) or `pc`. `pokemon.ball`: the Poké Ball it comes in (`cooblemon:ultra_ball`…). It's registered in their Pokédex as caught. | `{ destination, pokemon }` |
 | `startBattle(player, entityId)` | A battle against a wild Pokémon already in the world. | `{ battle }` |
-| `startRaid({ entity, players, raidTier, dynamax?, animation?, shields?, capture?, catchRate?, loot? })` | **API 8.** A Dynamax raid for 1–4 players against a wild Pokémon you spawned. See [Dynamax raids](#dynamax-raids). | `{ raidId, entityId, players, notStarted }` |
+| `startRaid({ entity, players, raidTier, dynamax?, animation?, shields?, capture?, catchRate?, loot?, stationDistance? })` | **API 8.** A Dynamax raid for 1–4 players against a wild Pokémon you spawned. See [Dynamax raids](#dynamax-raids). | `{ raidId, entityId, players, notStarted }` |
 | `heal(player)` | Heals the whole party, like a healing machine. | — |
 | `spawnNpc({ npc, at, yaw?, tag? })` | Puts one of your NPCs in the world. See [NPCs](#npcs). | `{ entityId }` |
 | `despawnNpc(entityId)` | Removes one of your NPCs. | — |
