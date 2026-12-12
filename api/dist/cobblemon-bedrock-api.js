@@ -170,24 +170,72 @@ function heldTarget(player) {
 }
 function aimedBlock(player) {
   if (player.isSneaking || battling.has(player.id)) return null;
-  let hit;
-  let typeId;
-  try {
-    hit = player.getBlockFromViewDirection({ maxDistance: BLOCK_REACH, includePassableBlocks: false });
-    typeId = hit?.block.typeId;
-  } catch {
-    return null;
-  }
-  const def = typeId ? screens.find((s) => s.blocks?.includes(typeId)) : void 0;
+  const found = {};
+  const hit = aimedCell(player, (block) => {
+    found.def = screens.find((s) => s.blocks?.includes(block.typeId));
+    return Boolean(found.def);
+  });
+  const def = found.def;
   if (!def || !hit) return null;
   if (def.enabledFor && !def.enabledFor(player)) return null;
   const o = player.getHeadLocation();
   const v = player.getViewDirection();
-  const f = hit.faceLocation;
-  const b = hit.block.location;
-  const distance = Math.hypot(b.x + f.x - o.x, b.y + f.y - o.y, b.z + f.z - o.z);
-  const d = Math.max(MIN_FRONT, Math.min(distance - 0.45, BLOCK_FRONT_MAX));
+  const d = Math.max(MIN_FRONT, Math.min(cellEntry(o, v, hit.block.location) - 0.45, BLOCK_FRONT_MAX));
   return { def, block: hit.block, pos: { x: o.x + v.x * d, y: o.y + v.y * d - 0.4, z: o.z + v.z * d } };
+}
+function cellEntry(o, v, cell) {
+  let near = 0;
+  let far = Infinity;
+  for (const axis of ["x", "y", "z"]) {
+    const min = cell[axis];
+    const max = min + 1;
+    if (Math.abs(v[axis]) < 1e-9) {
+      if (o[axis] < min || o[axis] > max) return BLOCK_FRONT_MAX + 0.45;
+      continue;
+    }
+    let t1 = (min - o[axis]) / v[axis];
+    let t2 = (max - o[axis]) / v[axis];
+    if (t1 > t2) [t1, t2] = [t2, t1];
+    near = Math.max(near, t1);
+    far = Math.min(far, t2);
+  }
+  return near <= far ? near : BLOCK_FRONT_MAX + 0.45;
+}
+function aimedCell(player, accepts) {
+  const o = player.getHeadLocation();
+  const v = player.getViewDirection();
+  let limit = BLOCK_REACH;
+  try {
+    const hit = player.getBlockFromViewDirection({ maxDistance: BLOCK_REACH, includePassableBlocks: false });
+    if (hit?.block) {
+      if (accepts(hit.block)) return { block: hit.block };
+      limit = Math.min(limit, cellEntry(o, v, hit.block.location) + 0.01);
+    }
+  } catch {
+  }
+  const cell = { x: Math.floor(o.x), y: Math.floor(o.y), z: Math.floor(o.z) };
+  const step = { x: Math.sign(v.x), y: Math.sign(v.y), z: Math.sign(v.z) };
+  const next = { x: Infinity, y: Infinity, z: Infinity };
+  const delta = { x: Infinity, y: Infinity, z: Infinity };
+  for (const axis of ["x", "y", "z"]) {
+    if (step[axis] === 0) continue;
+    delta[axis] = Math.abs(1 / v[axis]);
+    next[axis] = ((step[axis] > 0 ? cell[axis] + 1 : cell[axis]) - o[axis]) / v[axis];
+  }
+  let t = 0;
+  while (t <= limit) {
+    try {
+      const block = player.dimension.getBlock(cell);
+      if (block && accepts(block)) return { block };
+    } catch {
+      return void 0;
+    }
+    const axis = next.x <= next.y && next.x <= next.z ? "x" : next.y <= next.z ? "y" : "z";
+    t = next[axis];
+    next[axis] += delta[axis];
+    cell[axis] += step[axis];
+  }
+  return void 0;
 }
 function removeAnchor(playerId2) {
   const anchor = anchors.get(playerId2);

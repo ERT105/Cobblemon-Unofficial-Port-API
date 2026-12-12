@@ -251,15 +251,12 @@ function heldTarget(player: Player): Target | null {
 
 function aimedBlock(player: Player): Target | null {
   if (player.isSneaking || battling.has(player.id)) return null;
-  let hit;
-  let typeId: string | undefined;
-  try {
-    hit = player.getBlockFromViewDirection({ maxDistance: BLOCK_REACH, includePassableBlocks: false });
-    typeId = hit?.block.typeId;
-  } catch {
-    return null;
-  }
-  const def = typeId ? screens.find((s) => s.blocks?.includes(typeId!)) : undefined;
+  const found: { def?: Def } = {};
+  const hit = aimedCell(player, (block) => {
+    found.def = screens.find((s) => s.blocks?.includes(block.typeId));
+    return Boolean(found.def);
+  });
+  const def = found.def;
   if (!def || !hit) return null;
   if (def.enabledFor && !def.enabledFor(player)) return null;
   // On the line of sight, just before the point looked at and never more than
@@ -267,11 +264,82 @@ function aimedBlock(player: Player): Target | null {
   // puts the line through the middle of its 0.8 box.
   const o = player.getHeadLocation();
   const v = player.getViewDirection();
-  const f = hit.faceLocation;
-  const b = hit.block.location;
-  const distance = Math.hypot(b.x + f.x - o.x, b.y + f.y - o.y, b.z + f.z - o.z);
-  const d = Math.max(MIN_FRONT, Math.min(distance - 0.45, BLOCK_FRONT_MAX));
+  const d = Math.max(MIN_FRONT, Math.min(cellEntry(o, v, hit.block.location) - 0.45, BLOCK_FRONT_MAX));
   return { def, block: hit.block, pos: { x: o.x + v.x * d, y: o.y + v.y * d - 0.4, z: o.z + v.z * d } };
+}
+
+/**
+ * Distance from `o`, along `v`, at which the line enters the block's cell (the
+ * 1×1×1 cube at `cell`). Measured on the cell, not on the ray's hit point:
+ * with the hit point, looking diagonally at an edge put the entity behind the
+ * face and the tap went to the block. A block never leaves its cell, so the
+ * entry is always at or before the face that is tapped.
+ */
+function cellEntry(o: Vector3, v: Vector3, cell: Vector3): number {
+  let near = 0;
+  let far = Infinity;
+  for (const axis of ["x", "y", "z"] as const) {
+    const min = cell[axis];
+    const max = min + 1;
+    if (Math.abs(v[axis]) < 1e-9) {
+      if (o[axis] < min || o[axis] > max) return BLOCK_FRONT_MAX + 0.45;
+      continue;
+    }
+    let t1 = (min - o[axis]) / v[axis];
+    let t2 = (max - o[axis]) / v[axis];
+    if (t1 > t2) [t1, t2] = [t2, t1];
+    near = Math.max(near, t1);
+    far = Math.min(far, t2);
+  }
+  return near <= far ? near : BLOCK_FRONT_MAX + 0.45;
+}
+
+/**
+ * The first block on the line of sight that `accepts` takes, up to
+ * BLOCK_REACH. The game's ray comes first; when it gives no block that
+ * qualifies, the cells on the line of sight are walked one by one
+ * (Amanatides-Woo), up to where the ray found something (so walls still block
+ * the view) or up to the reach if it found nothing. Looking diagonally, the
+ * script ray sometimes returns nothing even though the player has the block in
+ * the crosshair and the game hands the tap to it: without a block the entity
+ * was never placed and the tap went to the block.
+ */
+function aimedCell(player: Player, accepts: (block: Block) => boolean): { block: Block } | undefined {
+  const o = player.getHeadLocation();
+  const v = player.getViewDirection();
+  let limit = BLOCK_REACH;
+  try {
+    const hit = player.getBlockFromViewDirection({ maxDistance: BLOCK_REACH, includePassableBlocks: false });
+    if (hit?.block) {
+      if (accepts(hit.block)) return { block: hit.block };
+      limit = Math.min(limit, cellEntry(o, v, hit.block.location) + 0.01);
+    }
+  } catch {
+    // Chunk half loaded: try the cells.
+  }
+  const cell = { x: Math.floor(o.x), y: Math.floor(o.y), z: Math.floor(o.z) };
+  const step = { x: Math.sign(v.x), y: Math.sign(v.y), z: Math.sign(v.z) };
+  const next = { x: Infinity, y: Infinity, z: Infinity };
+  const delta = { x: Infinity, y: Infinity, z: Infinity };
+  for (const axis of ["x", "y", "z"] as const) {
+    if (step[axis] === 0) continue;
+    delta[axis] = Math.abs(1 / v[axis]);
+    next[axis] = ((step[axis] > 0 ? cell[axis] + 1 : cell[axis]) - o[axis]) / v[axis];
+  }
+  let t = 0;
+  while (t <= limit) {
+    try {
+      const block = player.dimension.getBlock(cell);
+      if (block && accepts(block)) return { block };
+    } catch {
+      return undefined;
+    }
+    const axis = next.x <= next.y && next.x <= next.z ? "x" : next.y <= next.z ? "y" : "z";
+    t = next[axis];
+    next[axis] += delta[axis];
+    cell[axis] += step[axis];
+  }
+  return undefined;
 }
 
 function removeAnchor(playerId: string): void {

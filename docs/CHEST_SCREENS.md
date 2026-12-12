@@ -136,7 +136,9 @@ Things to know about the names:
   block, from as far as the player can tap it. The engine keeps the invisible
   entity on your line of sight, at most 2 blocks from your head, because the
   game lets you tap entities from less far than blocks (library 1.15.1:
-  before that, from about 3.5 blocks away the tap went to the block). Sneaking
+  before that, from about 3.5 blocks away the tap went to the block; 1.15.2:
+  also when looking diagonally: the game's ray sometimes misses the block
+  there, so the engine also walks the cells on the line of sight). Sneaking
   always reaches the block or item as usual.
 - The UI items (`cooblemon:ui_slot`, `cooblemon:ui_empty`) are invisible and
   are taken back if they end up in the player's inventory.
