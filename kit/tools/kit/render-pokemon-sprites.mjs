@@ -1,6 +1,6 @@
 // tools/render-pokemon-sprites.ts
 import { spawnSync } from "node:child_process";
-import { existsSync as existsSync2, readdirSync as readdirSync2 } from "node:fs";
+import { existsSync as existsSync2, readdirSync as readdirSync2, readFileSync } from "node:fs";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import http from "node:http";
 import os from "node:os";
@@ -188,6 +188,12 @@ var DEFAULT_SPECIES = [
   "dragapult"
 ];
 var SPRITE_SCALE = 2;
+var PARTY_PORTRAIT_PX = 64;
+var PORTRAIT_FRAME = {
+  cx: 1 / 13,
+  cy: -(21 / 2 + 12 - (28 + 2 - 13 * 28 / 18)) / 13,
+  halfH: 21 / 2 / 13
+};
 var TARGETS = [
   { name: "dex", width: 139 * SPRITE_SCALE, height: 69 * SPRITE_SCALE, yaw: 145 },
   { name: "pc", width: 66 * SPRITE_SCALE, height: 66 * SPRITE_SCALE, yaw: 215 },
@@ -201,7 +207,25 @@ var TARGETS = [
    * hueso de la cabeza de cada especie, porque a tamaño de icono el cuerpo
    * entero no se distingue.
    */
-  { name: "face", width: 28 * 4, height: 26 * 4, yaw: 180, pitch: 0, face: true, faceMargin: 0.22 }
+  { name: "face", width: 28 * 4, height: 26 * 4, yaw: 180, pitch: 0, face: true, faceMargin: 0.22 },
+  /**
+   * Retrato del panel del equipo, como `drawPosablePortrait` del mod
+   * (`PartyOverlay`): el hueco de 21 entero, de perfil (giro Y −32° y X 5°,
+   * en ese orden) y con el `portraitScale`/`portraitTranslation` del poser.
+   * Va a una celda de glifo de `PARTY_PORTRAIT_PX` (`generate-party-glyphs`).
+   */
+  {
+    name: "party",
+    width: PARTY_PORTRAIT_PX,
+    height: PARTY_PORTRAIT_PX,
+    // El mod gira −32° en Y, pero su retrato mira a la derecha (Farfetch'd con
+    // el pico a la derecha): aquí eso es 180 + 32, como el PC.
+    yaw: 180 + 32,
+    pitch: 5,
+    order: "YXZ",
+    portrait: true,
+    frame: PORTRAIT_FRAME
+  }
 ];
 var speciesBaseScales = null;
 async function baseScaleOf(speciesId) {
@@ -392,6 +416,40 @@ async function resolveBaseAssets(speciesId, aspects = []) {
     layers
   };
 }
+var kotlinPortraits = null;
+function kotlinPortrait(speciesId) {
+  if (!kotlinPortraits) {
+    kotlinPortraits = /* @__PURE__ */ new Map();
+    const root = resolveFromRoot(
+      "recursos/cobblemon/common/src/main/kotlin/com/cobblemon/mod/common/client/render/models/blockbench/pokemon"
+    );
+    const walk = (dir) => {
+      let entries;
+      try {
+        entries = readdirSync2(dir, { withFileTypes: true });
+      } catch {
+        return;
+      }
+      for (const entry of entries) {
+        const full = path2.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (entry.name.endsWith("Model.kt")) {
+          const source = readFileSync(full, "utf8");
+          const scale = /^\s*override\s+var\s+portraitScale\s*=\s*(-?[\d.]+)F?/m.exec(source);
+          const translation = /^\s*override\s+var\s+portraitTranslation\s*=\s*Vec3d?\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/m.exec(source);
+          if (!scale && !translation) continue;
+          const key = entry.name.replace(/Model\.kt$/, "").toLowerCase();
+          kotlinPortraits.set(key, {
+            scale: scale ? Number(scale[1]) : 1,
+            translation: translation ? [Number(translation[1]), Number(translation[2]), Number(translation[3])] : [0, 0, 0]
+          });
+        }
+      }
+    };
+    walk(root);
+  }
+  return kotlinPortraits.get(speciesId.replace(/[^a-z0-9]/gi, "").toLowerCase()) ?? null;
+}
 var kotlinPosers = null;
 async function kotlinPoser(speciesId) {
   if (kotlinPosers === null) {
@@ -403,20 +461,25 @@ async function kotlinPoser(speciesId) {
 async function readPortraitPose(poserPath, speciesId) {
   const empty = { animation: null, hidden: [], moved: {}, profile: null };
   if (!poserPath) {
+    const portrait2 = kotlinPortrait(speciesId) ?? { scale: 1, translation: [0, 0, 0] };
     const kotlin = await kotlinPoser(speciesId);
-    if (!kotlin) return empty;
+    if (!kotlin) return { ...empty, portrait: portrait2 };
     const profile2 = kotlin.profileScale !== void 0 ? { scale: kotlin.profileScale, translation: kotlin.profileTranslation ?? [0, 0, 0] } : null;
-    return { animation: kotlin.animation, hidden: kotlin.hidden, moved: {}, profile: profile2 };
+    return { animation: kotlin.animation, hidden: kotlin.hidden, moved: {}, profile: profile2, portrait: portrait2 };
   }
   const poser = await readJson(poserPath);
   const profile = typeof poser.profileScale === "number" ? { scale: poser.profileScale, translation: poser.profileTranslation ?? [0, 0, 0] } : null;
+  const portrait = {
+    scale: typeof poser.portraitScale === "number" ? poser.portraitScale : 1,
+    translation: poser.portraitTranslation ?? [0, 0, 0]
+  };
   const poses = Object.values(poser.poses ?? {});
   let chosen;
   for (const wanted of ["PROFILE", "PORTRAIT", "STAND", "NONE"]) {
     chosen = poses.find((pose) => (pose.poseTypes ?? []).includes(wanted) && !pose.isBattle);
     if (chosen) break;
   }
-  if (!chosen) return { ...empty, profile };
+  if (!chosen) return { ...empty, profile, portrait };
   let animation = null;
   for (const expr of chosen.animations ?? []) {
     const match = /bedrock\(\s*'([^']+)'\s*,\s*'([^']+)'/.exec(String(expr));
@@ -432,7 +495,7 @@ async function readPortraitPose(poserPath, speciesId) {
     if (part.isVisible === false || part.visible === false) hidden.push(part.part);
     else if (part.position || part.rotation) moved[part.part] = { position: part.position, rotation: part.rotation };
   }
-  return { animation, hidden, moved, profile };
+  return { animation, hidden, moved, profile, portrait };
 }
 async function loadPoseBones(speciesId, wanted) {
   const folders = [
@@ -754,11 +817,12 @@ async function main() {
         return;
       }
       const { assets, pose, anim } = built;
-      const targets = job.files ? TARGETS.filter((t) => job.files[t.name]) : TARGETS;
+      const targets = job.files ? TARGETS.filter((t) => job.files[t.name] && !(args.skipExisting && existsSync2(job.files[t.name]))) : TARGETS;
       const framed = frameConfig && pose.profile;
       const input = {
         ...built.input,
         targets,
+        portrait: pose.portrait,
         ...framed ? {
           profile: { ...pose.profile, ySign: frameConfig.ySign, baseSign: frameConfig.baseSign },
           frames: frameConfig.frames
@@ -819,3 +883,6 @@ main().catch((error) => {
   console.error(error);
   process.exit(1);
 });
+export {
+  PARTY_PORTRAIT_PX
+};

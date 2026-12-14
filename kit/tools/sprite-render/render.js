@@ -665,6 +665,8 @@ window.renderSprite = async (input) => {
   }
 
   const out = {};
+  const profileScale = pivot.scale.clone();
+  const profilePosition = holder.position.clone();
   for (const target of input.targets) {
     // Cada pantalla del mod gira el modelo hacia su lado: la Pokédex lo mira a
     // la izquierda; el PC y los iconos de equipo, a la derecha.
@@ -672,11 +674,22 @@ window.renderSprite = async (input) => {
       (target.pitch ?? input.pitch ?? 13) * DEG,
       (target.yaw ?? input.yaw ?? 215) * DEG,
       0,
-      "XYZ"
+      target.order ?? "XYZ"
     );
+    if (target.portrait) {
+      // `drawPosablePortrait`: translate(tx, ty + 1.5·ps) · scale(ps) con el
+      // encuadre de retrato del poser, no el de perfil.
+      const ps = input.portrait?.scale ?? 1;
+      const t = input.portrait?.translation ?? [0, 0, 0];
+      pivot.scale.setScalar(ps / 16);
+      holder.position.set(t[0], -(t[1] + 1.5 * ps), 0);
+    } else {
+      pivot.scale.copy(profileScale);
+      holder.position.copy(profilePosition);
+    }
     const frame = target.face
       ? faceFrame(holder, groups, target.faceMargin)
-      : input.frames?.[target.name];
+      : target.frame ?? input.frames?.[target.name];
     out[target.name] = renderTarget(
       scene,
       holder,

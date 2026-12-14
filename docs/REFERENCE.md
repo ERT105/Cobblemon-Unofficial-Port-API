@@ -18,6 +18,7 @@
 | `megaAnimation` | **API 4.** Your own mega evolution animation in battle. See [Mega animation](#mega-animation). |
 | `teraAccessories`, `teraAnimation` | **API 5.** The items that allow Terastallization, and your animation. See [Terastallization](#terastallization). |
 | `dynamaxAccessories`, `dynamaxSpots`, `dynamaxAnimation`, `gigantamax`, `dynamaxHeight` | **API 6.** The items and places that allow Dynamax, your animation, and more Gigantamax Pokémon. **API 10:** `dynamaxHeight`, how tall a dynamaxed Pokémon stands. See [Dynamax and Gigantamax](#dynamax-and-gigantamax). |
+| `zMoveAccessories`, `zCrystals`, `zSignatures`, `zMoveAnimation` | **API 12.** The Z-Ring, your Z-Crystals and your Z-Move scene. See [Z-Moves](#z-moves). |
 | `partyItems` | Your items that are used on a party Pokémon. See [Items used on a Pokémon](#items-used-on-a-pokémon). |
 | `npcs` | Trainers, merchants, nurses and people who talk. See [NPCs](#npcs). |
 | `zones` | Places with their own Pokémon, like your villages. See [Spawn zones](#spawn-zones). |
@@ -623,6 +624,63 @@ onCobblemonEvent("raid_end", (e) => {
 });
 ```
 
+## Z-Moves
+
+**API 12** (Cobblemon Bedrock 1.8.16 or later). Cobblemon Bedrock keeps the
+battle side of Z-Moves: Z power worked out from the move's power, the
+18 type Z-Moves, status Z-Moves (a stat boost), the 17 exclusive ones with
+their effects (Guardian of Alola takes ¾ of the target's HP, Extreme Evoboost
+raises every stat…), and one Z-Move per side per battle. What it doesn't have
+is a Z-Ring, crystals or effects: **the Z button only shows up in battle if an
+add-on registers a Z-Ring, and a Pokémon needs one of your crystals held.**
+
+```js
+registerAddon({
+  // …
+  zMoveAccessories: ["myaddon:z_ring"],
+  zCrystals: [
+    { item: "myaddon:firium_z", type: "fire" },
+    { item: "myaddon:waterium_z", type: "water" },
+  ],
+  zSignatures: [
+    { item: "myaddon:pikanium_z", zMove: "catastropika" },
+    { item: "myaddon:aloraichium_z", zMove: "stokedsparksurfer" },
+  ],
+  zMoveAnimation: { durationMs: 4000, chargeAtMs: 1500 },
+});
+
+onCobblemonEvent("zmove", (e) => {
+  if (e.phase === "charge") showEmblem(e.entityId, e.type);
+});
+```
+
+| Field | Notes |
+| --- | --- |
+| `zMoveAccessories` | Item ids that let a player use Z-Moves, held in the **offhand** (a Z-Ring). Required. |
+| `zCrystals` | `[{ item, type }]`: type crystals. Held by a Pokémon, its damaging moves of that type become the type's Z-Move (`fire` → Inferno Overdrive), and its status moves of that type their Z version. |
+| `zSignatures` | `[{ item, zMove, species?, fromMove?, form? }]`: your item for one of the exclusive Z-Moves Cobblemon Bedrock knows (`catastropika`, `10000000voltthunderbolt`, `stokedsparksurfer`, `sinisterarrowraid`, `extremeevoboost`, `maliciousmoonsault`, `oceanicoperetta`, `soulstealing7starstrike`, `pulverizingpancake`, `genesissupernova`, `guardianofalola`, `letsnuggleforever`, `clangoroussoulblaze`, `splinteredstormshards`, `searingsunrazesmash`, `menacingmoonrazemaelstrom`, `lightthatburnsthesky`). Species, the move it upgrades and the form are the games' unless you set them (`form: ""` for any form). |
+| `zMoveAnimation` | Optional. `{ durationMs, chargeAtMs? }`, 1000 to 15000 ms. If several add-ons bring one, the first registered wins. |
+
+Crystals are held items: give them to a Pokémon like any other held item.
+
+What happens when a Pokémon uses a Z-Move:
+
+1. With the Z button on, the battle menu shows each upgraded move as its
+   Z-Move (name, type and category); the moves the crystal doesn't upgrade
+   are greyed out. A status Z-Move keeps its own name.
+2. `zmove` with `phase: "start"`. With your `zMoveAnimation`, the camera of
+   everyone watching is yours until `end`, as with megas.
+3. At `chargeAtMs`, `phase: "charge"`: show your emblem or burst here.
+4. At `durationMs`, `phase: "end"` (`interrupted: true` if the battle ended
+   midway). The Z-Move is announced and used right after.
+
+With no `zMoveAnimation` from anyone, Cobblemon Bedrock plays a short scene
+(a blue flash, about 1.7 s) and still sends the three phases, with
+`animationAddon: null`.
+
+The Z power is only spent when the move is actually used: if the Pokémon
+can't move that turn, the player can try again.
+
 ## Items used on a Pokémon
 
 Potions, vitamins, candies… Cobblemon Bedrock does the hard part, choosing
@@ -856,6 +914,7 @@ except battle events, `player` (`{ id, name }`). `pokemon` is a summary:
 | `mega_evolution` | `phase` (`start`, `swap`, `end`), `kind`, `player` (the trainer), `viewers` (`{ id, name, battleCamera }`), `pokemon`, `megaForm`, `animationAddon`, `entityId`, `location` (`{ x, y, z, dimension }`), `durationMs`, `swapAtMs`; `interrupted` on `end` | **API 4.** A mega evolution in battle that plays an add-on's animation. See [Mega animation](#mega-animation). |
 | `terastallization` | `phase` (`start`, `swap`, `end`, `lost`), `kind`, `player`, `pokemon`, `teraType`, `entityId`, `location`; on `start`/`swap`/`end` also `viewers`, `animationAddon` (`null`: Cobblemon Bedrock's short one), `durationMs`, `swapAtMs`; `interrupted` on `end`; `reason` (`battle_end`, `fainted`, `recalled`) on `lost` | **API 5.** See [Terastallization](#terastallization). |
 | `dynamax` | `phase` (`start`, `swap`, `end`, `lost`), `kind`, `player`, `pokemon`, `gigantamax`, `entityId`, `location`; on `start`/`swap`/`end` also `viewers`, `gigantamaxForm`, `animationAddon` (`null`: Cobblemon Bedrock's short one), `durationMs`, `swapAtMs`; `interrupted` on `end`; `reason` (`turns_over`, `battle_end`, `fainted`, `recalled`) on `lost`; `height` (API 10, blocks once grown) | **API 6.** See [Dynamax and Gigantamax](#dynamax-and-gigantamax). |
+| `zmove` | `phase` (`start`, `charge`, `end`), `kind`, `player`, `viewers`, `pokemon`, `move` (the regular move), `zMove`, `zKind` (`type`, `signature`, `status`), `type`, `crystal`, `animationAddon` (`null`: Cobblemon Bedrock's short one), `entityId`, `location`, `durationMs`, `chargeAtMs`; `interrupted` on `end` | **API 12.** See [Z-Moves](#z-moves). |
 | `raid_end` | `raidId`, `source` (`addon`, `den`), `addon`, `raidTier`, `result` (`won`, `failed`), `boss` (`species`, `form`, `level`, `tag`), `bossTag`, `players` (each `player`, `result` (`won`, `fainted`, `left`), `damage`, `captured`) | **API 8.** A raid ended for everyone, after the catch phase. Also for Cobblemon Bedrock's raid dens. See [Dynamax raids](#dynamax-raids). |
 
 **In a chat message**, every parameter of a `rawtext` must be an object: the
@@ -941,7 +1000,7 @@ made.
 | `fishingTable(player, bucket?)` | **API 3.** What can bite on the player's rod and how likely it is. See [Fishing](#fishing). |
 | `sprites([{ species, form?, shiny? }])` | **API 3.** `{ sprites: [{ species, form, shiny, sprite, face }] }`: texture paths for 1–64 Pokémon, to use as-is in your UI (resource pack textures are shared between packs). `null` when there's none. For a Pokémon the player hasn't seen, use `textures/ui/dex/mod/platform_unknown`, the mod's "unknown" picture that Cobblemon Bedrock's Pokédex shows. |
 | `itemInfo(ids)` | **API 3.** `{ items: [{ id, kind, nameKey, icon }] }` for 1–64 item or block ids, Cobblemon Bedrock's or Minecraft's. See [Item icons and names](#item-icons-and-names). |
-| `battleGimmicks(player)` | **API 5.** `{ inBattle }`, and in a battle also `megaUsed`, `dynamaxUsed`, `teraUsed`, `zUsed`, `canMegaEvolve`, `canTerastallize`, `terastallized`, `teraType` and `pokemon` (the player's Pokémon in battle); API 6 adds `canDynamax`, `dynamaxed`, `gigantamax` and `dynamaxTurnsLeft`; API 8 adds `maxMoves`, what each move button turns into while dynamaxed (`move`, `maxMove`, `type`, `category`, `power`, `pp`, `maxPp`). See [One gimmick per battle](#one-gimmick-per-battle). |
+| `battleGimmicks(player)` | **API 5.** `{ inBattle }`, and in a battle also `megaUsed`, `dynamaxUsed`, `teraUsed`, `zUsed`, `canMegaEvolve`, `canTerastallize`, `terastallized`, `teraType` and `pokemon` (the player's Pokémon in battle); API 6 adds `canDynamax`, `dynamaxed`, `gigantamax` and `dynamaxTurnsLeft`; API 8 adds `maxMoves`, what each move button turns into while dynamaxed (`move`, `maxMove`, `type`, `category`, `power`, `pp`, `maxPp`); API 12 adds `canZMove` and `zMoves`, what each move would become with the Z button on, only for the moves its crystal upgrades (`move`, `zMove`, `kind`, `type`, `category`, `power`, `pp`). See [One gimmick per battle](#one-gimmick-per-battle). |
 
 ### Item icons and names
 

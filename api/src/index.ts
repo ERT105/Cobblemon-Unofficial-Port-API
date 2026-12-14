@@ -103,6 +103,14 @@ export function registerAddon(def: AddonDefinition): CobblemonClient {
         ...(def.gigantamax?.length ? { gigantamax: def.gigantamax } : {}),
       });
     }
+    if (def.zMoveAccessories?.length) {
+      sendPacket("zmoves", "zmoves", {
+        accessories: def.zMoveAccessories,
+        ...(def.zCrystals?.length ? { crystals: def.zCrystals } : {}),
+        ...(def.zSignatures?.length ? { signatures: def.zSignatures } : {}),
+        ...(def.zMoveAnimation ? { animation: def.zMoveAnimation } : {}),
+      });
+    }
     if (def.partyItems?.length) sendPacket("party_items", "party_items", { items: def.partyItems });
     // NPCs last: their teams can use the species and moves sent above.
     if (def.npcs && Object.keys(def.npcs).length) sendPacket("npcs", "npcs", def.npcs);

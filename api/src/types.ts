@@ -285,6 +285,51 @@ export interface DynamaxAnimation {
   swapAtMs: number;
 }
 
+/**
+ * API 12. Your Z-Move animation in battle: the scene before the Z-Move is
+ * announced. Same rules as {@link MegaAnimation} (1000–15000 ms, fixed when
+ * you register, the battle waits that long and gives you the camera of the
+ * players watching), but nothing changes model: `chargeAtMs` only sends the
+ * `charge` phase, where you would show the emblem.
+ */
+export interface ZMoveAnimation {
+  /** How long the whole scene lasts, 1000–15000 ms. */
+  durationMs: number;
+  /** When the `charge` phase is sent, from 0 to `durationMs`. Default: `durationMs`. */
+  chargeAtMs?: number;
+}
+
+/** API 12. A type Z-Crystal: held by a Pokémon, its moves of `type` become that type's Z-Move. */
+export interface ZCrystalDefinition {
+  /** Your item id (`myaddon:firium_z`). */
+  item: string;
+  /** `fire` → Inferno Overdrive. Status moves of that type become their Z version (stat boost). */
+  type: string;
+}
+
+/**
+ * API 12. A signature Z-Crystal: your item for one of the 17 exclusive Z-Moves
+ * Cobblemon Bedrock already knows (`catastropika`, `10000000voltthunderbolt`,
+ * `stokedsparksurfer`, `sinisterarrowraid`, `extremeevoboost`,
+ * `maliciousmoonsault`, `oceanicoperetta`, `soulstealing7starstrike`,
+ * `pulverizingpancake`, `genesissupernova`, `guardianofalola`,
+ * `letsnuggleforever`, `clangoroussoulblaze`, `splinteredstormshards`,
+ * `searingsunrazesmash`, `menacingmoonrazemaelstrom`, `lightthatburnsthesky`).
+ * Power, type and effects come from the base; the species and the move it
+ * comes from are the games' unless you change them.
+ */
+export interface ZSignatureDefinition {
+  /** Your item id (`myaddon:pikanium_z`). */
+  item: string;
+  zMove: string;
+  /** Who can use it. Default: the games' (`["pikachu"]`). */
+  species?: string[];
+  /** The move it upgrades. Default: the games' (`volttackle`). */
+  fromMove?: string;
+  /** A form the Pokémon must be in (`alolan` for Aloraichium Z). Default: the games'; `""` for any. */
+  form?: string;
+}
+
 /** API 6. Blocks a player must be near to dynamax (your Power Spot). */
 export interface DynamaxSpots {
   /** Your block ids. */
@@ -450,6 +495,26 @@ export interface AddonDefinition {
    * it has them.
    */
   dynamaxHeight?: number;
+  /**
+   * API 12. Item ids that let a player use Z-Moves, held in the offhand (a
+   * Z-Ring). Cobblemon Bedrock keeps the battle side of Z-Moves (Z power from
+   * the move's power, status Z-Moves, the 17 exclusive ones and their
+   * effects, one per battle) but has no ring, crystals or effects of its own:
+   * **the Z button only shows up if an add-on registers this**, and a
+   * Pokémon needs one of your crystals held.
+   */
+  zMoveAccessories?: string[];
+  /** API 12. Your type Z-Crystals (see {@link ZCrystalDefinition}). Needs `zMoveAccessories`. */
+  zCrystals?: ZCrystalDefinition[];
+  /** API 12. Your signature Z-Crystals (see {@link ZSignatureDefinition}). Needs `zMoveAccessories`. */
+  zSignatures?: ZSignatureDefinition[];
+  /**
+   * API 12. Your Z-Move scene in battle (see {@link ZMoveAnimation}). Needs
+   * `zMoveAccessories`. If several add-ons bring one, the first registered
+   * wins. Without any, Cobblemon Bedrock plays a short one (a blue flash,
+   * about 1.7 s) and still sends the `zmove` events.
+   */
+  zMoveAnimation?: ZMoveAnimation;
   /** API 6. More Gigantamax Pokémon (see {@link GigantamaxDefinition}). Needs `dynamaxAccessories`. */
   gigantamax?: GigantamaxDefinition[];
   /** Items used on a party Pokémon: you get `item_used` and apply the effect. */
@@ -915,6 +980,42 @@ export interface CobblemonEvents {
     interrupted?: boolean;
     /** Only on `lost`. */
     reason?: "turns_over" | "battle_end" | "fainted" | "recalled";
+  };
+  /**
+   * API 12. A Z-Move in battle, before it is announced. Three phases:
+   *
+   * - `start`: play your scene now (`animationAddon` says whose plays;
+   *   `null` is Cobblemon Bedrock's short one, a blue flash).
+   * - `charge`: at `chargeAtMs`, show the emblem or the burst.
+   * - `end`: the move is announced and used right after. `interrupted: true`
+   *   if the battle ended midway.
+   *
+   * `move` is the regular move and `zMove` what it becomes (the same id for a
+   * status Z-Move, `zKind: "status"`). Camera rules are the same as in
+   * `mega_evolution`.
+   */
+  zmove: {
+    api: number;
+    phase: "start" | "charge" | "end";
+    kind: BattleKind | string;
+    /** The trainer whose Pokémon uses it. */
+    player: PlayerRef | null;
+    viewers: Array<PlayerRef & { battleCamera: boolean }>;
+    pokemon: PokemonSummary;
+    move: string;
+    zMove: string | null;
+    zKind: "type" | "signature" | "status" | null;
+    type: string | null;
+    /** The crystal it holds. */
+    crystal: string | null;
+    /** `null`: Cobblemon Bedrock's short scene. */
+    animationAddon: string | null;
+    entityId: string | null;
+    location: { x: number; y: number; z: number; dimension: string } | null;
+    durationMs: number;
+    chargeAtMs: number;
+    /** Only on `end`. */
+    interrupted?: boolean;
   };
   /**
    * API 8. A raid ended for everyone: after the catch phase, so `captured` is
@@ -1463,7 +1564,29 @@ export interface BattleGimmicks {
    * `pp` and `maxPp` are the regular move's, which is the one spent.
    */
   maxMoves?: MaxMoveSlot[];
+  /** API 12. Whether it can use a Z-Move now (ring in the offhand, a crystal held, a matching move). */
+  canZMove?: boolean;
+  /**
+   * API 12. What each move button would become with the Z button on, only for
+   * the moves its crystal upgrades (empty while dynamaxed). Cobblemon
+   * Bedrock's battle menu already shows these names; use them if you draw
+   * your own.
+   */
+  zMoves?: ZMoveSlot[];
   pokemon?: PokemonSummary;
+}
+
+/** API 12. One move button with the Z button on (`battleGimmicks`). */
+export interface ZMoveSlot {
+  /** The regular move. */
+  move: string;
+  /** The Z-Move used instead: `infernooverdrive`, `catastropika`… The same id for a status Z-Move. */
+  zMove: string;
+  kind: "type" | "signature" | "status";
+  type: string;
+  category: "physical" | "special" | "status";
+  power: number;
+  pp: number;
 }
 
 /** One move button while dynamaxed (`battleGimmicks`). */
