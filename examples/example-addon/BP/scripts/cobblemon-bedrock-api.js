@@ -42,6 +42,7 @@ var TERA_TYPES = [
 // packages/api/src/chestScreen.ts
 import {
   EntityInventoryComponent,
+  InputMode,
   ItemStack,
   system,
   world
@@ -64,6 +65,7 @@ var screens = [];
 var anchors = /* @__PURE__ */ new Map();
 var sessions = /* @__PURE__ */ new Map();
 var battling = /* @__PURE__ */ new Set();
+var warned = /* @__PURE__ */ new Set();
 var started = false;
 var ownTag = (def) => `cobblemon_api_screen:${def.addon}`;
 function registerChestScreen(def) {
@@ -134,6 +136,21 @@ function cleanPlayer(player) {
   try {
     const cursor = player.getComponent("minecraft:cursor_inventory");
     if (cursor?.item && UI_ITEMS.has(cursor.item.typeId)) cursor.clear();
+  } catch {
+  }
+}
+function inventoryBlocked(player) {
+  try {
+    if (player.inputInfo.lastInputModeUsed === InputMode.KeyboardAndMouse) return false;
+    const inv = player.getComponent(EntityInventoryComponent.componentId)?.container;
+    return inv !== void 0 && inv.emptySlotsCount === 0;
+  } catch {
+    return false;
+  }
+}
+function warnFull(player) {
+  try {
+    player.onScreenDisplay.setActionBar({ translate: "cooblemon.message.chest_screen.inventory_full" });
   } catch {
   }
 }
@@ -326,7 +343,13 @@ function endSession(player) {
 function tickPlayer(player) {
   const session = sessions.get(player.id);
   if (!session) {
-    const target = heldTarget(player) ?? aimedBlock(player);
+    let target = heldTarget(player) ?? aimedBlock(player);
+    if (!target) warned.delete(player.id);
+    else if (inventoryBlocked(player)) {
+      if (!warned.has(player.id)) warnFull(player);
+      warned.add(player.id);
+      target = null;
+    } else warned.delete(player.id);
     const anchor = anchors.get(player.id);
     if (target) placeAnchor(player, target);
     else if (anchor) parkAnchor(player, anchor);
@@ -365,6 +388,11 @@ function tickPlayer(player) {
     }
     if (result === "close") {
       closeChestScreen(player);
+      return;
+    }
+    if (inventoryBlocked(player)) {
+      closeChestScreen(player);
+      warnFull(player);
       return;
     }
     session.drawn.delete(touched);
@@ -416,6 +444,15 @@ function start() {
     session.since = system.currentTick;
     draw(container, session, player, true);
   });
+  const tapped = (player) => {
+    if (warned.has(player.id) && inventoryBlocked(player)) warnFull(player);
+  };
+  world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
+    if (screens.some((s) => s.items?.includes(itemStack.typeId))) tapped(source);
+  });
+  world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) => {
+    if (screens.some((s) => s.blocks?.includes(block.typeId))) tapped(player);
+  });
   system.runInterval(() => {
     for (const player of world.getAllPlayers()) {
       try {
@@ -439,6 +476,7 @@ function start() {
   world.afterEvents.playerLeave.subscribe(({ playerId: playerId2 }) => {
     sessions.delete(playerId2);
     battling.delete(playerId2);
+    warned.delete(playerId2);
     removeAnchor(playerId2);
   });
   world.afterEvents.worldLoad.subscribe(() => {

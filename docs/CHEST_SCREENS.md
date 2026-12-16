@@ -140,5 +140,12 @@ Things to know about the names:
   also when looking diagonally: the game's ray sometimes misses the block
   there, so the engine also walks the cells on the line of sight). Sneaking
   always reaches the block or item as usual.
+- On touch and with a controller, the player needs **one free inventory
+  slot**: the game moves a tapped button there, and with a full inventory no
+  button answers. From library 1.17.1 the screen doesn't open in that case and
+  the action bar says why, in the player's language (the text is in Cobblemon
+  Bedrock 1.8.16 or later). If your `action` gives an item that fills the last
+  slot, the screen closes with the same message. Keyboard and mouse aren't
+  affected. Update your copy of the library to get this.
 - The UI items (`cooblemon:ui_slot`, `cooblemon:ui_empty`) are invisible and
   are taken back if they end up in the player's inventory.

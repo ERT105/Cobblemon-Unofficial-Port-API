@@ -28,6 +28,7 @@ import {
   Container,
   Entity,
   EntityInventoryComponent,
+  InputMode,
   ItemStack,
   Player,
   system,
@@ -115,6 +116,8 @@ const anchors = new Map<string, Anchor>();
 const sessions = new Map<string, Session>();
 /** Players in a Cobblemon battle: their battle screen has the front of the camera. */
 const battling = new Set<string>();
+/** Players already told that their full inventory keeps the screen closed. */
+const warned = new Set<string>();
 let started = false;
 
 /** The tag on every entity this engine owns: other engines leave them alone. */
@@ -206,6 +209,33 @@ function cleanPlayer(player: Player): void {
   try {
     const cursor = player.getComponent("minecraft:cursor_inventory") as { item?: ItemStack; clear(): void } | undefined;
     if (cursor?.item && UI_ITEMS.has(cursor.item.typeId)) cursor.clear();
+  } catch {
+    // ignore
+  }
+}
+
+// —— Full inventory ——
+
+/**
+ * Whether taps on a screen wouldn't work for this player. With a mouse, a tap
+ * takes the button's item to the cursor. On touch and with a controller the
+ * game moves it to the inventory: when that's full nothing moves, no button
+ * answers and the menu looks frozen. So the screen doesn't open.
+ */
+function inventoryBlocked(player: Player): boolean {
+  try {
+    if (player.inputInfo.lastInputModeUsed === InputMode.KeyboardAndMouse) return false;
+    const inv = (player.getComponent(EntityInventoryComponent.componentId) as EntityInventoryComponent | undefined)?.container;
+    return inv !== undefined && inv.emptySlotsCount === 0;
+  } catch {
+    return false;
+  }
+}
+
+/** Says why it doesn't open, with Cobblemon Bedrock's own text (1.8.16 or later). */
+function warnFull(player: Player): void {
+  try {
+    player.onScreenDisplay.setActionBar({ translate: "cooblemon.message.chest_screen.inventory_full" });
   } catch {
     // ignore
   }
@@ -445,7 +475,14 @@ function tickPlayer(player: Player): void {
   const session = sessions.get(player.id);
   if (!session) {
     // A held item wins over the block looked at: it's held for that.
-    const target = heldTarget(player) ?? aimedBlock(player);
+    let target = heldTarget(player) ?? aimedBlock(player);
+    if (!target) warned.delete(player.id);
+    else if (inventoryBlocked(player)) {
+      // Once when they get to it; tapping says it again (`start`).
+      if (!warned.has(player.id)) warnFull(player);
+      warned.add(player.id);
+      target = null;
+    } else warned.delete(player.id);
     const anchor = anchors.get(player.id);
     if (target) placeAnchor(player, target);
     else if (anchor) parkAnchor(player, anchor);
@@ -491,6 +528,12 @@ function tickPlayer(player: Player): void {
     }
     if (result === "close") {
       closeChestScreen(player);
+      return;
+    }
+    // The action filled the last slot (a shop): no button would answer now.
+    if (inventoryBlocked(player)) {
+      closeChestScreen(player);
+      warnFull(player);
       return;
     }
     session.drawn.delete(touched);
@@ -552,6 +595,17 @@ function start(): void {
     draw(container, session, player, true);
   });
 
+  // A tap that couldn't open the screen because of a full inventory.
+  const tapped = (player: Player): void => {
+    if (warned.has(player.id) && inventoryBlocked(player)) warnFull(player);
+  };
+  world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
+    if (screens.some((s) => s.items?.includes(itemStack.typeId))) tapped(source);
+  });
+  world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) => {
+    if (screens.some((s) => s.blocks?.includes(block.typeId))) tapped(player);
+  });
+
   system.runInterval(() => {
     for (const player of world.getAllPlayers()) {
       try {
@@ -579,6 +633,7 @@ function start(): void {
   world.afterEvents.playerLeave.subscribe(({ playerId }) => {
     sessions.delete(playerId);
     battling.delete(playerId);
+    warned.delete(playerId);
     removeAnchor(playerId);
   });
 
