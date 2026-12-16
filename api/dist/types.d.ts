@@ -1163,7 +1163,11 @@ export interface PokemonUpdate {
     heal?: number | "full";
     /** Removes its status condition. */
     cure?: boolean;
-    /** Levels to gain, like a Rare Candy: new moves and evolution included. */
+    /**
+     * Levels to gain, like a Rare Candy: new moves included. From Cobblemon
+     * Bedrock 1.8.17 it doesn't evolve by itself: the player does it from the
+     * summary, and `evolved` in the result is always `false`.
+     */
     levels?: number;
     /** API 6. Dynamax Level, 0–10 (a Dynamax Candy adds 1). */
     dynamaxLevel?: number;
@@ -1189,11 +1193,29 @@ export interface PokemonUpdate {
     nickname?: string;
     tag?: string;
 }
+/** A Pokémon for {@link SpawnRequest}: the usual fields, plus the ones only a wild one can have. */
+export interface SpawnPokemon extends Omit<PokemonRequest, "shiny"> {
+    /**
+     * `true` / `false`, or (API 13) `"natural"`: rolled with the game's normal
+     * odds, Iris Charm and battle chains included. `SpawnResult.shiny` tells you
+     * how it came out. Without it, it is never shiny.
+     */
+    shiny?: boolean | "natural";
+    /** `false` makes it impossible to catch (an event boss). */
+    catchable?: boolean;
+    /**
+     * API 13. Multiplies its HP in battle, 1–100. In a raid it applies on top of
+     * the tier's own multiplier. If it's caught, it's stored with its normal HP.
+     */
+    hpMultiplier?: number;
+    /**
+     * API 13. How well it picks its moves, 0 to 1, with the same AI (and scale)
+     * as your NPCs' `skill`. Without it, it picks at random like any wild Pokémon.
+     */
+    skill?: number;
+}
 export interface SpawnRequest {
-    /** `catchable: false` makes it impossible to catch (an event boss). */
-    pokemon: PokemonRequest & {
-        catchable?: boolean;
-    };
+    pokemon: SpawnPokemon;
     /** Where: an exact point… */
     at?: Place;
     /** …or two blocks next to a player. */
@@ -1207,12 +1229,20 @@ export interface SpawnRequest {
      * join, up to 4 in all, closest first. Until then no Poké Ball can catch it.
      */
     raid?: RaidOptions;
+    /**
+     * API 13. Entity id of a wild Pokémon: the new one joins its herd and follows
+     * its leader. If that Pokémon has no herd yet, it starts one and leads it.
+     * Both must be in the same dimension, within 20 blocks.
+     */
+    herd?: string;
 }
 export interface SpawnResult {
     /** The entity id, for `startBattle` or to find it later. */
     entityId: string;
     /** Whether the battle requested with `battle` started. */
     battle: boolean;
+    /** API 13. Whether it is shiny (missing on an older base). */
+    shiny?: boolean;
 }
 export interface GiveRequest {
     player: PlayerLike;

@@ -4810,7 +4810,10 @@ var JAVA_TO_BEDROCK_ITEM = {
   "minecraft:map": "minecraft:empty_map"
 };
 function remapItemId(id) {
-  if (id.startsWith("cobblemon:")) return `cooblemon:${id.slice("cobblemon:".length)}`;
+  if (id.startsWith("cobblemon:")) {
+    const name = id.slice("cobblemon:".length);
+    return `cooblemon:${ITEM_BLOCK_ALIAS[name] ?? name}`;
+  }
   if (id.startsWith("mega_showdown:")) return `cooblemon:${id.slice("mega_showdown:".length)}`;
   return JAVA_TO_BEDROCK_ITEM[id] ?? id;
 }

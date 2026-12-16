@@ -279,6 +279,27 @@ Pokémon holding the stone is out.
 Sprites for the mega form use its id like any other form:
 `"myaddon:voltrix|mega|0"`.
 
+### Wild Pokémon already in their mega form
+
+`spawn` with a mega `form` from your `megas` gives you a boss that is already
+mega evolved:
+
+```js
+await cobblemon.spawn({
+  pokemon: { species: "absol", form: "mega", level: 60, catchable: false },
+  at,
+});
+```
+
+From Cobblemon Bedrock 1.8.17, it battles with the types, base stats and
+ability of that form, in wild battles and in raids. An `ability` in `spawn`
+wins over the mega's. It doesn't need the stone or a Key Stone, and since
+nothing changes during the battle, there is no animation and no
+`mega_evolution` event. In a raid with `dynamax`, it keeps them too.
+
+If players can catch it, they get it in that form; use `catchable: false`
+(and `capture: false` in a raid) to avoid that.
+
 ### Mega animation
 
 **API 4** (Cobblemon Bedrock 1.8.15 or later). By default, the model just
@@ -972,11 +993,54 @@ move or item); it's never silently changed. `/scriptevent
 cooblemon:debug.registry` shows how many actions and queries each add-on has
 made.
 
+### Wild Pokémon options
+
+**API 13** (Cobblemon Bedrock 1.8.17 or later). Only for `spawn`, all
+optional; without them a spawned Pokémon behaves as before.
+
+| Option | Notes |
+| --- | --- |
+| `pokemon.hpMultiplier` | 1–100. Multiplies its HP in battle, in normal battles and in raids (there, on top of the tier's own multiplier). Damage and healing that depend on maximum HP grow with it. If it's caught, it's stored with its normal HP, in the same proportion. |
+| `pokemon.skill` | 0–1, the same scale as an NPC's `skill`. It picks its moves with the NPCs' AI: estimated damage, type matchups, status moves when they're useful. `1` always takes the best move it finds; lower values sometimes take the second best. Without it, moves are random, like any wild Pokémon's. It also works in raids. |
+| `pokemon.shiny: "natural"` | Rolls shiny with the game's normal odds, including the Iris Charm of a nearby player and the closest player's battle chain. The result's `shiny` says how it came out. Without `shiny` it's never shiny, as before. |
+| `herd` | The entity id of a wild Pokémon. The new one joins its herd, follows its leader and gets the same `herdId` in `nearby`. If that Pokémon has no herd yet, it starts one and leads it. Both must be in the same dimension, within 20 blocks. |
+
+```js
+// A boss for a normal battle: the player can use the whole party.
+await cobblemon.spawn({
+  pokemon: { species: "tyranitar", level: 60, hpMultiplier: 3, skill: 1, catchable: false },
+  nearPlayer: player,
+  battle: player,
+});
+
+// A herd that moves together, with normal shiny odds.
+const at = { dimension: "overworld", x: 100, y: 64, z: 100 };
+const leader = await cobblemon.spawn({ pokemon: { species: "mightyena", level: 24, shiny: "natural" }, at });
+for (let i = 1; i <= 4; i++) {
+  await cobblemon.spawn({
+    pokemon: { species: "poochyena", level: 15, shiny: "natural" },
+    at: { ...at, x: at.x + i },
+    herd: leader.entityId,
+  });
+}
+```
+
+- Herds work as Cobblemon Bedrock's own: if the leader is caught, defeated or
+  gets lost, another member takes over, preferably from the same evolution
+  line. If the herd has an alpha and someone provokes it, the whole herd can
+  turn hostile.
+- An alpha you spawn still brings its own herd, as before; one spawned with
+  `herd` doesn't.
+- A herd stops being kept together when the world is reloaded; spawning
+  another member with `herd` starts it again.
+- An older base ignores `hpMultiplier`, `skill` and `herd`, and rejects
+  `shiny: "natural"` with an error.
+
 ### Actions
 
 | Call | What it does | Result |
 | --- | --- | --- |
-| `spawn({ pokemon, at \| nearPlayer, battle?, raid? })` | Spawns a wild Pokémon. `at: { dimension, x, y, z }` or `nearPlayer` (two blocks next to them). `battle: player` starts a battle with that player right away. `pokemon.catchable: false` makes it impossible to catch (an event boss). **API 9:** `raid: { raidTier, … }` makes it a raid boss that players start with the Equipo Ball (see [Dynamax raids](#dynamax-raids)). | `{ entityId, battle }` |
+| `spawn({ pokemon, at \| nearPlayer, battle?, raid?, herd? })` | Spawns a wild Pokémon. `at: { dimension, x, y, z }` or `nearPlayer` (two blocks next to them). `battle: player` starts a battle with that player right away. `pokemon.catchable: false` makes it impossible to catch (an event boss). **API 9:** `raid: { raidTier, … }` makes it a raid boss that players start with the Equipo Ball (see [Dynamax raids](#dynamax-raids)). **API 13:** `herd`, and more options for the Pokémon: see [Wild Pokémon options](#wild-pokémon-options). | `{ entityId, battle, shiny }` |
 | `give({ player, pokemon, destination? })` | Gives a Pokémon to a player. `destination`: `party` (default, the PC if the party is full) or `pc`. `pokemon.ball`: the Poké Ball it comes in (`cooblemon:ultra_ball`…). It's registered in their Pokédex as caught. | `{ destination, pokemon }` |
 | `startBattle(player, entityId)` | A battle against a wild Pokémon already in the world. | `{ battle }` |
 | `startRaid({ entity, players, raidTier, dynamax?, animation?, shields?, capture?, catchRate?, loot?, stationDistance? })` | **API 8.** A Dynamax raid for 1–4 players against a wild Pokémon you spawned. See [Dynamax raids](#dynamax-raids). | `{ raidId, entityId, players, notStarted }` |
@@ -984,7 +1048,7 @@ made.
 | `spawnNpc({ npc, at, yaw?, tag? })` | Puts one of your NPCs in the world. See [NPCs](#npcs). | `{ entityId }` |
 | `despawnNpc(entityId)` | Removes one of your NPCs. | — |
 | `markZone(zone, at)` | Marks the center of one of your zones. See [Spawn zones](#spawn-zones). | `{ added }` |
-| `updatePokemon(player, uuid, changes)` | Changes a Pokémon in the party (not in battle). `changes`: `heal` (HP, or `"full"`; also revives), `cure` (status), `levels` (like a Rare Candy: moves and evolution included), and `nature`, `ivs`, `evs`, `ability`, `moves`, `heldItem`, `friendship`, `nickname`, `tag` as above; `dynamaxLevel` (0–10) and `gigantamaxFactor` (API 6, only for species with a Gigantamax form); `teraType` (API 7: rejected for Ogerpon and Terapagos, whose Tera Type is fixed, and when the Pokémon already has that type, so charge for it only once the promise resolves). HP isn't refilled by the other fields. Unknown fields are ignored, so on an older base check the returned Pokémon. | `{ pokemon, evolved }` |
+| `updatePokemon(player, uuid, changes)` | Changes a Pokémon in the party (not in battle). `changes`: `heal` (HP, or `"full"`; also revives), `cure` (status), `levels` (like a Rare Candy, new moves included; from Cobblemon Bedrock 1.8.17 it never evolves by itself: the player is told in chat and evolves it from its summary, so `evolved` is always `false` and the [`evolved`](#events) event tells you when it happens), and `nature`, `ivs`, `evs`, `ability`, `moves`, `heldItem`, `friendship`, `nickname`, `tag` as above; `dynamaxLevel` (0–10) and `gigantamaxFactor` (API 6, only for species with a Gigantamax form); `teraType` (API 7: rejected for Ogerpon and Terapagos, whose Tera Type is fixed, and when the Pokémon already has that type, so charge for it only once the promise resolves). HP isn't refilled by the other fields. Unknown fields are ignored, so on an older base check the returned Pokémon. | `{ pokemon, evolved }` |
 
 ### Queries
 
