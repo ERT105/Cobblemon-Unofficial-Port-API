@@ -1854,6 +1854,17 @@ export interface RaidOptions {
     shields?: {
         count: number;
         atHpPercent?: number;
+        /**
+         * API 15. How much of the damage the boss takes while any shield is left,
+         * 0–1. Default 1. Applied to the final damage, on top of the ×1.5.
+         */
+        damageTaken?: number;
+        /**
+         * API 15. The boss can't faint until its shields are broken: the hit that
+         * makes them appear leaves it at `atHpPercent`, and while any are left
+         * nothing takes it below 1 HP. Default `false`.
+         */
+        guard?: boolean;
     };
     /** A catch phase for every player when the boss falls. Default `true`. */
     capture?: boolean;

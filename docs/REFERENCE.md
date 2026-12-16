@@ -592,7 +592,9 @@ const { raidId } = await cobblemon.startRaid({
   `atHpPercent` of its HP (default 50). While any are left, its Defense and
   Sp. Def are ×1.5 (the Raid Dens mod's shield). Each hit breaks one, and a
   Max Move breaks two. The battle log shows when they go up, crack and break,
-  and `raid_shield` (API 14) tells your add-on, to draw them.
+  and `raid_shield` (API 14) tells your add-on, to draw them. By default a
+  strong hit can still defeat the boss with shields up; see `damageTaken` and
+  `guard` below to stop that.
 - **The catch phase** (`capture`, default on): when the boss falls, every
   player still there is asked whether to catch it, with the Poké Ball they
   hold in their main hand. If they aren't holding one, Cobblemon Bedrock
@@ -666,6 +668,32 @@ onCobblemonEvent("raid_shield", (e) => {
   it's `down` with `reason: "fainted"`.
 - If every player faints or leaves, nothing is sent: remove your effect when
   the boss entity goes away, or on `raid_end`.
+
+**Shields that protect the boss (API 15,** Cobblemon Bedrock 1.8.17 or
+later**).** Two options in `shields`, for `startRaid` and for `spawn`'s `raid`:
+
+| Option | Value | What it does |
+| --- | --- | --- |
+| `damageTaken` | 0–1, default 1 | How much of the damage the boss takes while any shield is left. It applies to the final damage, on top of the ×1.5, and to every source: hits, poison, weather… A hit counts for at most the HP the boss has left: at 500 HP, `0.1` takes 50 at most. Unless it's 0, at least 1 HP is lost. |
+| `guard` | boolean, default `false` | The boss can't faint until its shields are broken. |
+
+```js
+shields: { count: 2, atHpPercent: 50, damageTaken: 0.1, guard: true }
+```
+
+With `guard: true`:
+
+- The hit that crosses `atHpPercent` leaves the boss exactly there (rounded
+  down to a whole HP), however strong it was, so the shields always appear.
+- While any shield is left, nothing takes the boss below 1 HP: not hits,
+  poison, burns, weather, recoil, Leech Seed, Perish Song or Destiny Bond.
+- Every hit still breaks its shield, even if it takes 0 HP. The hit that
+  breaks the last one is protected too; the next one does full damage.
+- It's checked on the HP all players share, so two hits at once can't get
+  past it.
+
+`damage` in `raid_end` counts only the HP that was really taken. `raid_shield`
+doesn't change; with `guard`, `down` is always `broken`.
 
 ## Z-Moves
 
