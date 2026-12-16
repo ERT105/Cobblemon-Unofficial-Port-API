@@ -2,7 +2,7 @@
 import { system as system2, world as world2 } from "@minecraft/server";
 
 // packages/api/src/protocol.generated.ts
-var API_VERSION = 13;
+var API_VERSION = 14;
 var ApiEvents = {
   HELLO: "cooblemon:api.hello",
   PART: "cooblemon:api.part",
@@ -218,7 +218,17 @@ function cellEntry(o, v, cell) {
   }
   return near <= far ? near : BLOCK_FRONT_MAX + 0.45;
 }
+var CONTROL_BLOCK = /^minecraft:(lever|[a-z_]*button|(un)?powered_(repeater|comparator)|daylight_detector(_inverted)?)$/;
+function aimsAtControl(player) {
+  try {
+    const hit = player.getBlockFromViewDirection({ maxDistance: BLOCK_REACH, includePassableBlocks: true });
+    return Boolean(hit?.block && CONTROL_BLOCK.test(hit.block.typeId));
+  } catch {
+    return false;
+  }
+}
 function aimedCell(player, accepts) {
+  if (aimsAtControl(player)) return void 0;
   const o = player.getHeadLocation();
   const v = player.getViewDirection();
   let limit = BLOCK_REACH;
@@ -358,7 +368,7 @@ function tickPlayer(player) {
   const v = player.getViewDirection();
   const turned = v.x * session.view.x + v.y * session.view.y + v.z * session.view.z < 0.97;
   if (moved(player.location, session.position, 0.6) || turned || battling.has(player.id)) {
-    endSession(player);
+    closeChestScreen(player);
     return;
   }
   if (session.def.items?.length && !session.def.blocks?.length) {
@@ -445,7 +455,13 @@ function start() {
     draw(container, session, player, true);
   });
   const tapped = (player) => {
-    if (warned.has(player.id) && inventoryBlocked(player)) warnFull(player);
+    if (sessions.has(player.id)) return;
+    const target = heldTarget(player) ?? aimedBlock(player);
+    if (!target) return;
+    if (inventoryBlocked(player)) {
+      warned.add(player.id);
+      warnFull(player);
+    } else placeAnchor(player, target);
   };
   world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
     if (screens.some((s) => s.items?.includes(itemStack.typeId))) tapped(source);
@@ -478,6 +494,12 @@ function start() {
     battling.delete(playerId2);
     warned.delete(playerId2);
     removeAnchor(playerId2);
+  });
+  world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
+    if (deadEntity.typeId === "minecraft:player") closeChestScreen(deadEntity);
+  });
+  world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
+    if (!initialSpawn) closeChestScreen(player);
   });
   world.afterEvents.worldLoad.subscribe(() => {
     for (const dim of ["overworld", "nether", "the_end"]) {

@@ -591,7 +591,8 @@ const { raidId } = await cobblemon.startRaid({
 - **Shields** (optional) go up once, when the boss drops below
   `atHpPercent` of its HP (default 50). While any are left, its Defense and
   Sp. Def are ×1.5 (the Raid Dens mod's shield). Each hit breaks one, and a
-  Max Move breaks two. The battle log shows when they go up, crack and break.
+  Max Move breaks two. The battle log shows when they go up, crack and break,
+  and `raid_shield` (API 14) tells your add-on, to draw them.
 - **The catch phase** (`capture`, default on): when the boss falls, every
   player still there is asked whether to catch it, with the Poké Ball they
   hold in their main hand. If they aren't holding one, Cobblemon Bedrock
@@ -644,6 +645,27 @@ onCobblemonEvent("raid_end", (e) => {
   for (const p of e.players) if (p.result === "won") giveReward(p.player.id);
 });
 ```
+
+**The shields (API 14,** Cobblemon Bedrock 1.8.17 or later**).** `raid_shield` is
+sent when the hit lands, once per change for the whole raid, however many
+players there are:
+
+```js
+onCobblemonEvent("raid_shield", (e) => {
+  if (e.bossTag !== "my_raid") return;
+  if (e.phase === "up") showShield(e.entityId, e.count);
+  else if (e.phase === "hit") crackShield(e.entityId, e.remaining);
+  else breakShield(e.entityId, e.reason); // "broken" or "fainted"
+});
+```
+
+- The hit that makes them appear only sends `up`: it doesn't break any.
+- A multi-hit move counts as one hit, so it sends one event.
+- `down` is always the last one. The hit that takes the last shield sends
+  only `down`, with `reason: "broken"`. If the boss faints with shields left,
+  it's `down` with `reason: "fainted"`.
+- If every player faints or leaves, nothing is sent: remove your effect when
+  the boss entity goes away, or on `raid_end`.
 
 ## Z-Moves
 
@@ -937,6 +959,7 @@ except battle events, `player` (`{ id, name }`). `pokemon` is a summary:
 | `dynamax` | `phase` (`start`, `swap`, `end`, `lost`), `kind`, `player`, `pokemon`, `gigantamax`, `entityId`, `location`; on `start`/`swap`/`end` also `viewers`, `gigantamaxForm`, `animationAddon` (`null`: Cobblemon Bedrock's short one), `durationMs`, `swapAtMs`; `interrupted` on `end`; `reason` (`turns_over`, `battle_end`, `fainted`, `recalled`) on `lost`; `height` (API 10, blocks once grown) | **API 6.** See [Dynamax and Gigantamax](#dynamax-and-gigantamax). |
 | `zmove` | `phase` (`start`, `charge`, `end`), `kind`, `player`, `viewers`, `pokemon`, `move` (the regular move), `zMove`, `zKind` (`type`, `signature`, `status`), `type`, `crystal`, `animationAddon` (`null`: Cobblemon Bedrock's short one), `entityId`, `location`, `durationMs`, `chargeAtMs`; `interrupted` on `end` | **API 12.** See [Z-Moves](#z-moves). |
 | `raid_end` | `raidId`, `source` (`addon`, `den`), `addon`, `raidTier`, `result` (`won`, `failed`), `boss` (`species`, `form`, `level`, `tag`), `bossTag`, `players` (each `player`, `result` (`won`, `fainted`, `left`), `damage`, `captured`) | **API 8.** A raid ended for everyone, after the catch phase. Also for Cobblemon Bedrock's raid dens. See [Dynamax raids](#dynamax-raids). |
+| `raid_shield` | `phase` (`up`, `hit`, `down`), `count`, `remaining`, `reason` (`broken`, `fainted`) on `down`, `player` (who landed the hit; `null` on `up`), `entityId`, `location`, `raidId`, `source`, `addon`, `raidTier`, `boss`, `bossTag` | **API 14.** A raid boss's shields appear, take a hit or go down. See [Dynamax raids](#dynamax-raids). |
 
 **In a chat message**, every parameter of a `rawtext` must be an object: the
 level goes as `{ text: "10" }`. A bare number makes `sendMessage` fail with

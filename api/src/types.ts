@@ -1034,6 +1034,40 @@ export interface CobblemonEvents {
     bossTag: string | null;
     players: RaidPlayerResult[];
   };
+  /**
+   * API 14. The shields of a raid boss (`shields` in `startRaid` or `spawn`'s
+   * `raid`): sent once per change for the whole raid, not once per player,
+   * when the hit lands.
+   *
+   * - `up`: they appear. The hit that makes them appear only sends this.
+   * - `hit`: a hit took one (a Max Move, two) and some are left.
+   * - `down`: none left, and always the last one. `reason` says why.
+   *
+   * Nothing is sent if the raid ends with shields up because every player
+   * fainted or left: the boss entity is removed.
+   */
+  raid_shield: {
+    api: number;
+    phase: "up" | "hit" | "down";
+    /** How many there were when they appeared. */
+    count: number;
+    /** How many are left: `count` on `up`, 0 on `down`. */
+    remaining: number;
+    /** Only on `down`: broken by hits, or the boss fainted with shields left. */
+    reason?: "broken" | "fainted";
+    /** Who landed the hit. `null` on `up`, or if the boss fainted without one (poison…). */
+    player: PlayerRef | null;
+    /** The boss, the entity every player sees. */
+    entityId: string | null;
+    location: { x: number; y: number; z: number; dimension: string } | null;
+    raidId: number;
+    source: "addon" | "den";
+    addon: string | null;
+    raidTier: number;
+    boss: { species: string; form: string | null; level: number; tag: string | null };
+    /** Same as `boss.tag`. */
+    bossTag: string | null;
+  };
   fishing: {
     api: number;
     player: PlayerRef;

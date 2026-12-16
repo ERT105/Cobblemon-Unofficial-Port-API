@@ -325,6 +325,22 @@ function cellEntry(o: Vector3, v: Vector3, cell: Vector3): number {
 }
 
 /**
+ * Redstone controls. The block ray goes through them and found the block
+ * behind: the entity was placed in front and the tap opened the screen instead
+ * of pulling the lever.
+ */
+const CONTROL_BLOCK = /^minecraft:(lever|[a-z_]*button|(un)?powered_(repeater|comparator)|daylight_detector(_inverted)?)$/;
+
+function aimsAtControl(player: Player): boolean {
+  try {
+    const hit = player.getBlockFromViewDirection({ maxDistance: BLOCK_REACH, includePassableBlocks: true });
+    return Boolean(hit?.block && CONTROL_BLOCK.test(hit.block.typeId));
+  } catch {
+    return false;
+  }
+}
+
+/**
  * The first block on the line of sight that `accepts` takes, up to
  * BLOCK_REACH. The game's ray comes first; when it gives no block that
  * qualifies, the cells on the line of sight are walked one by one
@@ -335,6 +351,7 @@ function cellEntry(o: Vector3, v: Vector3, cell: Vector3): number {
  * was never placed and the tap went to the block.
  */
 function aimedCell(player: Player, accepts: (block: Block) => boolean): { block: Block } | undefined {
+  if (aimsAtControl(player)) return undefined;
   const o = player.getHeadLocation();
   const v = player.getViewDirection();
   let limit = BLOCK_REACH;
@@ -489,11 +506,15 @@ function tickPlayer(player: Player): void {
     return;
   }
 
-  // With the screen open the player can't walk or turn: if they did, they closed it.
+  // With the screen open the player can't walk or turn: if they did, they
+  // closed it. But not always: on a phone the gyroscope can turn the camera,
+  // and something can push the player. Ending only the session left the screen
+  // open with nobody answering its buttons, so the entity goes too: that
+  // really closes it, and if it was closed already nobody notices.
   const v = player.getViewDirection();
   const turned = v.x * session.view.x + v.y * session.view.y + v.z * session.view.z < 0.97;
   if (moved(player.location, session.position, 0.6) || turned || battling.has(player.id)) {
-    endSession(player);
+    closeChestScreen(player);
     return;
   }
   // Item screens: without the item in hand, closed. Otherwise after Esc the
@@ -595,9 +616,17 @@ function start(): void {
     draw(container, session, player, true);
   });
 
-  // A tap that couldn't open the screen because of a full inventory.
+  // A tap that got to the item or block and not to the entity. Either the
+  // inventory is full, and it's said again, or the player tapped before the
+  // entity was there: it's placed now, so the next tap opens the screen.
   const tapped = (player: Player): void => {
-    if (warned.has(player.id) && inventoryBlocked(player)) warnFull(player);
+    if (sessions.has(player.id)) return;
+    const target = heldTarget(player) ?? aimedBlock(player);
+    if (!target) return;
+    if (inventoryBlocked(player)) {
+      warned.add(player.id);
+      warnFull(player);
+    } else placeAnchor(player, target);
   };
   world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
     if (screens.some((s) => s.items?.includes(itemStack.typeId))) tapped(source);
@@ -635,6 +664,15 @@ function start(): void {
     battling.delete(playerId);
     warned.delete(playerId);
     removeAnchor(playerId);
+  });
+
+  // Dying with the screen open: the session and the entity stayed where the
+  // player died, and after respawning their taps got nowhere.
+  world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
+    if (deadEntity.typeId === "minecraft:player") closeChestScreen(deadEntity as Player);
+  });
+  world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
+    if (!initialSpawn) closeChestScreen(player);
   });
 
   // Entities left over from a world closed with a screen open.

@@ -147,5 +147,9 @@ Things to know about the names:
   Bedrock 1.8.16 or later). If your `action` gives an item that fills the last
   slot, the screen closes with the same message. Keyboard and mouse aren't
   affected. Update your copy of the library to get this.
+- From library 1.18.0, the screen closes (and `onClose` runs) if the player
+  turns, is pushed or dies with it open, instead of staying open without
+  answering. And with a lever, a button or another redstone control in front
+  of your block, the tap goes to the control.
 - The UI items (`cooblemon:ui_slot`, `cooblemon:ui_empty`) are invisible and
   are taken back if they end up in the player's inventory.
