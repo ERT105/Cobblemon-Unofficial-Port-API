@@ -750,6 +750,26 @@ Players still battling when a raid is lost this way, or by time, get
 `result: "lost"` in `raid_end`. It's rejected if the raid isn't yours or is
 already over, including its catch phase.
 
+**Coming back and cheering (API 17,** Cobblemon Bedrock 1.8.17 or later**).**
+Two more options for `startRaid` and `spawn`'s `raid`:
+
+| Option | Value | What it does |
+| --- | --- | --- |
+| `revive` | boolean, default `false` | A player's Pokémon that faints comes back with full HP instead of leaving the raid: after 5 seconds, 10 the second time, 15 the third, and so on. Meanwhile that player's battle waits: they don't pick a move and the boss doesn't attack them. It comes back like a Pokémon switching in: stat changes and terastallization are gone. The raid is then lost only by time, by `endRaid`, or when every player leaves. `faintPenalty` still applies. |
+| `cheers` | boolean, default `false` | A **Cheer** button in the battle menu, where **Switch** is (you can't switch in a raid). Cheering uses up that player's turn and reaches every player in the raid: **Go all-out!** (Attack and Sp. Atk ×1.5 for 3 turns), **Hang tough!** (Defense and Sp. Def ×1.5 for 3 turns) or **Heal up!** (half of their max HP back and no status condition). Turns are counted in each player's own battle. A fainted Pokémon waiting to come back gets nothing. |
+| `cheerCount` | 1–10, default 3 | Cheers per player. Needs `cheers`. |
+
+```js
+await cobblemon.startRaid({
+  entity: entityId, players, raidTier: 5, dynamax: false, terastallized: true,
+  timeLimit: 450, faintPenalty: "level", revive: true, cheers: true,
+});
+onCobblemonEvent("raid_cheer", (e) => {
+  // e.cheer: "attack", "defense" or "heal"; e.remaining: that player's cheers left.
+  playCheerEffect(e.raidId, e.cheer);
+});
+```
+
 ## Z-Moves
 
 **API 12** (Cobblemon Bedrock 1.8.16 or later). Cobblemon Bedrock keeps the
@@ -1044,6 +1064,7 @@ except battle events, `player` (`{ id, name }`). `pokemon` is a summary:
 | `raid_end` | `raidId`, `source` (`addon`, `den`), `addon`, `raidTier`, `result` (`won`, `failed`; API 16 `timeout`, `aborted`), `boss` (`species`, `form`, `level`, `tag`; API 16 `terastallized`, `teraType`), `bossTag`, `players` (each `player`, `result` (`won`, `fainted`, `left`; API 16 `lost`), `damage`, `captured`) | **API 8.** A raid ended for everyone, after the catch phase. Also for Cobblemon Bedrock's raid dens. See [Dynamax raids](#dynamax-raids). |
 | `raid_shield` | `phase` (`up`, `hit`, `down`), `count`, `remaining`, `reason` (`broken`, `fainted`) on `down`, `player` (who landed the hit; `null` on `up`), `entityId`, `location`, `raidId`, `source`, `addon`, `raidTier`, `boss`, `bossTag` | **API 14.** A raid boss's shields appear, take a hit or go down. See [Dynamax raids](#dynamax-raids). |
 | `raid_timer` | `raidId`, `addon`, `bossTag`, `timeLeft` (whole seconds); after a faint, `penalty` and `player` | **API 16.** Time left in a raid with `timeLimit`, every 10 seconds while someone battles and after each `faintPenalty`. See [Dynamax raids](#dynamax-raids). |
+| `raid_cheer` | `raidId`, `addon`, `bossTag`, `player`, `cheer` (`attack`, `defense`, `heal`), `remaining` | **API 17.** A player used the Cheer button in a raid with `cheers`. The effect has already reached every player. See [Dynamax raids](#dynamax-raids). |
 
 **In a chat message**, every parameter of a `rawtext` must be an object: the
 level goes as `{ text: "10" }`. A bare number makes `sendMessage` fail with
@@ -1152,7 +1173,7 @@ for (let i = 1; i <= 4; i++) {
 | `spawn({ pokemon, at \| nearPlayer, battle?, raid?, herd? })` | Spawns a wild Pokémon. `at: { dimension, x, y, z }` or `nearPlayer` (two blocks next to them). `battle: player` starts a battle with that player right away. `pokemon.catchable: false` makes it impossible to catch (an event boss). **API 9:** `raid: { raidTier, … }` makes it a raid boss that players start with the Equipo Ball (see [Dynamax raids](#dynamax-raids)). **API 13:** `herd`, and more options for the Pokémon: see [Wild Pokémon options](#wild-pokémon-options). | `{ entityId, battle, shiny }` |
 | `give({ player, pokemon, destination? })` | Gives a Pokémon to a player. `destination`: `party` (default, the PC if the party is full) or `pc`. `pokemon.ball`: the Poké Ball it comes in (`cooblemon:ultra_ball`…). It's registered in their Pokédex as caught. | `{ destination, pokemon }` |
 | `startBattle(player, entityId)` | A battle against a wild Pokémon already in the world. | `{ battle }` |
-| `startRaid({ entity, players, raidTier, dynamax?, animation?, shields?, capture?, catchRate?, loot?, stationDistance?, terastallized?, timeLimit?, faintPenalty? })` | **API 8.** A Dynamax raid for 1–4 players against a wild Pokémon you spawned. API 16: Tera raids, tiers 6–7 and a time limit. See [Dynamax raids](#dynamax-raids). | `{ raidId, entityId, players, notStarted }` |
+| `startRaid({ entity, players, raidTier, dynamax?, animation?, shields?, capture?, catchRate?, loot?, stationDistance?, terastallized?, timeLimit?, faintPenalty?, revive?, cheers?, cheerCount? })` | **API 8.** A Dynamax raid for 1–4 players against a wild Pokémon you spawned. API 16: Tera raids, tiers 6–7 and a time limit. API 17: coming back after fainting and cheers. See [Dynamax raids](#dynamax-raids). | `{ raidId, entityId, players, notStarted }` |
 | `endRaid(raidId, { result })` | **API 16.** Ends one of your raids now: `won` (to the catch phase), `lost` or `aborted`. See [Dynamax raids](#dynamax-raids). | `{ raidId, result }` |
 | `heal(player)` | Heals the whole party, like a healing machine. | — |
 | `spawnNpc({ npc, at, yaw?, tag? })` | Puts one of your NPCs in the world. See [NPCs](#npcs). | `{ entityId }` |

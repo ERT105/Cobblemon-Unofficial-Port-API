@@ -4,7 +4,7 @@
  * (`docs/REFERENCE.md`).
  */
 
-export const API_VERSION = 16;
+export const API_VERSION = 17;
 
 export const ApiEvents = {
     HELLO: "cooblemon:api.hello",

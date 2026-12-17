@@ -1123,6 +1123,20 @@ export interface CobblemonEvents {
         penalty?: number;
         player?: PlayerRef;
     };
+    /**
+     * API 17. A player used the "Cheer" button in a raid with `cheers`. The
+     * effect has already reached every player's battle.
+     */
+    raid_cheer: {
+        api: number;
+        raidId: number;
+        addon: string | null;
+        bossTag: string | null;
+        player: PlayerRef;
+        cheer: "attack" | "defense" | "heal";
+        /** Cheers that player has left. */
+        remaining: number;
+    };
     fishing: {
         api: number;
         player: PlayerRef;
@@ -1945,6 +1959,30 @@ export interface RaidOptions {
      * faints (0–600), or `"level"`: that Pokémon's level in seconds.
      */
     faintPenalty?: number | "level";
+    /**
+     * API 17. A player's Pokémon that faints comes back with full HP instead of
+     * leaving the raid: after 5 seconds, 10 the second time, 15 the third…
+     * Meanwhile that player's battle waits: they don't pick a move and the boss
+     * doesn't attack them. The raid is then lost only by time (`timeLimit`),
+     * `endRaid`, or when every player leaves. `faintPenalty` still applies.
+     * Default `false`.
+     */
+    revive?: boolean;
+    /**
+     * API 17. A "Cheer" button in the battle menu, in place of "Switch" (you
+     * can't switch in a raid). Each cheer reaches every player in the raid and
+     * uses up the turn of whoever cheers:
+     *
+     * - `attack`: Attack and Sp. Atk ×1.5 for 3 turns.
+     * - `defense`: Defense and Sp. Def ×1.5 for 3 turns.
+     * - `heal`: heals half of their max HP and cures their status condition.
+     *
+     * Turns are counted in each player's own battle. A fainted Pokémon waiting
+     * to come back gets nothing. See the `raid_cheer` event. Default `false`.
+     */
+    cheers?: boolean;
+    /** API 17. Cheers per player, 1–10. Needs `cheers`. Default 3. */
+    cheerCount?: number;
 }
 /** API 16. What `endRaid` takes. */
 export interface EndRaidOptions {
