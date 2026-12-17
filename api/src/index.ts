@@ -206,6 +206,7 @@ export function registerAddon(def: AddonDefinition): CobblemonClient {
     give: (req) => action("give", { player: playerId(req.player), pokemon: req.pokemon, destination: req.destination }),
     startBattle: (player, entityId) => action("start_battle", { player: playerId(player), entity: entityId }),
     startRaid: (req) => action("start_raid", { ...req, players: req.players.map((p) => playerId(p)) }),
+    endRaid: (raidId, options) => action("end_raid", { raidId, result: options?.result }),
     heal: (player) => action<undefined>("heal", { player: playerId(player) }).then(() => undefined),
     updatePokemon: (player, uuid, changes) => action("update_pokemon", { ...changes, player: playerId(player), uuid }),
     party: (player) => query("party", { player: playerId(player) }),

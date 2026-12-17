@@ -746,6 +746,8 @@ interface BattleInfo {
     raidId?: number;
     /** API 8, raids only. The `tag` you gave the boss with `spawn`, or `null`. */
     bossTag?: string | null;
+    /** API 16, raids only. The boss's Tera Type in a Tera raid (`terastallized`), or `null`. */
+    teraType?: TeraType | null;
 }
 /** API 8. How one player did in a raid. */
 export interface RaidPlayerResult {
@@ -753,9 +755,10 @@ export interface RaidPlayerResult {
     /**
      * `won`: still standing when the boss fell. `fainted`: their Pokémon went
      * down (the raid may still have been won by the others). `left`:
-     * disconnected, or their battle never started.
+     * disconnected, or their battle never started. API 16, `lost`: still
+     * battling when the raid was lost some other way (time, `endRaid`).
      */
-    result: "won" | "fainted" | "left";
+    result: "won" | "fainted" | "left" | "lost";
     /** HP they took from the boss. */
     damage: number;
     /** Whether they caught the boss in the catch phase. */
@@ -1053,13 +1056,13 @@ export interface CobblemonEvents {
         /** The add-on that started it with `startRaid`, or `null` for a den. */
         addon: string | null;
         raidTier: number;
-        result: "won" | "failed";
-        boss: {
-            species: string;
-            form: string | null;
-            level: number;
-            tag: string | null;
-        };
+        /**
+         * `failed`: every player fainted or left. API 16: `timeout`, the
+         * `timeLimit` ran out; `aborted`, you ended it with `endRaid(…, { result:
+         * "aborted" })`. `endRaid` with `"lost"` gives `failed`.
+         */
+        result: "won" | "failed" | "timeout" | "aborted";
+        boss: RaidBossRef;
         /** Same as `boss.tag`. */
         bossTag: string | null;
         players: RaidPlayerResult[];
@@ -1099,14 +1102,26 @@ export interface CobblemonEvents {
         source: "addon" | "den";
         addon: string | null;
         raidTier: number;
-        boss: {
-            species: string;
-            form: string | null;
-            level: number;
-            tag: string | null;
-        };
+        boss: RaidBossRef;
         /** Same as `boss.tag`. */
         bossTag: string | null;
+    };
+    /**
+     * API 16. Time left in a raid with `timeLimit`: every 10 seconds while
+     * someone is battling, and right after each `faintPenalty`. The clock stops
+     * during the catch phase. At 0 the raid is lost (`raid_end` with
+     * `timeout`), after one last `raid_timer` with `timeLeft: 0`.
+     */
+    raid_timer: {
+        api: number;
+        raidId: number;
+        addon: string | null;
+        bossTag: string | null;
+        /** Whole seconds. */
+        timeLeft: number;
+        /** Only after a faint: the seconds just taken off, and whose Pokémon it was. */
+        penalty?: number;
+        player?: PlayerRef;
     };
     fishing: {
         api: number;
@@ -1197,6 +1212,11 @@ export interface PokemonRequest {
     nickname?: string;
     /** Up to 64 characters. It travels with the Pokémon and shows up in every event about it. */
     tag?: string;
+    /**
+     * API 16. Its Tera Type, for `spawn` and `give`. Ignored for Ogerpon and
+     * Terapagos, whose Tera Type is fixed. A wild one keeps it when caught.
+     */
+    teraType?: TeraType;
 }
 /**
  * Changes for `updatePokemon`. All optional; HP is **not** refilled by the
@@ -1247,6 +1267,12 @@ export interface SpawnPokemon extends Omit<PokemonRequest, "shiny"> {
     shiny?: boolean | "natural";
     /** `false` makes it impossible to catch (an event boss). */
     catchable?: boolean;
+    /**
+     * API 16. Its size, times its normal one (1–48), through the same 32-step
+     * table as Dynamax, so it lands on the nearest step. Only the look: its
+     * hitbox and stats don't change.
+     */
+    scale?: number;
     /**
      * API 13. Multiplies its HP in battle, 1–100. In a raid it applies on top of
      * the tier's own multiplier. If it's caught, it's stored with its normal HP.
@@ -1831,9 +1857,25 @@ export interface SpeciesInfo {
     addon: string | null;
     entity: string;
 }
+/** The raid boss in raid events. */
+export interface RaidBossRef {
+    species: string;
+    form: string | null;
+    level: number;
+    tag: string | null;
+    /** API 16. Whether it fights terastallized (`terastallized`). */
+    terastallized?: boolean;
+    /** API 16. Its Tera Type in a Tera raid, or `null`. */
+    teraType?: TeraType | null;
+}
 /** API 8. How a Dynamax raid plays, for `startRaid` and (API 9) `spawn`'s `raid`. */
 export interface RaidOptions {
-    /** Star level, 1–5. Multiplies the boss's HP: ×5, ×5, ×8, ×12, ×20. */
+    /**
+     * Star level. Multiplies the boss's HP: ×5, ×5, ×8, ×12, ×20, and (API 16)
+     * ×25 for 6 and ×30 for 7. It also picks the den loot (`loot`) and the
+     * least number of perfect IVs of the caught Pokémon (0 to 6). The level
+     * still comes from `spawn`.
+     */
     raidTier: number;
     /** Dynamaxed for the whole battle, with no turn limit. Default `true`. */
     dynamax?: boolean;
@@ -1860,6 +1902,11 @@ export interface RaidOptions {
          */
         damageTaken?: number;
         /**
+         * API 16. Like `damageTaken`, for a player whose Pokémon is terastallized.
+         * Default: `damageTaken`.
+         */
+        damageTakenTerastallized?: number;
+        /**
          * API 15. The boss can't faint until its shields are broken: the hit that
          * makes them appear leaves it at `atHpPercent`, and while any are left
          * nothing takes it below 1 HP. Default `false`.
@@ -1880,6 +1927,33 @@ export interface RaidOptions {
      * Pokémon's sizes.
      */
     stationDistance?: number;
+    /**
+     * API 16. A Tera raid: the boss fights terastallized from the first turn,
+     * with its Tera Type (`pokemon.teraType` in `spawn`, or its species'
+     * default). Needs `dynamax: false`. It shows the crystal (`cooblemon:tera_type`)
+     * while waiting and in battle, with no animation, and the caught Pokémon
+     * keeps that Tera Type. Default `false`.
+     */
+    terastallized?: boolean;
+    /**
+     * API 16. Seconds to win it, 10–3600. It counts only while someone is
+     * battling; at 0 the raid is lost. See the `raid_timer` event.
+     */
+    timeLimit?: number;
+    /**
+     * API 16. Seconds taken off `timeLimit` each time a player's Pokémon
+     * faints (0–600), or `"level"`: that Pokémon's level in seconds.
+     */
+    faintPenalty?: number | "level";
+}
+/** API 16. What `endRaid` takes. */
+export interface EndRaidOptions {
+    /**
+     * `won`: as if the boss fainted, catch phase included. `lost`: lost for
+     * everyone (`raid_end` with `failed`). `aborted`: the same, but every
+     * battle ends as cancelled and `raid_end` says `aborted`.
+     */
+    result: "won" | "lost" | "aborted";
 }
 /** API 8. What `startRaid` takes. */
 export interface StartRaidRequest extends RaidOptions {
@@ -1915,6 +1989,15 @@ export interface CobblemonClient {
      * comes in `raid_end`.
      */
     startRaid(request: StartRaidRequest): Promise<StartRaidResult>;
+    /**
+     * API 16. Ends one of your raids now, for a rule of your own (an objective,
+     * a boss that flees). Rejected if the raid isn't yours or is already over
+     * (in its catch phase, too).
+     */
+    endRaid(raidId: number, options: EndRaidOptions): Promise<{
+        raidId: number;
+        result: EndRaidOptions["result"];
+    }>;
     /** Heals the player's whole party, like a healing machine. */
     heal(player: PlayerLike): Promise<void>;
     /**

@@ -2,7 +2,7 @@
 import { system as system2, world as world2 } from "@minecraft/server";
 
 // packages/api/src/protocol.generated.ts
-var API_VERSION = 15;
+var API_VERSION = 16;
 var ApiEvents = {
   HELLO: "cooblemon:api.hello",
   PART: "cooblemon:api.part",
@@ -657,6 +657,7 @@ function registerAddon(def) {
     give: (req) => action("give", { player: playerId(req.player), pokemon: req.pokemon, destination: req.destination }),
     startBattle: (player, entityId) => action("start_battle", { player: playerId(player), entity: entityId }),
     startRaid: (req) => action("start_raid", { ...req, players: req.players.map((p) => playerId(p)) }),
+    endRaid: (raidId, options) => action("end_raid", { raidId, result: options?.result }),
     heal: (player) => action("heal", { player: playerId(player) }).then(() => void 0),
     updatePokemon: (player, uuid, changes) => action("update_pokemon", { ...changes, player: playerId(player), uuid }),
     party: (player) => query("party", { player: playerId(player) }),

@@ -695,6 +695,61 @@ With `guard: true`:
 `damage` in `raid_end` counts only the HP that was really taken. `raid_shield`
 doesn't change; with `guard`, `down` is always `broken`.
 
+**Tera raids (API 16,** Cobblemon Bedrock 1.8.17 or later**).** New options
+for `startRaid` and `spawn`'s `raid`, all optional:
+
+| Option | Value | What it does |
+| --- | --- | --- |
+| `terastallized` | boolean, default `false` | The boss fights terastallized from the first turn: its defensive type, STAB and Stellar rules are the Tera ones. Needs `dynamax: false`. Its Tera Type is the one you give in `pokemon.teraType` (see [Wild Pokémon options](#wild-pokémon-options)), or its species' default. It shows the crystal (`cooblemon:tera_type`) while it waits and in battle, with no animation. If it's caught, it keeps that Tera Type. |
+| `timeLimit` | 10–3600 seconds | Time to win it. It counts only while someone is battling (not in the catch phase). At 0 every battle ends as a loss and `raid_end` comes with `result: "timeout"`. |
+| `faintPenalty` | 0–600 seconds, or `"level"` | Needs `timeLimit`. Taken off the time each time one of a player's Pokémon faints. `"level"` takes that Pokémon's level, in seconds. |
+| `raidTier` 6 and 7 | | HP ×25 and ×30. With `loot`, the den loot of those tiers; the caught Pokémon gets at least 5 and 6 perfect IVs. The level still comes from `spawn`. |
+| `shields.damageTakenTerastallized` | 0–1 | Like `damageTaken`, for a player whose Pokémon is terastallized. Default: `damageTaken`. |
+
+```js
+const { entityId } = await cobblemon.spawn({
+  pokemon: { species: "charizard", level: 90, teraType: "dragon", catchable: false, scale: 3 },
+  at: arena,
+});
+const { raidId } = await cobblemon.startRaid({
+  entity: entityId,
+  players,
+  raidTier: 6,
+  dynamax: false,
+  terastallized: true,
+  timeLimit: 300,
+  faintPenalty: "level",
+  shields: { count: 3, damageTaken: 0.2, damageTakenTerastallized: 0.6, guard: true },
+});
+```
+
+The time shows in each player's battle log ("Time left: 4:30") every
+10 seconds and after each penalty. `raid_timer` tells your add-on at the same
+moments:
+
+```js
+onCobblemonEvent("raid_timer", (e) => {
+  // e.timeLeft in whole seconds; e.penalty and e.player only after a faint.
+  updateClock(e.raidId, e.timeLeft);
+});
+```
+
+`battle_start` and `battle_end` carry the boss's `teraType` (or `null`), and
+`boss` in `raid_end` and `raid_shield` carries `terastallized` and `teraType`.
+
+**Ending a raid yourself (API 16).** `endRaid(raidId, { result })` ends one of
+your raids now, for a rule of your own:
+
+- `"won"`: as if the boss had fainted, catch phase included.
+- `"lost"`: lost for everyone. Every battle still going ends as a loss, the
+  boss is removed, and `raid_end` comes with `result: "failed"`.
+- `"aborted"`: the same, but the battles end as cancelled and `raid_end` says
+  `"aborted"`.
+
+Players still battling when a raid is lost this way, or by time, get
+`result: "lost"` in `raid_end`. It's rejected if the raid isn't yours or is
+already over, including its catch phase.
+
 ## Z-Moves
 
 **API 12** (Cobblemon Bedrock 1.8.16 or later). Cobblemon Bedrock keeps the
@@ -969,7 +1024,7 @@ except battle events, `player` (`{ id, name }`). `pokemon` is a summary:
 | Event | Data | When |
 | --- | --- | --- |
 | `captured` | `player`, `pokemon`, `ball`, `source` (`wild`, `battle`, `raid`), `destination` (`party`, `pc`) | A capture was saved. |
-| `battle_start` | `kind` (`wild`, `trainer`, `raid`, `pvp`), `players`, `opponent`, `raidTier`, `trainerName`, against an add-on NPC `npc` and `npcTag`, and in a raid `raidId` and `bossTag` (API 8) | A battle starts. |
+| `battle_start` | `kind` (`wild`, `trainer`, `raid`, `pvp`), `players`, `opponent`, `raidTier`, `trainerName`, against an add-on NPC `npc` and `npcTag`, and in a raid `raidId` and `bossTag` (API 8) and `teraType` (API 16) | A battle starts. |
 | `battle_end` | The same plus `result` (`win`, `loss`, `run`, `catch`, `aborted`) | A battle ends. |
 | `level_up` | `player`, `from`, `pokemon` | Levels up (several levels at once are one event). |
 | `evolved` | `player`, `from`, `pokemon` | Evolves. |
@@ -986,8 +1041,9 @@ except battle events, `player` (`{ id, name }`). `pokemon` is a summary:
 | `terastallization` | `phase` (`start`, `swap`, `end`, `lost`), `kind`, `player`, `pokemon`, `teraType`, `entityId`, `location`; on `start`/`swap`/`end` also `viewers`, `animationAddon` (`null`: Cobblemon Bedrock's short one), `durationMs`, `swapAtMs`; `interrupted` on `end`; `reason` (`battle_end`, `fainted`, `recalled`) on `lost` | **API 5.** See [Terastallization](#terastallization). |
 | `dynamax` | `phase` (`start`, `swap`, `end`, `lost`), `kind`, `player`, `pokemon`, `gigantamax`, `entityId`, `location`; on `start`/`swap`/`end` also `viewers`, `gigantamaxForm`, `animationAddon` (`null`: Cobblemon Bedrock's short one), `durationMs`, `swapAtMs`; `interrupted` on `end`; `reason` (`turns_over`, `battle_end`, `fainted`, `recalled`) on `lost`; `height` (API 10, blocks once grown) | **API 6.** See [Dynamax and Gigantamax](#dynamax-and-gigantamax). |
 | `zmove` | `phase` (`start`, `charge`, `end`), `kind`, `player`, `viewers`, `pokemon`, `move` (the regular move), `zMove`, `zKind` (`type`, `signature`, `status`), `type`, `crystal`, `animationAddon` (`null`: Cobblemon Bedrock's short one), `entityId`, `location`, `durationMs`, `chargeAtMs`; `interrupted` on `end` | **API 12.** See [Z-Moves](#z-moves). |
-| `raid_end` | `raidId`, `source` (`addon`, `den`), `addon`, `raidTier`, `result` (`won`, `failed`), `boss` (`species`, `form`, `level`, `tag`), `bossTag`, `players` (each `player`, `result` (`won`, `fainted`, `left`), `damage`, `captured`) | **API 8.** A raid ended for everyone, after the catch phase. Also for Cobblemon Bedrock's raid dens. See [Dynamax raids](#dynamax-raids). |
+| `raid_end` | `raidId`, `source` (`addon`, `den`), `addon`, `raidTier`, `result` (`won`, `failed`; API 16 `timeout`, `aborted`), `boss` (`species`, `form`, `level`, `tag`; API 16 `terastallized`, `teraType`), `bossTag`, `players` (each `player`, `result` (`won`, `fainted`, `left`; API 16 `lost`), `damage`, `captured`) | **API 8.** A raid ended for everyone, after the catch phase. Also for Cobblemon Bedrock's raid dens. See [Dynamax raids](#dynamax-raids). |
 | `raid_shield` | `phase` (`up`, `hit`, `down`), `count`, `remaining`, `reason` (`broken`, `fainted`) on `down`, `player` (who landed the hit; `null` on `up`), `entityId`, `location`, `raidId`, `source`, `addon`, `raidTier`, `boss`, `bossTag` | **API 14.** A raid boss's shields appear, take a hit or go down. See [Dynamax raids](#dynamax-raids). |
+| `raid_timer` | `raidId`, `addon`, `bossTag`, `timeLeft` (whole seconds); after a faint, `penalty` and `player` | **API 16.** Time left in a raid with `timeLimit`, every 10 seconds while someone battles and after each `faintPenalty`. See [Dynamax raids](#dynamax-raids). |
 
 **In a chat message**, every parameter of a `rawtext` must be an object: the
 level goes as `{ text: "10" }`. A bare number makes `sendMessage` fail with
@@ -1055,6 +1111,8 @@ optional; without them a spawned Pokémon behaves as before.
 | `pokemon.skill` | 0–1, the same scale as an NPC's `skill`. It picks its moves with the NPCs' AI: estimated damage, type matchups, status moves when they're useful. `1` always takes the best move it finds; lower values sometimes take the second best. Without it, moves are random, like any wild Pokémon's. It also works in raids. |
 | `pokemon.shiny: "natural"` | Rolls shiny with the game's normal odds, including the Iris Charm of a nearby player and the closest player's battle chain. The result's `shiny` says how it came out. Without `shiny` it's never shiny, as before. |
 | `herd` | The entity id of a wild Pokémon. The new one joins its herd, follows its leader and gets the same `herdId` in `nearby`. If that Pokémon has no herd yet, it starts one and leads it. Both must be in the same dimension, within 20 blocks. |
+| `pokemon.teraType` | **API 16.** Its Tera Type, `normal` to `stellar`. A wild one keeps it when caught; in a Tera raid (`terastallized`), the boss fights with it. It also works in `give`. Ignored for Ogerpon and Terapagos, whose Tera Type is fixed. |
+| `pokemon.scale` | **API 16.** Its size, times its normal one (1–48), through the same 32-step table as Dynamax, so it lands on the nearest step. Only the look: its hitbox and stats don't change. It stays in battle and after it. If you also pass `animation: false` in a Dynamax `raid`, `scale` wins. |
 
 ```js
 // A boss for a normal battle: the player can use the whole party.
@@ -1094,7 +1152,8 @@ for (let i = 1; i <= 4; i++) {
 | `spawn({ pokemon, at \| nearPlayer, battle?, raid?, herd? })` | Spawns a wild Pokémon. `at: { dimension, x, y, z }` or `nearPlayer` (two blocks next to them). `battle: player` starts a battle with that player right away. `pokemon.catchable: false` makes it impossible to catch (an event boss). **API 9:** `raid: { raidTier, … }` makes it a raid boss that players start with the Equipo Ball (see [Dynamax raids](#dynamax-raids)). **API 13:** `herd`, and more options for the Pokémon: see [Wild Pokémon options](#wild-pokémon-options). | `{ entityId, battle, shiny }` |
 | `give({ player, pokemon, destination? })` | Gives a Pokémon to a player. `destination`: `party` (default, the PC if the party is full) or `pc`. `pokemon.ball`: the Poké Ball it comes in (`cooblemon:ultra_ball`…). It's registered in their Pokédex as caught. | `{ destination, pokemon }` |
 | `startBattle(player, entityId)` | A battle against a wild Pokémon already in the world. | `{ battle }` |
-| `startRaid({ entity, players, raidTier, dynamax?, animation?, shields?, capture?, catchRate?, loot?, stationDistance? })` | **API 8.** A Dynamax raid for 1–4 players against a wild Pokémon you spawned. See [Dynamax raids](#dynamax-raids). | `{ raidId, entityId, players, notStarted }` |
+| `startRaid({ entity, players, raidTier, dynamax?, animation?, shields?, capture?, catchRate?, loot?, stationDistance?, terastallized?, timeLimit?, faintPenalty? })` | **API 8.** A Dynamax raid for 1–4 players against a wild Pokémon you spawned. API 16: Tera raids, tiers 6–7 and a time limit. See [Dynamax raids](#dynamax-raids). | `{ raidId, entityId, players, notStarted }` |
+| `endRaid(raidId, { result })` | **API 16.** Ends one of your raids now: `won` (to the catch phase), `lost` or `aborted`. See [Dynamax raids](#dynamax-raids). | `{ raidId, result }` |
 | `heal(player)` | Heals the whole party, like a healing machine. | — |
 | `spawnNpc({ npc, at, yaw?, tag? })` | Puts one of your NPCs in the world. See [NPCs](#npcs). | `{ entityId }` |
 | `despawnNpc(entityId)` | Removes one of your NPCs. | — |
