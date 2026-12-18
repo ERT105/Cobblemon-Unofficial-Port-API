@@ -2,7 +2,7 @@
 import { system as system2, world as world2 } from "@minecraft/server";
 
 // packages/api/src/protocol.generated.ts
-var API_VERSION = 22;
+var API_VERSION = 23;
 var ApiEvents = {
   HELLO: "cooblemon:api.hello",
   PART: "cooblemon:api.part",

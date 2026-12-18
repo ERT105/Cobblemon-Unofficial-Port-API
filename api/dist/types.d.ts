@@ -727,6 +727,8 @@ export interface PokemonSummary {
     gigantamaxFactor?: boolean;
     /** API 6. Whether it's dynamaxed right now, in a battle. */
     dynamaxed?: boolean;
+    /** API 23. Whether it's a dark Pokémon. Missing with an older Cobblemon Bedrock. */
+    dark?: boolean;
 }
 export type BattleKind = "wild" | "trainer" | "raid" | "pvp";
 interface BattleInfo {
@@ -1269,6 +1271,12 @@ export interface PokemonRequest {
      * Terapagos, whose Tera Type is fixed. A wild one keeps it when caught.
      */
     teraType?: TeraType;
+    /**
+     * API 23. A dark Pokémon: magenta eyes, and the `cooblemon:dark` entity
+     * property for your own effects. It stays with the Pokémon when caught, in
+     * the PC and when traded. An older base ignores it.
+     */
+    dark?: boolean;
 }
 /**
  * Changes for `updatePokemon`. All optional; HP is **not** refilled by the
@@ -1308,6 +1316,8 @@ export interface PokemonUpdate {
     friendship?: number;
     nickname?: string;
     tag?: string;
+    /** API 23. Makes it a dark Pokémon (`true`) or a normal one (`false`). */
+    dark?: boolean;
 }
 /** A Pokémon for {@link SpawnRequest}: the usual fields, plus the ones only a wild one can have. */
 export interface SpawnPokemon extends Omit<PokemonRequest, "shiny"> {
@@ -1397,6 +1407,8 @@ export interface WildPokemon {
     level: number;
     shiny: boolean;
     alpha: boolean;
+    /** API 23. Whether it's a dark Pokémon. Missing with an older Cobblemon Bedrock. */
+    dark?: boolean;
     tag: string | null;
     /**
      * API 3. Which spawner put it there, or `null` if none did: spawned by an

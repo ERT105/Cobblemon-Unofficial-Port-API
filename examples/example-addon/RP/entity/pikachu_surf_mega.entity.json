@@ -37,6 +37,36 @@
         "cosmetic_sinister_tea_shiny": "textures/pokemon/0025_pikachu/pikachu_cosmetic_sinister_tea_shiny",
         "cosmetic_smoked_tail_curry": "textures/pokemon/0025_pikachu/pikachu_cosmetic_smoked_tail_curry",
         "cosmetic_smoked_tail_curry_shiny": "textures/pokemon/0025_pikachu/pikachu_cosmetic_smoked_tail_curry_shiny",
+        "default_dark": "textures/pokemon/0025_pikachu/pikachu_dark",
+        "shiny_dark": "textures/pokemon/0025_pikachu/pikachu_shiny_dark",
+        "alpha_dark": "textures/pokemon/0025_pikachu/pikachu_alpha_body_dark",
+        "alpha_shiny_dark": "textures/pokemon/0025_pikachu/pikachu_alpha_body_shiny_dark",
+        "cosmetic_big_malasada_dark": "textures/pokemon/0025_pikachu/pikachu_cosmetic_big_malasada",
+        "cosmetic_big_malasada_shiny_dark": "textures/pokemon/0025_pikachu/pikachu_cosmetic_big_malasada_shiny",
+        "cosmetic_casteliacone_dark": "textures/pokemon/0025_pikachu/pikachu_cosmetic_casteliacone",
+        "cosmetic_casteliacone_shiny_dark": "textures/pokemon/0025_pikachu/pikachu_cosmetic_casteliacone_shiny",
+        "cosmetic_cocoa_beans_dark": "textures/pokemon/0025_pikachu/pikachu_cosmetic_cocoa_beans",
+        "cosmetic_cocoa_beans_shiny_dark": "textures/pokemon/0025_pikachu/pikachu_cosmetic_cocoa_beans_shiny",
+        "cosmetic_compass_dark": "textures/pokemon/0025_pikachu/pikachu_cosmetic_compass",
+        "cosmetic_compass_shiny_dark": "textures/pokemon/0025_pikachu/pikachu_cosmetic_compass_shiny",
+        "cosmetic_lava_cookie_dark": "textures/pokemon/0025_pikachu/pikachu_cosmetic_lava_cookie",
+        "cosmetic_lava_cookie_shiny_dark": "textures/pokemon/0025_pikachu/pikachu_cosmetic_lava_cookie_shiny",
+        "cosmetic_leather_helmet_dark": "textures/pokemon/0025_pikachu/pikachu_cosmetic_leather_helmet",
+        "cosmetic_leather_helmet_shiny_dark": "textures/pokemon/0025_pikachu/pikachu_cosmetic_leather_helmet_shiny",
+        "cosmetic_lumiose_galette_dark": "textures/pokemon/0025_pikachu/pikachu_cosmetic_lumiose_galette",
+        "cosmetic_lumiose_galette_shiny_dark": "textures/pokemon/0025_pikachu/pikachu_cosmetic_lumiose_galette_shiny",
+        "cosmetic_old_gateau_dark": "textures/pokemon/0025_pikachu/pikachu_cosmetic_old_gateau",
+        "cosmetic_old_gateau_shiny_dark": "textures/pokemon/0025_pikachu/pikachu_cosmetic_old_gateau_shiny",
+        "cosmetic_paper_dark": "textures/pokemon/0025_pikachu/pikachu_cosmetic_paper",
+        "cosmetic_paper_shiny_dark": "textures/pokemon/0025_pikachu/pikachu_cosmetic_paper_shiny",
+        "cosmetic_pewter_crunchies_dark": "textures/pokemon/0025_pikachu/pikachu_cosmetic_pewter_crunchies",
+        "cosmetic_pewter_crunchies_shiny_dark": "textures/pokemon/0025_pikachu/pikachu_cosmetic_pewter_crunchies_shiny",
+        "cosmetic_rage_candy_bar_dark": "textures/pokemon/0025_pikachu/pikachu_cosmetic_rage_candy_bar",
+        "cosmetic_rage_candy_bar_shiny_dark": "textures/pokemon/0025_pikachu/pikachu_cosmetic_rage_candy_bar_shiny",
+        "cosmetic_sinister_tea_dark": "textures/pokemon/0025_pikachu/pikachu_cosmetic_sinister_tea",
+        "cosmetic_sinister_tea_shiny_dark": "textures/pokemon/0025_pikachu/pikachu_cosmetic_sinister_tea_shiny",
+        "cosmetic_smoked_tail_curry_dark": "textures/pokemon/0025_pikachu/pikachu_cosmetic_smoked_tail_curry",
+        "cosmetic_smoked_tail_curry_shiny_dark": "textures/pokemon/0025_pikachu/pikachu_cosmetic_smoked_tail_curry_shiny",
         "tera": "textures/pokemon/0025_pikachu/pikachu_tera",
         "tera_shiny": "textures/pokemon/0025_pikachu/pikachu_shiny_tera"
       },
@@ -85,7 +115,8 @@
         "pikachu.locomotion_controller": "controller.animation.cooblemon.pikachu.locomotion",
         "cooblemon_beam": "controller.animation.cooblemon.beam",
         "cooblemon_held_item": "animation.cooblemon.held_item",
-        "cooblemon_alpha_eyes": "animation.cooblemon.alpha_eyes.eye1_eye2"
+        "cooblemon_alpha_eyes": "animation.cooblemon.alpha_eyes.eye1_eye2",
+        "cooblemon_dark_eyes": "animation.cooblemon.dark_eyes.eye1_eye2"
       },
       "scripts": {
         "animate": [
@@ -93,7 +124,10 @@
           "pikachu.locomotion_controller",
           "cooblemon_held_item",
           {
-            "cooblemon_alpha_eyes": "q.property('cooblemon:alpha') && q.property('cooblemon:alpha_eyes')"
+            "cooblemon_alpha_eyes": "(q.property('cooblemon:alpha') && q.property('cooblemon:alpha_eyes')) && !q.property('cooblemon:dark')"
+          },
+          {
+            "cooblemon_dark_eyes": "q.property('cooblemon:dark')"
           }
         ],
         "pre_animation": [
@@ -126,6 +160,7 @@
       "enable_attachables": true,
       "particle_effects": {
         "alpha_eyes": "cooblemon:alpha_eyes",
+        "dark_eyes": "cooblemon:dark_eyes",
         "cooblemon_shiny_sparkle": "cooblemon:ambient_shiny_sparkle",
         "cooblemon_shiny_sparkle_wild": "cooblemon:shiny_sparkle_ambient_wild",
         "cooblemon_shiny_ring": "cooblemon:shiny_ring",

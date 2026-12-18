@@ -912,6 +912,40 @@ The cheer buttons use the cheer items' icons, `textures/items/cheer_attack`,
 `textures/items/cheer_defense` and `textures/items/cheer_heal`, so a pack
 that redraws those items redraws the buttons too.
 
+## Dark Pokémon
+
+**API 23,** Cobblemon Bedrock 1.8.17 or later. A dark Pokémon looks like a
+normal one with magenta eyes. Cobblemon Bedrock keeps the mark and draws the
+eyes; what dark Pokémon mean in your game (an aura, rules, rewards) is up to
+your add-on.
+
+- **Making one:** `dark: true` in the Pokémon of [`spawn` or
+  `give`](#the-pokémon-spawn-and-give), or in
+  [`updatePokemon`](#actions) for one the player already has (`dark: false`
+  takes it away).
+- **It stays dark** when caught, in the PC, when traded, and when it evolves.
+- **Knowing it:** `dark` is in every Pokémon summary (`party`, and the
+  `pokemon` of every event: `captured`, `battle_start`…) and in every wild
+  Pokémon (`nearby`, `wild_spawned`).
+- **The entity property `cooblemon:dark`** (bool, synced to clients) is set on
+  the wild Pokémon and on a player's Pokémon while it's out of its Ball. Read
+  it with `entity.getProperty("cooblemon:dark")` to draw your own effects
+  (an aura, for example). It's Cobblemon Bedrock's: don't write it yourself.
+
+**The eyes.** They're baked from each species' eye mask, the same one the
+red eyes of alphas use, so a species without eye pixels keeps its normal
+look. Its shiny and its forms get theirs too. With Vibrant Visuals the eyes
+glow. Where the model has eye locators, magenta particles come out of the
+eyes, like the red ones of alphas. A Pokémon that is both an alpha and dark
+shows the magenta eyes. A terastallized one shows the Tera crystal.
+
+To draw your own eyes, ship a resource pack placed **above** Cobblemon
+Bedrock's with a PNG at the same path: each dark texture is its texture's path
+plus `_dark`, for example `textures/pokemon/0037_vulpix/vulpix_dark.png` and
+`textures/pokemon/0037_vulpix/vulpix_shiny_dark.png`. Its glow is
+`…_dark_mers.png` (emission in the green channel). Keep the same size and
+transparent pixels as the original.
+
 ## Z-Moves
 
 **API 12** (Cobblemon Bedrock 1.8.16 or later). Cobblemon Bedrock keeps the
@@ -1257,6 +1291,7 @@ and nature, level-up moves, and a level from the species' spawn rules.
 | `friendship` | 0–255. |
 | `nickname` | Up to 32 characters. |
 | `tag` | Up to 64 characters. **It stays with the Pokémon** and appears as `pokemon.tag` in every event about it (`captured`, `level_up`, `evolved`, `released`…). Use it to recognize "the Articuno from my altar". |
+| `dark` | API 23. `true` for a [dark Pokémon](#dark-pokémon). |
 
 There are no limits on what you can ask for: shiny, legendary or perfect-IV
 Pokémon are all allowed. What doesn't exist is rejected (an unknown nature,
