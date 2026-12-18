@@ -500,6 +500,10 @@ With no `dynamaxAnimation` from anyone, Cobblemon Bedrock plays a short one
 of its own (the growth, a close-up and the cry, about 3 s) and still sends
 the four phases, with `animationAddon: null`.
 
+**API 21.** In a raid, every phase comes with `raidId` (`null` outside
+raids), so you can tell the other players who dynamaxed. An AI ally that
+dynamaxes sends it too, with `ally: { name }` instead of `player`.
+
 While it grows, a dynamaxed Pokémon steps back so it doesn't overlap the
 other one, and the camera pulls back. When its Dynamax ends, it comes forward
 again. This is in singles; in doubles each Pokémon keeps its spot.
@@ -784,6 +788,7 @@ Two more options for `startRaid` and `spawn`'s `raid`:
 | `revive` | boolean, default `false` | A player's Pokémon that faints comes back with full HP instead of leaving the raid: after 5 seconds, 10 the second time, 15 the third, and so on. Meanwhile that player's battle waits: they don't pick a move and the boss doesn't attack them. It comes back like a Pokémon switching in: stat changes and terastallization are gone. The raid is then lost only by time, by `endRaid`, or when every player leaves. `faintPenalty` still applies. |
 | `cheers` | boolean, default `false` | A **Cheer** button in the battle menu, where **Switch** is (you can't switch in a raid). Cheering uses up that player's turn and reaches every player in the raid: **Go all-out!** (Attack and Sp. Atk ×1.5 for 3 turns), **Hang tough!** (Defense and Sp. Def ×1.5 for 3 turns) or **Heal up!** (half of their max HP back and no status condition). Turns are counted in each player's own battle. A fainted Pokémon waiting to come back gets nothing. |
 | `cheerCount` | 1–10, default 3 | Cheers per player. Needs `cheers`. |
+| `dynamaxLimit` | 1–4 | **API 21.** How many participants can Dynamax in the whole raid, players and AI allies alike (in Sword and Shield, one). The first to Dynamax takes it. Once the limit is reached nobody else sees the Dynamax button, and the others' battle logs say who used it; a player who picked Dynamax in the same moment gets their move without it. Without it, each player can Dynamax once in their own battle. Players still need a Dynamax Band. |
 | `teraCharge` | 1–10 | **API 19.** Each player's Tera Orb starts empty and charges with this many damaging moves that hit the boss. Until then there's no Terastallize button; when it fills, their battle log says so. Players still need a Tera Orb and still terastallize once per battle (a Pokémon back with `revive` doesn't do it again). Without it, they can terastallize from the first turn. |
 
 ```js
@@ -810,6 +815,7 @@ the boss brings at most 2.
 | `skin` | trainer skin file name | As in an NPC's `skin`. Unknown: an error. Without it, always the same skin for the same name. |
 | `pokemon` | same fields as `give` | Its only Pokémon. |
 | `skill` | 0–1 | How well it picks moves, as in NPCs. Default: a regular trainer's. |
+| `dynamax` | boolean | **API 21.** It Dynamaxes once, from its second turn (about 20 seconds in, so players get the first chance), if `dynamaxLimit` isn't used up. See below. |
 
 - The API spawns its Pokémon in a free spot in front of the boss, like a
   player's, with the NPC standing behind it, and removes both when the raid
@@ -828,6 +834,13 @@ the boss brings at most 2.
   (`raid_timer` with `ally: { name }` instead of `player`).
 - `raid_end` lists them in `allies`, apart from `players`: `name`, `result`
   (`won`, `lost`, `fainted`) and `damage`.
+- **Dynamax (API 21).** An ally with `dynamax: true` grows and its HP grows
+  like a player's Pokémon's. Its next 3 actions are Max Moves: the move it
+  picks, with its Max Move power, never missing, and taking 2 shields. No
+  Gigantamax. Then it shrinks back (also when it faints or the raid ends).
+  It counts for `dynamaxLimit`. The `dynamax` event comes with `ally: { name }`
+  and `player: null`: `start` and `end` together (no animation), and `lost`
+  when it shrinks.
 
 ```js
 await cobblemon.startRaid({
@@ -1243,7 +1256,7 @@ for (let i = 1; i <= 4; i++) {
 | `spawn({ pokemon, at \| nearPlayer, battle?, raid?, herd? })` | Spawns a wild Pokémon. `at: { dimension, x, y, z }` or `nearPlayer` (two blocks next to them). `battle: player` starts a battle with that player right away. `pokemon.catchable: false` makes it impossible to catch (an event boss). **API 9:** `raid: { raidTier, … }` makes it a raid boss that players start with the Equipo Ball (see [Dynamax raids](#dynamax-raids)). **API 13:** `herd`, and more options for the Pokémon: see [Wild Pokémon options](#wild-pokémon-options). | `{ entityId, battle, shiny }` |
 | `give({ player, pokemon, destination? })` | Gives a Pokémon to a player. `destination`: `party` (default, the PC if the party is full) or `pc`. `pokemon.ball`: the Poké Ball it comes in (`cooblemon:ultra_ball`…). It's registered in their Pokédex as caught. | `{ destination, pokemon }` |
 | `startBattle(player, entityId)` | A battle against a wild Pokémon already in the world. | `{ battle }` |
-| `startRaid({ entity, players, raidTier, dynamax?, animation?, shields?, capture?, catchRate?, loot?, stationDistance?, terastallized?, timeLimit?, faintPenalty?, revive?, cheers?, cheerCount?, allies?, teraCharge? })` | **API 8.** A Dynamax raid for 1–4 players against a wild Pokémon you spawned. API 16: Tera raids, tiers 6–7 and a time limit. API 17: coming back after fainting and cheers. API 18: AI allies. API 19: `teraCharge`. API 20: `players` takes `{ player, pokemon }`. See [Dynamax raids](#dynamax-raids). | `{ raidId, entityId, players, notStarted, reasons }` |
+| `startRaid({ entity, players, raidTier, dynamax?, animation?, shields?, capture?, catchRate?, loot?, stationDistance?, terastallized?, timeLimit?, faintPenalty?, revive?, cheers?, cheerCount?, allies?, teraCharge? })` | **API 8.** A Dynamax raid for 1–4 players against a wild Pokémon you spawned. API 16: Tera raids, tiers 6–7 and a time limit. API 17: coming back after fainting and cheers. API 18: AI allies. API 19: `teraCharge`. API 20: `players` takes `{ player, pokemon }`. API 21: `dynamaxLimit`, `dynamax` in allies. See [Dynamax raids](#dynamax-raids). | `{ raidId, entityId, players, notStarted, reasons }` |
 | `endRaid(raidId, { result })` | **API 16.** Ends one of your raids now: `won` (to the catch phase), `lost` or `aborted`. See [Dynamax raids](#dynamax-raids). | `{ raidId, result }` |
 | `setRaidPokemon(player, pokemon)` | **API 20.** The Pokémon (`uuid` from `party`) a player takes into their next raid of yours, Equipo Ball raids included; `null` clears it. Rejected if it isn't in their party or can't battle. See [Dynamax raids](#dynamax-raids). | — |
 | `heal(player)` | Heals the whole party, like a healing machine. | — |

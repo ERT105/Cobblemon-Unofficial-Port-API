@@ -969,8 +969,18 @@ export interface CobblemonEvents {
         api: number;
         phase: "start" | "swap" | "end" | "lost";
         kind: BattleKind | string;
-        /** The trainer whose Pokémon dynamaxes. */
+        /** API 21. The raid it happens in (`raidId` of `startRaid`), or `null` outside raids. */
+        raidId?: number | null;
+        /** The trainer whose Pokémon dynamaxes; `null` for an AI ally. */
         player: PlayerRef | null;
+        /**
+         * API 21. An AI ally of a raid (`RaidAlly.dynamax`), instead of `player`.
+         * Its `start` and `end` come together (no animation, `viewers` empty),
+         * and `lost` when it shrinks back.
+         */
+        ally?: {
+            name: string;
+        };
         /** Not on `lost`. */
         viewers?: Array<PlayerRef & {
             battleCamera: boolean;
@@ -2006,6 +2016,16 @@ export interface RaidOptions {
      * terastallize from the first turn, as in any battle.
      */
     teraCharge?: number;
+    /**
+     * API 21. How many participants can Dynamax in the whole raid (1–4),
+     * players and allies alike, as in Sword and Shield where only one does.
+     * The first to Dynamax takes it: once the limit is reached, nobody else
+     * sees the Dynamax button, and the others' battle logs say who used it.
+     * Players who picked Dynamax at the same time as the last one get their
+     * move without it. Without it, each player can Dynamax once in their own
+     * battle, as before. Players still need their Dynamax Band.
+     */
+    dynamaxLimit?: number;
 }
 /**
  * API 18. An AI ally in a raid. The API spawns its Pokémon in a free spot in
@@ -2033,6 +2053,14 @@ export interface RaidAlly {
     pokemon: PokemonRequest;
     /** How well it plays, 0 to 1. Default: a regular trainer's. */
     skill?: number;
+    /**
+     * API 21. It Dynamaxes once, from its second turn (about 20 seconds in, so
+     * players get the first chance), if the raid's `dynamaxLimit` isn't used
+     * up. Its HP grows like a player's Pokémon's, and its next 3 actions are
+     * Max Moves (their power, never missing, 2 shields each). No Gigantamax.
+     * Comes with the usual `dynamax` event, with `ally` instead of `player`.
+     */
+    dynamax?: boolean;
 }
 /** API 18. How an AI ally did, in `raid_end`. */
 export interface RaidAllyResult {
