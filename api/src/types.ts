@@ -808,8 +808,9 @@ export interface RaidPlayerResult {
    * down (the raid may still have been won by the others). `left`:
    * disconnected, or their battle never started. API 16, `lost`: still
    * battling when the raid was lost some other way (time, `endRaid`).
+   * API 22, `timeout`: they used up their `turnLimit` turns.
    */
-  result: "won" | "fainted" | "left" | "lost";
+  result: "won" | "fainted" | "left" | "lost" | "timeout";
   /** HP they took from the boss. */
   damage: number;
   /** Whether they caught the boss in the catch phase. */
@@ -1041,8 +1042,10 @@ export interface CobblemonEvents {
     raidTier: number;
     /**
      * `failed`: every player fainted or left. API 16: `timeout`, the
-     * `timeLimit` ran out; `aborted`, you ended it with `endRaid(…, { result:
-     * "aborted" })`. `endRaid` with `"lost"` gives `failed`.
+     * `timeLimit` ran out (API 22: or nobody is battling and at least one
+     * player used up their `turnLimit` turns); `aborted`, you ended it with
+     * `endRaid(…, { result: "aborted" })`. `endRaid` with `"lost"` gives
+     * `failed`.
      */
     result: "won" | "failed" | "timeout" | "aborted";
     boss: RaidBossRef;
@@ -1120,6 +1123,22 @@ export interface CobblemonEvents {
     player: PlayerRef;
     cheer: "attack" | "defense" | "heal";
     /** Cheers that player has left. */
+    remaining: number;
+  };
+  /**
+   * API 22. A turn of one player's battle ended, in a raid with `turnLimit`.
+   * Each player has their own turns: they battle on their own screen and at
+   * their own pace. At `remaining: 0` that player is out of the raid.
+   */
+  raid_turn: {
+    api: number;
+    raidId: number;
+    addon: string | null;
+    bossTag: string | null;
+    player: PlayerRef;
+    /** Turns that player has played, from 1. */
+    turn: number;
+    /** Turns that player has left. */
     remaining: number;
   };
   fishing: {
@@ -1958,6 +1977,16 @@ export interface RaidOptions {
    * battle, as before. Players still need their Dynamax Band.
    */
   dynamaxLimit?: number;
+  /**
+   * API 22. Turns for each player (1–50), like the storm in Sword and Shield
+   * (10 there). Each player counts their own: they battle on their own screen
+   * and at their own pace. Every action is a turn: a move, an item, a cheer.
+   * A player who uses them up is out of the raid, like a faint, and a
+   * `raid_turn` event comes after each turn. When nobody is left battling
+   * and someone ran out of turns, the raid ends with `timeout`. AI allies
+   * have no turns: they keep acting while someone battles.
+   */
+  turnLimit?: number;
 }
 
 /**
