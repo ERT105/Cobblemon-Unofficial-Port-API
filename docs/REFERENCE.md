@@ -858,6 +858,60 @@ await cobblemon.startRaid({
 });
 ```
 
+#### The raid screen
+
+Cobblemon Bedrock 1.8.17 or later. Every raid started with `startRaid` (or
+opened with the Equipo Ball) uses its own layout of the battle screen, in the
+style of Pokémon Scarlet and Violet. Nothing is needed from your add-on:
+
+- **Top centre:** the boss's name, level and shared HP bar with its
+  percentage, the shield frame and pips, and the clock (`timeLimit`) or the
+  player's turns (`turnLimit`) with their bar.
+- **Bottom right:** Fight, Cheer and Run in a column, then the moves, the
+  cheers and the gimmick buttons. The Tera button stays greyed out with the
+  orb's charge (`2/3`) until the Tera Orb is charged (`teraCharge`).
+- **Bottom left:** the player's own Pokémon.
+- **Top left:** up to three teammates (other players first, then AI allies),
+  with their HP. A teammate who fainted or is waiting to come back is
+  greyed out. A bubble beside each one shows the move it just used, for 3
+  seconds. AI allies' messages go there, not to the centre.
+- **Bottom centre,** while nobody is choosing: the latest battle message
+  (the move used, its effectiveness, what the boss did).
+- **Left:** a card with the Pokémon and its Ability name when an Ability
+  activates, for about 2.5 seconds.
+- **Centre,** while the player's Pokémon waits to come back (`revive`): the
+  seconds left, with everything else hidden except the boss bar and the clock.
+
+Players who chose the simple menus in their settings keep the form-based
+battle menu, without this screen.
+
+**Reskinning it.** The raid parts of the screen are drawn from fixed texture
+paths under `textures/ui/battle/raid/`. These paths are a contract: they
+won't be renamed or removed in later versions. To give the screen your own
+look, ship a resource pack placed **above** Cobblemon Bedrock's with PNGs at
+the same paths. A file you don't ship keeps Cobblemon Bedrock's. Draw each one at the size in
+the table: the screen stretches every texture to its box, so another size
+looks blurred or squashed. Keep transparent pixels where the table says.
+
+| Path (`textures/ui/battle/raid/…`) | Size | Drawn at | What it is |
+| --- | --- | --- | --- |
+| `raid_boss_frame.png` | 102×12 | 160×12 | The boss HP bar's frame, drawn under the fill. |
+| `raid_boss_fill_1.png` … `raid_boss_fill_100.png` | 102×12 | 160×12 | The fill at 1% to 100% of the boss's HP. Pixels past that share must be transparent. At 0 nothing is drawn. |
+| `raid_shield_frame.png` | 166×18 | 166×18 | The border around the HP bar while shields are up. Transparent inside, so the bar shows through. |
+| `raid_shields_R_C.png` | 80×8 | 80×8 | The shield pips, `R` left of `C` (1 ≤ `R` ≤ `C` ≤ 8). For example `raid_shields_3_4.png`: three left of four. Hidden when none are left. |
+| `raid_timer_frame.png` | 102×12 | 126×6 | The clock or turns bar's frame. |
+| `raid_timer_fill_1.png` … `raid_timer_fill_100.png` | 102×12 | 126×6 | The fill at 1% to 100% of the time or turns left, as for the HP bar. |
+| `raid_clock.png` | 7×7 | 8×8 | The icon beside the bar with `timeLimit`. |
+| `raid_turns.png` | 7×7 | 8×8 | The icon beside the bar with `turnLimit`. |
+
+The rest of the screen (buttons, move tiles, the player's HP box, the
+teammate list) uses the general battle textures, which are not part of this
+contract and may change.
+
+The cheer buttons use the cheer items' icons, `textures/items/cheer_attack`,
+`textures/items/cheer_defense` and `textures/items/cheer_heal`, so a pack
+that redraws those items redraws the buttons too.
+
 ## Z-Moves
 
 **API 12** (Cobblemon Bedrock 1.8.16 or later). Cobblemon Bedrock keeps the
