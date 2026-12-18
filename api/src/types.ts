@@ -1931,6 +1931,15 @@ export interface RaidOptions {
    * with 2 allies at most 2 players join. See {@link RaidAlly}.
    */
   allies?: RaidAlly[];
+  /**
+   * API 19. Each player's Tera Orb starts empty and charges with this many
+   * damaging moves that hit the boss (1–10). Until then there's no
+   * Terastallize button; when it fills, their battle log says so. Players
+   * still need a Tera Orb, and still terastallize once per battle: a Pokémon
+   * that comes back with `revive` doesn't do it again. Without it, they can
+   * terastallize from the first turn, as in any battle.
+   */
+  teraCharge?: number;
 }
 
 /**
