@@ -613,6 +613,32 @@ const { raidId } = await cobblemon.startRaid({
 - **The boss entity is removed** when the raid ends, won or lost. If no
   player's battle could start, `startRaid` rejects and the Pokémon is left
   where it was.
+- **A boss spawned with `raid`** (below) works in `startRaid` too: the options
+  of the call replace the ones of its `raid`.
+
+**Each player's Pokémon (API 20).** Without anything else, each player takes
+the usual Pokémon: the one they have out, then the one selected in the party
+panel, then the first able to battle. To let them choose, give `startRaid` a
+`{ player, pokemon }` instead of the player, with the `uuid` of a Pokémon in
+their party as `party(player)` gives it. Both kinds can be mixed in `players`.
+If that Pokémon has fainted, can't battle or isn't in their party, **the
+player doesn't join**: they go to `notStarted`, with the reason in `reasons`
+(by player id). Another Pokémon is never used in its place.
+
+```js
+const { notStarted, reasons } = await cobblemon.startRaid({
+  entity: bossId, raidTier: 4,
+  players: [{ player: host, pokemon: chosenUuid }, friend],
+});
+```
+
+For a raid opened with the Equipo Ball, set the choice beforehand with
+`setRaidPokemon(player, uuid)`. It holds for that player's next raid of your
+add-on, however it opens (a `startRaid` that gives their `pokemon` wins over
+it), and is used up by it; `null` clears it, and it's forgotten when they
+leave the world. If the Pokémon can't battle by the time the raid opens, that
+player is told in chat and stays out; if it's the one who threw the ball, the
+raid doesn't open and the boss stays where it was.
 
 **Starting it with the Equipo Ball (API 9).** Instead of calling
 `startRaid`, give `spawn` a `raid` with the same options. The boss then waits
@@ -1217,8 +1243,9 @@ for (let i = 1; i <= 4; i++) {
 | `spawn({ pokemon, at \| nearPlayer, battle?, raid?, herd? })` | Spawns a wild Pokémon. `at: { dimension, x, y, z }` or `nearPlayer` (two blocks next to them). `battle: player` starts a battle with that player right away. `pokemon.catchable: false` makes it impossible to catch (an event boss). **API 9:** `raid: { raidTier, … }` makes it a raid boss that players start with the Equipo Ball (see [Dynamax raids](#dynamax-raids)). **API 13:** `herd`, and more options for the Pokémon: see [Wild Pokémon options](#wild-pokémon-options). | `{ entityId, battle, shiny }` |
 | `give({ player, pokemon, destination? })` | Gives a Pokémon to a player. `destination`: `party` (default, the PC if the party is full) or `pc`. `pokemon.ball`: the Poké Ball it comes in (`cooblemon:ultra_ball`…). It's registered in their Pokédex as caught. | `{ destination, pokemon }` |
 | `startBattle(player, entityId)` | A battle against a wild Pokémon already in the world. | `{ battle }` |
-| `startRaid({ entity, players, raidTier, dynamax?, animation?, shields?, capture?, catchRate?, loot?, stationDistance?, terastallized?, timeLimit?, faintPenalty?, revive?, cheers?, cheerCount?, allies?, teraCharge? })` | **API 8.** A Dynamax raid for 1–4 players against a wild Pokémon you spawned. API 16: Tera raids, tiers 6–7 and a time limit. API 17: coming back after fainting and cheers. API 18: AI allies. API 19: `teraCharge`. See [Dynamax raids](#dynamax-raids). | `{ raidId, entityId, players, notStarted }` |
+| `startRaid({ entity, players, raidTier, dynamax?, animation?, shields?, capture?, catchRate?, loot?, stationDistance?, terastallized?, timeLimit?, faintPenalty?, revive?, cheers?, cheerCount?, allies?, teraCharge? })` | **API 8.** A Dynamax raid for 1–4 players against a wild Pokémon you spawned. API 16: Tera raids, tiers 6–7 and a time limit. API 17: coming back after fainting and cheers. API 18: AI allies. API 19: `teraCharge`. API 20: `players` takes `{ player, pokemon }`. See [Dynamax raids](#dynamax-raids). | `{ raidId, entityId, players, notStarted, reasons }` |
 | `endRaid(raidId, { result })` | **API 16.** Ends one of your raids now: `won` (to the catch phase), `lost` or `aborted`. See [Dynamax raids](#dynamax-raids). | `{ raidId, result }` |
+| `setRaidPokemon(player, pokemon)` | **API 20.** The Pokémon (`uuid` from `party`) a player takes into their next raid of yours, Equipo Ball raids included; `null` clears it. Rejected if it isn't in their party or can't battle. See [Dynamax raids](#dynamax-raids). | — |
 | `heal(player)` | Heals the whole party, like a healing machine. | — |
 | `spawnNpc({ npc, at, yaw?, tag? })` | Puts one of your NPCs in the world. See [NPCs](#npcs). | `{ entityId }` |
 | `despawnNpc(entityId)` | Removes one of your NPCs. | — |

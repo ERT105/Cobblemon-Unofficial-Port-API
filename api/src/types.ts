@@ -1989,15 +1989,36 @@ export interface EndRaidOptions {
   result: "won" | "lost" | "aborted";
 }
 
+/**
+ * API 20. A player in `startRaid` with the Pokémon they take into the raid.
+ */
+export interface RaidPlayer {
+  player: PlayerLike;
+  /**
+   * The `uuid` of a Pokémon in their party, as `party(player)` gives it.
+   * If it isn't in the party any more, has fainted or can't battle, the
+   * player goes to `notStarted` with the reason in `reasons`: another
+   * Pokémon is never used in its place. Without it, the one they picked
+   * with `setRaidPokemon`, or else the usual one (the Pokémon they have out,
+   * then the one selected in the party panel, then the first able to battle).
+   */
+  pokemon?: string;
+}
+
 /** API 8. What `startRaid` takes. */
 export interface StartRaidRequest extends RaidOptions {
-  /** The boss: a wild Pokémon you spawned with `spawn` (its `entityId`). */
+  /**
+   * The boss: a wild Pokémon you spawned with `spawn` (its `entityId`). One
+   * spawned with `raid` works too: the options of this call replace the ones
+   * of its `raid`.
+   */
   entity: string;
   /**
    * 1 to 4 players, each within 32 blocks of the boss, in its dimension.
-   * API 18: 4 minus the number of `allies`.
+   * API 18: 4 minus the number of `allies`. API 20: a `RaidPlayer` sets the
+   * Pokémon one of them takes; both kinds can be mixed.
    */
-  players: PlayerLike[];
+  players: Array<PlayerLike | RaidPlayer>;
 }
 
 /** API 8. What `startRaid` returns. */
@@ -2008,6 +2029,12 @@ export interface StartRaidResult {
   players: string[];
   /** Ids of the ones that didn't: they count as `left` in `raid_end`. */
   notStarted: string[];
+  /**
+   * API 20. Why some of `notStarted` didn't start, by player id: for now,
+   * that the Pokémon picked for them can't battle or isn't in their party.
+   * The rest of `notStarted` have no entry.
+   */
+  reasons: Record<string, string>;
 }
 
 /**
@@ -2032,6 +2059,17 @@ export interface CobblemonClient {
    * (in its catch phase, too).
    */
   endRaid(raidId: number, options: EndRaidOptions): Promise<{ raidId: number; result: EndRaidOptions["result"] }>;
+  /**
+   * API 20. The Pokémon (its `uuid`, from `party`) a player takes into their
+   * next raid of yours: the one they open throwing a Dynamax Ball at a boss
+   * you spawned with `raid`, or a `startRaid` that doesn't give their
+   * `pokemon`. It's used up by that one raid, and forgotten when the player
+   * leaves the world; `null` clears it. Rejected if the Pokémon isn't in
+   * their party or can't battle. If it can't battle by the time the raid
+   * opens, the player stays out of it and is told why; a thrower who can't
+   * join doesn't open the raid at all.
+   */
+  setRaidPokemon(player: PlayerLike, pokemon: string | null): Promise<void>;
   /** Heals the player's whole party, like a healing machine. */
   heal(player: PlayerLike): Promise<void>;
   /**
