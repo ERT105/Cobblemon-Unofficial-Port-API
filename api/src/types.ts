@@ -1041,6 +1041,8 @@ export interface CobblemonEvents {
     /** Same as `boss.tag`. */
     bossTag: string | null;
     players: RaidPlayerResult[];
+    /** API 18. The AI allies, apart from the players. Empty without any. */
+    allies: RaidAllyResult[];
   };
   /**
    * API 14. The shields of a raid boss (`shields` in `startRaid` or `spawn`'s
@@ -1063,7 +1065,10 @@ export interface CobblemonEvents {
     remaining: number;
     /** Only on `down`: broken by hits, or the boss fainted with shields left. */
     reason?: "broken" | "fainted";
-    /** Who landed the hit. `null` on `up`, or if the boss fainted without one (poison…). */
+    /**
+     * Who landed the hit. `null` on `up`, if the boss fainted without one
+     * (poison…), or (API 18) if an AI ally landed it.
+     */
     player: PlayerRef | null;
     /** The boss, the entity every player sees. */
     entityId: string | null;
@@ -1092,6 +1097,8 @@ export interface CobblemonEvents {
     /** Only after a faint: the seconds just taken off, and whose Pokémon it was. */
     penalty?: number;
     player?: PlayerRef;
+    /** API 18. Instead of `player`, when it was an AI ally's Pokémon. */
+    ally?: { name: string };
   };
   /**
    * API 17. A player used the "Cheer" button in a raid with `cheers`. The
@@ -1919,6 +1926,48 @@ export interface RaidOptions {
   cheers?: boolean;
   /** API 17. Cheers per player, 1–10. Needs `cheers`. Default 3. */
   cheerCount?: number;
+  /**
+   * API 18. Up to 3 AI allies. Each one takes a place in the group of 4, so
+   * with 2 allies at most 2 players join. See {@link RaidAlly}.
+   */
+  allies?: RaidAlly[];
+}
+
+/**
+ * API 18. An AI ally in a raid. The API spawns its Pokémon in a free spot in
+ * front of the boss, like a player's, with the NPC standing behind it, and
+ * removes both when the raid ends. Nobody can talk to the NPC or battle it.
+ *
+ * - Every 10 seconds, while someone is battling, it picks a damaging move
+ *   with the trainer AI and the damage comes off the boss's common HP.
+ *   Shields, `damageTaken` and `guard` apply as for a player.
+ * - The boss hits back in the same exchange; the faster Pokémon goes first.
+ * - Every player sees one line per action in their battle log
+ *   ("Ana: Flamethrower (−48 HP)"). There's no HP bar for allies.
+ * - Allies never terastallize, never get Max Moves used on them, and don't
+ *   use status moves.
+ * - Cheers from players reach them too. With `revive`, a fainted ally comes
+ *   back after the same wait as a player; otherwise it's out. A faint costs
+ *   `faintPenalty` like a player's.
+ */
+export interface RaidAlly {
+  /** Shown above its head and in the battle log. Plain text, 1–32 characters. */
+  name: string;
+  /** A trainer skin, as in {@link NpcDefinition.skin}. Unknown: an error. Without it, always the same one for the same name. */
+  skin?: string;
+  /** Same fields as `give`. */
+  pokemon: PokemonRequest;
+  /** How well it plays, 0 to 1. Default: a regular trainer's. */
+  skill?: number;
+}
+
+/** API 18. How an AI ally did, in `raid_end`. */
+export interface RaidAllyResult {
+  name: string;
+  /** `fainted`: it fainted and didn't come back. */
+  result: "won" | "lost" | "fainted";
+  /** HP it took off the boss. */
+  damage: number;
 }
 
 /** API 16. What `endRaid` takes. */
@@ -1935,7 +1984,10 @@ export interface EndRaidOptions {
 export interface StartRaidRequest extends RaidOptions {
   /** The boss: a wild Pokémon you spawned with `spawn` (its `entityId`). */
   entity: string;
-  /** 1 to 4 players, each within 32 blocks of the boss, in its dimension. */
+  /**
+   * 1 to 4 players, each within 32 blocks of the boss, in its dimension.
+   * API 18: 4 minus the number of `allies`.
+   */
   players: PlayerLike[];
 }
 

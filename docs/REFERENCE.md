@@ -770,6 +770,49 @@ onCobblemonEvent("raid_cheer", (e) => {
 });
 ```
 
+#### AI allies
+
+**API 18.** Up to 3 AI allies join the raid with `allies`, in `startRaid` or
+in `spawn`'s `raid`. Each one takes a place in the group of 4: with 2 allies,
+`startRaid` takes at most 2 players, and a raid opened by throwing a ball at
+the boss brings at most 2.
+
+| Field | Value | What it does |
+| --- | --- | --- |
+| `name` | text, 1–32 characters | Shown above the NPC and in the battle log. Not translated. |
+| `skin` | trainer skin file name | As in an NPC's `skin`. Unknown: an error. Without it, always the same skin for the same name. |
+| `pokemon` | same fields as `give` | Its only Pokémon. |
+| `skill` | 0–1 | How well it picks moves, as in NPCs. Default: a regular trainer's. |
+
+- The API spawns its Pokémon in a free spot in front of the boss, like a
+  player's, with the NPC standing behind it, and removes both when the raid
+  ends. Nobody can talk to the NPC or battle it.
+- Every 10 seconds, while someone is battling, it picks a damaging move with
+  the trainer AI and the damage comes off the boss's common HP. Shields,
+  `damageTaken` and `guard` apply as for a player, and its hits count for the
+  shields (`raid_shield` with `player: null`).
+- The boss hits back in the same exchange; the faster one goes first. The boss
+  doesn't use Max Moves on allies.
+- Every player sees one line per action in their battle log
+  ("Ana: Flamethrower (−48 HP)"). There's no HP bar for allies.
+- Allies don't use status moves and never terastallize.
+- Players' cheers reach them too. With `revive` a fainted ally comes back after
+  the same wait as a player; otherwise it's out. A faint costs `faintPenalty`
+  (`raid_timer` with `ally: { name }` instead of `player`).
+- `raid_end` lists them in `allies`, apart from `players`: `name`, `result`
+  (`won`, `lost`, `fainted`) and `damage`.
+
+```js
+await cobblemon.startRaid({
+  entity: entityId, players: [player], raidTier: 6, dynamax: false,
+  terastallized: true, revive: true,
+  allies: [
+    { name: "Ana", skin: "ace_trainer_abel_04a5", pokemon: { species: "garchomp", level: 70 } },
+    { name: "Leo", pokemon: { species: "gardevoir", level: 70 }, skill: 0.8 },
+  ],
+});
+```
+
 ## Z-Moves
 
 **API 12** (Cobblemon Bedrock 1.8.16 or later). Cobblemon Bedrock keeps the
@@ -1061,9 +1104,9 @@ except battle events, `player` (`{ id, name }`). `pokemon` is a summary:
 | `terastallization` | `phase` (`start`, `swap`, `end`, `lost`), `kind`, `player`, `pokemon`, `teraType`, `entityId`, `location`; on `start`/`swap`/`end` also `viewers`, `animationAddon` (`null`: Cobblemon Bedrock's short one), `durationMs`, `swapAtMs`; `interrupted` on `end`; `reason` (`battle_end`, `fainted`, `recalled`) on `lost` | **API 5.** See [Terastallization](#terastallization). |
 | `dynamax` | `phase` (`start`, `swap`, `end`, `lost`), `kind`, `player`, `pokemon`, `gigantamax`, `entityId`, `location`; on `start`/`swap`/`end` also `viewers`, `gigantamaxForm`, `animationAddon` (`null`: Cobblemon Bedrock's short one), `durationMs`, `swapAtMs`; `interrupted` on `end`; `reason` (`turns_over`, `battle_end`, `fainted`, `recalled`) on `lost`; `height` (API 10, blocks once grown) | **API 6.** See [Dynamax and Gigantamax](#dynamax-and-gigantamax). |
 | `zmove` | `phase` (`start`, `charge`, `end`), `kind`, `player`, `viewers`, `pokemon`, `move` (the regular move), `zMove`, `zKind` (`type`, `signature`, `status`), `type`, `crystal`, `animationAddon` (`null`: Cobblemon Bedrock's short one), `entityId`, `location`, `durationMs`, `chargeAtMs`; `interrupted` on `end` | **API 12.** See [Z-Moves](#z-moves). |
-| `raid_end` | `raidId`, `source` (`addon`, `den`), `addon`, `raidTier`, `result` (`won`, `failed`; API 16 `timeout`, `aborted`), `boss` (`species`, `form`, `level`, `tag`; API 16 `terastallized`, `teraType`), `bossTag`, `players` (each `player`, `result` (`won`, `fainted`, `left`; API 16 `lost`), `damage`, `captured`) | **API 8.** A raid ended for everyone, after the catch phase. Also for Cobblemon Bedrock's raid dens. See [Dynamax raids](#dynamax-raids). |
+| `raid_end` | `raidId`, `source` (`addon`, `den`), `addon`, `raidTier`, `result` (`won`, `failed`; API 16 `timeout`, `aborted`), `boss` (`species`, `form`, `level`, `tag`; API 16 `terastallized`, `teraType`), `bossTag`, `players` (each `player`, `result` (`won`, `fainted`, `left`; API 16 `lost`), `damage`, `captured`); API 18 `allies` (each `name`, `result` (`won`, `lost`, `fainted`), `damage`) | **API 8.** A raid ended for everyone, after the catch phase. Also for Cobblemon Bedrock's raid dens. See [Dynamax raids](#dynamax-raids). |
 | `raid_shield` | `phase` (`up`, `hit`, `down`), `count`, `remaining`, `reason` (`broken`, `fainted`) on `down`, `player` (who landed the hit; `null` on `up`), `entityId`, `location`, `raidId`, `source`, `addon`, `raidTier`, `boss`, `bossTag` | **API 14.** A raid boss's shields appear, take a hit or go down. See [Dynamax raids](#dynamax-raids). |
-| `raid_timer` | `raidId`, `addon`, `bossTag`, `timeLeft` (whole seconds); after a faint, `penalty` and `player` | **API 16.** Time left in a raid with `timeLimit`, every 10 seconds while someone battles and after each `faintPenalty`. See [Dynamax raids](#dynamax-raids). |
+| `raid_timer` | `raidId`, `addon`, `bossTag`, `timeLeft` (whole seconds); after a faint, `penalty` and `player` (API 18: `ally` instead, for an AI ally) | **API 16.** Time left in a raid with `timeLimit`, every 10 seconds while someone battles and after each `faintPenalty`. See [Dynamax raids](#dynamax-raids). |
 | `raid_cheer` | `raidId`, `addon`, `bossTag`, `player`, `cheer` (`attack`, `defense`, `heal`), `remaining` | **API 17.** A player used the Cheer button in a raid with `cheers`. The effect has already reached every player. See [Dynamax raids](#dynamax-raids). |
 
 **In a chat message**, every parameter of a `rawtext` must be an object: the
@@ -1173,7 +1216,7 @@ for (let i = 1; i <= 4; i++) {
 | `spawn({ pokemon, at \| nearPlayer, battle?, raid?, herd? })` | Spawns a wild Pokémon. `at: { dimension, x, y, z }` or `nearPlayer` (two blocks next to them). `battle: player` starts a battle with that player right away. `pokemon.catchable: false` makes it impossible to catch (an event boss). **API 9:** `raid: { raidTier, … }` makes it a raid boss that players start with the Equipo Ball (see [Dynamax raids](#dynamax-raids)). **API 13:** `herd`, and more options for the Pokémon: see [Wild Pokémon options](#wild-pokémon-options). | `{ entityId, battle, shiny }` |
 | `give({ player, pokemon, destination? })` | Gives a Pokémon to a player. `destination`: `party` (default, the PC if the party is full) or `pc`. `pokemon.ball`: the Poké Ball it comes in (`cooblemon:ultra_ball`…). It's registered in their Pokédex as caught. | `{ destination, pokemon }` |
 | `startBattle(player, entityId)` | A battle against a wild Pokémon already in the world. | `{ battle }` |
-| `startRaid({ entity, players, raidTier, dynamax?, animation?, shields?, capture?, catchRate?, loot?, stationDistance?, terastallized?, timeLimit?, faintPenalty?, revive?, cheers?, cheerCount? })` | **API 8.** A Dynamax raid for 1–4 players against a wild Pokémon you spawned. API 16: Tera raids, tiers 6–7 and a time limit. API 17: coming back after fainting and cheers. See [Dynamax raids](#dynamax-raids). | `{ raidId, entityId, players, notStarted }` |
+| `startRaid({ entity, players, raidTier, dynamax?, animation?, shields?, capture?, catchRate?, loot?, stationDistance?, terastallized?, timeLimit?, faintPenalty?, revive?, cheers?, cheerCount?, allies? })` | **API 8.** A Dynamax raid for 1–4 players against a wild Pokémon you spawned. API 16: Tera raids, tiers 6–7 and a time limit. API 17: coming back after fainting and cheers. API 18: AI allies. See [Dynamax raids](#dynamax-raids). | `{ raidId, entityId, players, notStarted }` |
 | `endRaid(raidId, { result })` | **API 16.** Ends one of your raids now: `won` (to the catch phase), `lost` or `aborted`. See [Dynamax raids](#dynamax-raids). | `{ raidId, result }` |
 | `heal(player)` | Heals the whole party, like a healing machine. | — |
 | `spawnNpc({ npc, at, yaw?, tag? })` | Puts one of your NPCs in the world. See [NPCs](#npcs). | `{ entityId }` |
