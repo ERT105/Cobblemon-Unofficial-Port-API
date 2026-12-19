@@ -2139,6 +2139,13 @@ export interface RaidOptions {
      * have no turns: they keep acting while someone battles.
      */
     turnLimit?: number;
+    /**
+     * API 27. Which look the raid screen uses: the subfolder of
+     * `textures/ui/battle/raid/` its textures come from. Without it, `"tera"`
+     * when `terastallized` is true, `"dynamax"` with a dynamaxed boss, and the
+     * plain folder otherwise. `"default"` forces the plain folder.
+     */
+    screenStyle?: "default" | "dynamax" | "tera";
 }
 /**
  * API 18. An AI ally in a raid. The API spawns its Pokémon in a free spot in

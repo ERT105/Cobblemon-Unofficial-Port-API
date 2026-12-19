@@ -818,6 +818,7 @@ Two more options for `startRaid` and `spawn`'s `raid`:
 | `cheerCount` | 1–10, default 3 | Cheers per player. Needs `cheers`. |
 | `dynamaxLimit` | 1–4 | **API 21.** How many participants can Dynamax in the whole raid, players and AI allies alike (in Sword and Shield, one). The first to Dynamax takes it. Once the limit is reached nobody else sees the Dynamax button, and the others' battle logs say who used it; a player who picked Dynamax in the same moment gets their move without it. Without it, each player can Dynamax once in their own battle. Players still need a Dynamax Band. |
 | `turnLimit` | 1–50 | **API 22.** Turns for each player, like the storm in Sword and Shield (10 there). Each player counts their own, because each one battles on their own screen and at their own pace. Every action is a turn: a move, an item, a cheer. Their battle log says how many are left at the start and from 3 down. A player who uses them up is out of the raid, like a faint (their Pokémon doesn't faint). When nobody is left battling and someone ran out of turns, the raid ends with `result: "timeout"`; if everyone fainted, `failed` as always. AI allies have no turns: they keep acting while someone battles. A `raid_turn` event comes after every turn. |
+| `screenStyle` | `"default"`, `"dynamax"`, `"tera"` | **API 27.** Which look the [raid screen](#the-raid-screen) uses. Without it, `"tera"` for a raid with `terastallized: true`, `"dynamax"` for one with a dynamaxed boss, and the plain look otherwise. `"default"` forces the plain look. |
 | `teraCharge` | 1–10 | **API 19.** Each player's Tera Orb starts empty and charges with this many damaging moves that hit the boss. Until then there's no Terastallize button; when it fills, their battle log says so. Players still need a Tera Orb and still terastallize once per battle (a Pokémon back with `revive` doesn't do it again). Without it, they can terastallize from the first turn. |
 
 ```js
@@ -931,6 +932,17 @@ looks blurred or squashed. Keep transparent pixels where the table says.
 | `raid_timer_fill_1.png` … `raid_timer_fill_100.png` | 102×12 | 126×6 | The fill at 1% to 100% of the time or turns left, as for the HP bar. |
 | `raid_clock.png` | 7×7 | 8×8 | The icon beside the bar with `timeLimit`. |
 | `raid_turns.png` | 7×7 | 8×8 | The icon beside the bar with `turnLimit`. |
+
+**One look per raid type.** API 27. The same set of files is also under
+`textures/ui/battle/raid/dynamax/` and `textures/ui/battle/raid/tera/`, with
+the same names and sizes. A raid uses the folder of its `screenStyle`: by
+default `tera/` for tera raids, `dynamax/` for raids with a dynamaxed boss,
+and `raid/` itself otherwise (Cobblemon Bedrock's own dens). Out of the box
+the three folders hold the same pictures, so nothing changes until a pack
+redraws one. A pack can ship only some files of a folder; the others keep
+Cobblemon Bedrock's. Pass `screenStyle` only to pick a look other than the
+default for that raid. Semi-transparent pixels are drawn as they are, so a
+shield frame can be mostly transparent or let the bar show through tinted.
 
 The rest of the screen (buttons, move tiles, the player's HP box, the
 teammate list) uses the general battle textures, which are not part of this
