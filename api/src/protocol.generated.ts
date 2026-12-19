@@ -4,7 +4,7 @@
  * (`docs/REFERENCE.md`).
  */
 
-export const API_VERSION = 23;
+export const API_VERSION = 25;
 
 export const ApiEvents = {
     HELLO: "cooblemon:api.hello",
@@ -36,7 +36,7 @@ export interface ApiResult {
 
 export const EVENT_PREFIX = "cooblemon:event.";
 
-export type ApiKind = "moves" | "species" | "additions" | "spawn" | "sprites" | "evolutions" | "megas" | "party_items" | "npcs" | "zones" | "ui" | "tera" | "dynamax" | "zmoves";
+export type ApiKind = "moves" | "species" | "additions" | "spawn" | "sprites" | "evolutions" | "megas" | "party_items" | "npcs" | "zones" | "ui" | "tera" | "dynamax" | "zmoves" | "dark";
 
 export interface ApiHello {
   addon: string;

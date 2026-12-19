@@ -305,6 +305,44 @@ export interface ZSignatureDefinition {
     /** A form the Pokémon must be in (`alolan` for Aloraichium Z). Default: the games'; `""` for any. */
     form?: string;
 }
+/**
+ * API 24. How natural dark Pokémon work. Every field is optional; `{}` gives
+ * the defaults.
+ *
+ * Cobblemon Bedrock rolls once for each wild Pokémon its spawners place: the
+ * world spawner (herds too), fishing and Poké Snacks. Pokémon from `spawn`
+ * are never rolled: your `dark` decides. A dark Pokémon keeps its herd,
+ * `entryId`, alpha and shiny, and `wild_spawned` already carries
+ * `pokemon.dark`.
+ *
+ * Whatever made it dark, a dark Pokémon is harder to catch
+ * (`catchRateMultiplier`) and its friendship never rises (it can still drop;
+ * a Friend Ball doesn't raise it either).
+ */
+export interface DarkPokemonOptions {
+    /** 1 in `chance` for each wild Pokémon, 1–1,000,000. Default 2048. */
+    chance?: number;
+    /** How many IVs come out at 31, 0–6. Default 2. The same ones every time you look at it. */
+    perfectIvs?: number;
+    /**
+     * Special groups that are never dark: `"legendary"`, `"mythical"`,
+     * `"ultra_beast"`, `"paradox"`. Default
+     * `["legendary", "mythical", "ultra_beast"]`. `[]` allows all.
+     */
+    exclude?: Array<"legendary" | "mythical" | "ultra_beast" | "paradox">;
+    /** Multiplies the catch rate, above 0 and up to 1. Default 0.5. */
+    catchRateMultiplier?: number;
+    /**
+     * API 25. Chance, 0–1, that a player's dark Pokémon uses another move in
+     * battle instead of the chosen one. Default 0.25. It picks at random among
+     * its other moves with PP that it could use; with none left, it obeys. Only
+     * players' Pokémon (also in PvP and raids), never a trainer's or a wild
+     * one. Moves it's already bound to (Encore, a charging move, a Choice item)
+     * and Z-Moves are never swapped. Switching, items and running aren't
+     * affected. Comes with the `dark_disobey` event.
+     */
+    disobeyChance?: number;
+}
 /** API 6. Blocks a player must be near to dynamax (your Power Spot). */
 export interface DynamaxSpots {
     /** Your block ids. */
@@ -490,6 +528,13 @@ export interface AddonDefinition {
     zMoveAnimation?: ZMoveAnimation;
     /** API 6. More Gigantamax Pokémon (see {@link GigantamaxDefinition}). Needs `dynamaxAccessories`. */
     gigantamax?: GigantamaxDefinition[];
+    /**
+     * API 24. Turns on natural dark Pokémon (see {@link DarkPokemonOptions}).
+     * Without any add-on registering this, Cobblemon Bedrock's spawners never
+     * make one; `dark: true` in `spawn` and `give` works either way. If several
+     * add-ons register it, the first one wins.
+     */
+    darkPokemon?: DarkPokemonOptions;
     /** Items used on a party Pokémon: you get `item_used` and apply the effect. */
     partyItems?: PartyItemDefinition[];
     /**
@@ -1176,6 +1221,21 @@ export interface CobblemonEvents {
         turn: number;
         /** Turns that player has left. */
         remaining: number;
+    };
+    /**
+     * API 25. A player's dark Pokémon didn't obey in battle and used another
+     * move. The battle log already says so («Vulpix won't obey and uses
+     * Tackle!»). See {@link DarkPokemonOptions.disobeyChance}.
+     */
+    dark_disobey: {
+        api: number;
+        /** Its trainer. */
+        player: PlayerRef | null;
+        pokemon: PokemonSummary;
+        /** The move the player picked. */
+        chosenMove: string;
+        /** The move it used instead. */
+        usedMove: string;
     };
     fishing: {
         api: number;

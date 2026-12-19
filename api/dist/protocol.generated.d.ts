@@ -3,7 +3,7 @@
  * Message ids and API version shared by Cobblemon Bedrock and this library
  * (`docs/REFERENCE.md`).
  */
-export declare const API_VERSION = 23;
+export declare const API_VERSION = 25;
 export declare const ApiEvents: {
     readonly HELLO: "cooblemon:api.hello";
     readonly PART: "cooblemon:api.part";
@@ -30,7 +30,7 @@ export interface ApiResult {
     data?: unknown;
 }
 export declare const EVENT_PREFIX = "cooblemon:event.";
-export type ApiKind = "moves" | "species" | "additions" | "spawn" | "sprites" | "evolutions" | "megas" | "party_items" | "npcs" | "zones" | "ui" | "tera" | "dynamax" | "zmoves";
+export type ApiKind = "moves" | "species" | "additions" | "spawn" | "sprites" | "evolutions" | "megas" | "party_items" | "npcs" | "zones" | "ui" | "tera" | "dynamax" | "zmoves" | "dark";
 export interface ApiHello {
     addon: string;
     api: number;

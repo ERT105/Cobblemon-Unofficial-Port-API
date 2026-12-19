@@ -19,6 +19,7 @@
 | `teraAccessories`, `teraAnimation` | **API 5.** The items that allow Terastallization, and your animation. See [Terastallization](#terastallization). |
 | `dynamaxAccessories`, `dynamaxSpots`, `dynamaxAnimation`, `gigantamax`, `dynamaxHeight` | **API 6.** The items and places that allow Dynamax, your animation, and more Gigantamax Pokémon. **API 10:** `dynamaxHeight`, how tall a dynamaxed Pokémon stands. See [Dynamax and Gigantamax](#dynamax-and-gigantamax). |
 | `zMoveAccessories`, `zCrystals`, `zSignatures`, `zMoveAnimation` | **API 12.** The Z-Ring, your Z-Crystals and your Z-Move scene. See [Z-Moves](#z-moves). |
+| `darkPokemon` | **API 24.** Natural dark Pokémon: how rare, perfect IVs, which groups never are, and how hard to catch. See [Dark Pokémon](#natural-dark-pokémon). |
 | `partyItems` | Your items that are used on a party Pokémon. See [Items used on a Pokémon](#items-used-on-a-pokémon). |
 | `npcs` | Trainers, merchants, nurses and people who talk. See [NPCs](#npcs). |
 | `zones` | Places with their own Pokémon, like your villages. See [Spawn zones](#spawn-zones). |
@@ -916,8 +917,9 @@ that redraws those items redraws the buttons too.
 
 **API 23,** Cobblemon Bedrock 1.8.17 or later. A dark Pokémon looks like a
 normal one with magenta eyes. Cobblemon Bedrock keeps the mark and draws the
-eyes; what dark Pokémon mean in your game (an aura, rules, rewards) is up to
-your add-on.
+eyes and, from API 24, makes them [appear naturally](#natural-dark-pokémon)
+and harder to catch and befriend; the rest (an aura, rewards) is up to your
+add-on.
 
 - **Making one:** `dark: true` in the Pokémon of [`spawn` or
   `give`](#the-pokémon-spawn-and-give), or in
@@ -945,6 +947,49 @@ plus `_dark`, for example `textures/pokemon/0037_vulpix/vulpix_dark.png` and
 `textures/pokemon/0037_vulpix/vulpix_shiny_dark.png`. Its glow is
 `…_dark_mers.png` (emission in the green channel). Keep the same size and
 transparent pixels as the original.
+
+### Natural dark Pokémon
+
+**API 24.** Register `darkPokemon` and Cobblemon Bedrock's spawners make dark
+Pokémon on their own:
+
+```js
+registerAddon({
+  addon: "myaddon",
+  darkPokemon: { chance: 2048, perfectIvs: 2, exclude: ["legendary", "mythical", "ultra_beast"] },
+});
+```
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `chance` | `2048` | 1 in N for each wild Pokémon, 1–1,000,000. |
+| `perfectIvs` | `2` | IVs that come out at 31, 0–6. The same stats every time you look at it (scanner, battle, capture). |
+| `exclude` | `["legendary", "mythical", "ultra_beast"]` | Groups that are never dark: `legendary`, `mythical`, `ultra_beast`, `paradox`. `[]` allows all. |
+| `catchRateMultiplier` | `0.5` | Multiplies the catch rate, above 0 and up to 1. |
+| `disobeyChance` | `0.25` | **API 25.** Chance, 0–1, that it uses another move in battle. |
+
+`darkPokemon: {}` uses every default. If several add-ons register it, the
+first one wins. Without it, no spawner makes dark Pokémon; `dark: true` in
+`spawn` and `give` works either way.
+
+- **Where it rolls:** once for each Pokémon placed by the world spawner
+  (herds included), by fishing and by a Poké Snack. Pokémon from `spawn` are
+  never rolled: your `dark` decides.
+- **It keeps the rest:** its herd, `entryId`, alpha and shiny are rolled as
+  usual, and `wild_spawned` already carries `pokemon.dark`.
+- **The rules, for any dark Pokémon** (natural or from `spawn`/`give`):
+  - catching it uses `catchRateMultiplier` (0.5 without any add-on registered);
+  - its friendship never rises: not by level, walking, berries, Soothe Bell
+    or a Friend Ball, nor the starting friendship of a bait. It can still drop;
+  - **API 25:** in battle, with `disobeyChance` (0.25 without any add-on
+    registered) it uses another move instead of the chosen one, at random
+    among its other moves with PP that it could use. The log says
+    «Vulpix won't obey and uses Tackle!» and the `dark_disobey` event comes
+    with `chosenMove` and `usedMove`. Only players' Pokémon disobey (also in
+    PvP and raids), never a trainer's or a wild one. It obeys when it has no
+    other usable move, and when the move is already bound (Encore, the second
+    turn of a charging move, a Choice item) or is a Z-Move. Switching, items
+    and running aren't affected.
 
 ## Z-Moves
 
@@ -1242,6 +1287,7 @@ except battle events, `player` (`{ id, name }`). `pokemon` is a summary:
 | `raid_timer` | `raidId`, `addon`, `bossTag`, `timeLeft` (whole seconds); after a faint, `penalty` and `player` (API 18: `ally` instead, for an AI ally) | **API 16.** Time left in a raid with `timeLimit`, every 10 seconds while someone battles and after each `faintPenalty`. See [Dynamax raids](#dynamax-raids). |
 | `raid_cheer` | `raidId`, `addon`, `bossTag`, `player`, `cheer` (`attack`, `defense`, `heal`), `remaining` | **API 17.** A player used the Cheer button in a raid with `cheers`. The effect has already reached every player. See [Dynamax raids](#dynamax-raids). |
 | `raid_turn` | `raidId`, `addon`, `bossTag`, `player`, `turn` (from 1), `remaining` | **API 22.** A turn of one player's battle ended, in a raid with `turnLimit`. Each player has their own count; at `remaining: 0` that player is out. See [Dynamax raids](#dynamax-raids). |
+| `dark_disobey` | `player`, `pokemon`, `chosenMove`, `usedMove` | **API 25.** A player's dark Pokémon didn't obey and used another move. The battle log already says so. See [Dark Pokémon](#natural-dark-pokémon). |
 
 **In a chat message**, every parameter of a `rawtext` must be an object: the
 level goes as `{ text: "10" }`. A bare number makes `sendMessage` fail with

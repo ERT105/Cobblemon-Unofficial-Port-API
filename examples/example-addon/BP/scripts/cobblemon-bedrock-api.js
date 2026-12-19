@@ -2,7 +2,7 @@
 import { system as system2, world as world2 } from "@minecraft/server";
 
 // packages/api/src/protocol.generated.ts
-var API_VERSION = 23;
+var API_VERSION = 25;
 var ApiEvents = {
   HELLO: "cooblemon:api.hello",
   PART: "cooblemon:api.part",
@@ -574,6 +574,7 @@ function registerAddon(def) {
         ...def.zMoveAnimation ? { animation: def.zMoveAnimation } : {}
       });
     }
+    if (def.darkPokemon) sendPacket("dark", "dark", def.darkPokemon);
     if (def.partyItems?.length) sendPacket("party_items", "party_items", { items: def.partyItems });
     if (def.npcs && Object.keys(def.npcs).length) sendPacket("npcs", "npcs", def.npcs);
     if (def.buttons?.length) sendPacket("ui", "ui", { buttons: def.buttons });

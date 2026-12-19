@@ -111,6 +111,8 @@ export function registerAddon(def: AddonDefinition): CobblemonClient {
         ...(def.zMoveAnimation ? { animation: def.zMoveAnimation } : {}),
       });
     }
+    // API 24. Sent even when empty: `darkPokemon: {}` means "the defaults".
+    if (def.darkPokemon) sendPacket("dark", "dark", def.darkPokemon);
     if (def.partyItems?.length) sendPacket("party_items", "party_items", { items: def.partyItems });
     // NPCs last: their teams can use the species and moves sent above.
     if (def.npcs && Object.keys(def.npcs).length) sendPacket("npcs", "npcs", def.npcs);
