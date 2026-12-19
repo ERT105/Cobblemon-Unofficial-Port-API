@@ -81,11 +81,12 @@ export function registerAddon(def: AddonDefinition): CobblemonClient {
     if (def.spawn?.entries.length) sendPacket("spawn", "spawn", def.spawn);
     if (def.sprites && Object.keys(def.sprites).length) sendPacket("sprites", "sprites", def.sprites);
     if (def.evolutions && Object.keys(def.evolutions).length) sendPacket("evolutions", "evolutions", def.evolutions);
-    if (def.megas?.length || def.megaAnimation) {
+    if (def.megas?.length || def.megaAnimation || def.darkMegaAccessories?.length) {
       sendPacket("megas", "megas", {
         entries: def.megas ?? [],
         accessories: def.megaAccessories ?? [],
         ...(def.megaAnimation ? { animation: def.megaAnimation } : {}),
+        ...(def.darkMegaAccessories?.length ? { darkAccessories: def.darkMegaAccessories } : {}),
       });
     }
     if (def.teraAccessories?.length) {

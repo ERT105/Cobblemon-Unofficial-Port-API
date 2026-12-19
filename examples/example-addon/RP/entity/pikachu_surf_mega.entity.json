@@ -124,10 +124,10 @@
           "pikachu.locomotion_controller",
           "cooblemon_held_item",
           {
-            "cooblemon_alpha_eyes": "(q.property('cooblemon:alpha') && q.property('cooblemon:alpha_eyes')) && !q.property('cooblemon:dark')"
+            "cooblemon_alpha_eyes": "(q.property('cooblemon:alpha') && q.property('cooblemon:alpha_eyes') && !q.is_invisible && (v.beam_mode ?? 0) != 3) && !q.property('cooblemon:dark')"
           },
           {
-            "cooblemon_dark_eyes": "q.property('cooblemon:dark')"
+            "cooblemon_dark_eyes": "q.property('cooblemon:dark') && !q.is_invisible && (v.beam_mode ?? 0) != 3"
           }
         ],
         "pre_animation": [

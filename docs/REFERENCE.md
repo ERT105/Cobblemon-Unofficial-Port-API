@@ -15,6 +15,7 @@
 | `sprites` | UI textures per variant. |
 | `evolutions` | New evolutions for species that aren't yours. |
 | `megas`, `megaAccessories` | Mega evolutions for your species (or for Cobblemon Bedrock ones, through `additions`), and the items that work as a Key Stone. See [Megas](#megas). |
+| `darkMegaAccessories` | **API 26.** Offhand items that mega evolve only dark Pokémon, without a Mega Stone. See [Mega evolution for dark Pokémon](#mega-evolution-for-dark-pokémon). |
 | `megaAnimation` | **API 4.** Your own mega evolution animation in battle. See [Mega animation](#mega-animation). |
 | `teraAccessories`, `teraAnimation` | **API 5.** The items that allow Terastallization, and your animation. See [Terastallization](#terastallization). |
 | `dynamaxAccessories`, `dynamaxSpots`, `dynamaxAnimation`, `gigantamax`, `dynamaxHeight` | **API 6.** The items and places that allow Dynamax, your animation, and more Gigantamax Pokémon. **API 10:** `dynamaxHeight`, how tall a dynamaxed Pokémon stands. See [Dynamax and Gigantamax](#dynamax-and-gigantamax). |
@@ -279,6 +280,32 @@ Pokémon holding the stone is out.
 
 Sprites for the mega form use its id like any other form:
 `"myaddon:voltrix|mega|0"`.
+
+### Mega evolution for dark Pokémon
+
+**API 26.** `darkMegaAccessories` lists offhand items that mega evolve **only
+[dark Pokémon](#dark-pokémon)**, and without a Mega Stone:
+
+```js
+registerAddon({
+  addon: "myaddon",
+  darkMegaAccessories: ["myaddon:dark_bracelet"],
+});
+```
+
+- With one of them in the offhand, the Mega button shows for a dark Pokémon
+  of any species with a registered mega (yours or another add-on's), **with or
+  without** its stone.
+- **Which form:** with its own stone, that stone's form; without one, the
+  first mega registered for its species (Charizard: X).
+- A Pokémon that isn't dark gets no Mega button with these items, even
+  holding its stone. Your `megaAccessories` work as always, dark Pokémon
+  included.
+- One mega per battle, whichever item made it.
+- The `mega_evolution` event says which item it was (`accessory`), and
+  `pokemon.dark` tells you it's dark, so you can play a different animation
+  with the same `durationMs` and `swapAtMs`. `battleGimmicks` counts these
+  items in `canMegaEvolve`.
 
 ### Wild Pokémon already in their mega form
 
@@ -1278,7 +1305,7 @@ except battle events, `player` (`{ id, name }`). `pokemon` is a summary:
 | `wild_spawned` | `player` (the one it spawned around, or the one fishing; `null` for a Poké Snack), `pokemon` (as in `nearby`, without `distance`) | **API 3.** One of Cobblemon Bedrock's spawners put a wild Pokémon in the world. Sent two ticks later, once its level and form are set. |
 | `fishing` | `player`, `stage` (`cast`, `approach`, `bite`, `end`), `rod`, `location`; `pokemon` on `bite`; `outcome` (`pokemon`, `item`, `nothing`, `escaped`, `cancelled`) and `item` on `end` | **API 3.** A player's fishing. See [Fishing](#fishing). |
 | `pokemon_encountered` | `player`, `via` (`battle`, `capture`, `scan`), `pokemon` (as in `nearby`, without `distance`) | **API 3.** A player came across a wild Pokémon: a battle with it started, a Poké Ball was thrown at it outside battle, or the Pokédex scanner registered it. Sent every time, not only the first; `pokemon.entryId` says which spawn entry it came from. |
-| `mega_evolution` | `phase` (`start`, `swap`, `end`), `kind`, `player` (the trainer), `viewers` (`{ id, name, battleCamera }`), `pokemon`, `megaForm`, `animationAddon`, `entityId`, `location` (`{ x, y, z, dimension }`), `durationMs`, `swapAtMs`; `interrupted` on `end` | **API 4.** A mega evolution in battle that plays an add-on's animation. See [Mega animation](#mega-animation). |
+| `mega_evolution` | `phase` (`start`, `swap`, `end`), `kind`, `player` (the trainer), `viewers` (`{ id, name, battleCamera }`), `pokemon`, `megaForm`, `accessory` (**API 26**, the offhand item), `animationAddon`, `entityId`, `location` (`{ x, y, z, dimension }`), `durationMs`, `swapAtMs`; `interrupted` on `end` | **API 4.** A mega evolution in battle that plays an add-on's animation. See [Mega animation](#mega-animation). |
 | `terastallization` | `phase` (`start`, `swap`, `end`, `lost`), `kind`, `player`, `pokemon`, `teraType`, `entityId`, `location`; on `start`/`swap`/`end` also `viewers`, `animationAddon` (`null`: Cobblemon Bedrock's short one), `durationMs`, `swapAtMs`; `interrupted` on `end`; `reason` (`battle_end`, `fainted`, `recalled`) on `lost` | **API 5.** See [Terastallization](#terastallization). |
 | `dynamax` | `phase` (`start`, `swap`, `end`, `lost`), `kind`, `player`, `pokemon`, `gigantamax`, `entityId`, `location`; on `start`/`swap`/`end` also `viewers`, `gigantamaxForm`, `animationAddon` (`null`: Cobblemon Bedrock's short one), `durationMs`, `swapAtMs`; `interrupted` on `end`; `reason` (`turns_over`, `battle_end`, `fainted`, `recalled`) on `lost`; `height` (API 10, blocks once grown) | **API 6.** See [Dynamax and Gigantamax](#dynamax-and-gigantamax). |
 | `zmove` | `phase` (`start`, `charge`, `end`), `kind`, `player`, `viewers`, `pokemon`, `move` (the regular move), `zMove`, `zKind` (`type`, `signature`, `status`), `type`, `crystal`, `animationAddon` (`null`: Cobblemon Bedrock's short one), `entityId`, `location`, `durationMs`, `chargeAtMs`; `interrupted` on `end` | **API 12.** See [Z-Moves](#z-moves). |

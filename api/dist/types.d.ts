@@ -446,6 +446,16 @@ export interface AddonDefinition {
      */
     megaAccessories?: string[];
     /**
+     * API 26. Item ids, held in the offhand, that mega evolve **only dark
+     * Pokémon** and need no Mega Stone. The Mega button shows for a dark
+     * Pokémon of a species with a mega, with or without its stone: with its own
+     * stone, that stone's form; without one, the first mega registered for the
+     * species (Charizard: X). A Pokémon that isn't dark can't mega evolve with
+     * these, even holding its stone. Your `megaAccessories` keep working as
+     * always, also for dark Pokémon. One mega per battle either way.
+     */
+    darkMegaAccessories?: string[];
+    /**
      * API 4. Your mega animation in battle (see {@link MegaAnimation}), for all
      * your `megas` that don't set their own `animation`. With
      * `appliesTo: "all"` it also plays for other add-ons' megas that bring no
@@ -934,6 +944,8 @@ export interface CobblemonEvents {
         pokemon: PokemonSummary;
         /** The mega form id: `mega`, `mega_x`… */
         megaForm: string | null;
+        /** API 26. The offhand item it mega evolved with: one of `megaAccessories` or `darkMegaAccessories`. */
+        accessory?: string | null;
         /** The add-on whose animation plays. */
         animationAddon: string;
         /** The Pokémon's entity in battle, to find it with `world.getEntity`. */
