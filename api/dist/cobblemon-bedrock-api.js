@@ -2,7 +2,7 @@
 import { system as system2, world as world2 } from "@minecraft/server";
 
 // packages/api/src/protocol.generated.ts
-var API_VERSION = 28;
+var API_VERSION = 29;
 var ApiEvents = {
   HELLO: "cooblemon:api.hello",
   PART: "cooblemon:api.part",
@@ -675,6 +675,9 @@ function registerAddon(def) {
     pokedex: (player, species) => query("pokedex", { player: playerId(player), species }),
     nearby: (req) => query("nearby", { player: playerId(req.player), at: req.at, radius: req.radius }),
     species: (id) => query("species", { species: id }),
+    pokedexIndex: (options) => query("pokedex_index", { offset: options?.offset, limit: options?.limit }),
+    pokedexEntry: (species, form) => query("pokedex_entry", { species, form: form ?? void 0 }),
+    pokedexScan: (player, entityId) => action("pokedex_scan", { player: playerId(player), entity: entityId }),
     spawnTable: (req) => {
       const r = req;
       return query("spawn_table", { player: playerId(r.player), at: r.at, snack: r.snack, bucket: r.bucket, area: r.area });

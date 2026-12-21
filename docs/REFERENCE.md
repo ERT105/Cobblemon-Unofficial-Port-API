@@ -1441,6 +1441,7 @@ for (let i = 1; i <= 4; i++) {
 | `setRaidPokemon(player, pokemon)` | **API 20.** The Pokémon (`uuid` from `party`) a player takes into their next raid of yours, Equipo Ball raids included; `null` clears it. Rejected if it isn't in their party or can't battle. See [Dynamax raids](#dynamax-raids). | — |
 | `heal(player)` | Heals the whole party, like a healing machine. | — |
 | `setMove(player, uuid, slot, move, { allowAll? })` | **API 28.** Puts `move` in slot 0–3 of a party Pokémon (not in battle or a raid). Takes only a move it can use now: from `levelUp` or `benched` in [`learnableMoves`](#pokémon-details-and-moves). With `allowAll: true`, also its `tm`, `egg` and `tutor` moves (a paid tutor, say), never one outside its learnset. Rejected if it already knows the move, or if `slot` is past the next free one. The new move starts with full PP; the others keep theirs and their PP Ups. The move it replaces goes to `benched`, so it can be put back later. | `{ pokemon, benched }` (`pokemon` as in `pokemonDetails`) |
+| `pokedexScan(player, entityId)` | **API 29.** Registers a wild Pokémon in the player's Pokédex as seen, the same way Cobblemon Bedrock's Pokédex scanner does. See [Pokédex pages](#pokédex-pages). | `{ species, form, gender, shiny, level, newlySeen, pokemon }` |
 | `spawnNpc({ npc, at, yaw?, tag? })` | Puts one of your NPCs in the world. See [NPCs](#npcs). | `{ entityId }` |
 | `despawnNpc(entityId)` | Removes one of your NPCs. | — |
 | `markZone(zone, at)` | Marks the center of one of your zones. See [Spawn zones](#spawn-zones). | `{ added }` |
@@ -1454,7 +1455,9 @@ for (let i = 1; i <= 4; i++) {
 | `pokemonDetails(player, uuid)` | **API 28.** `{ pokemon }`: everything about one Pokémon of the party or the PC, in battle too. See [Pokémon details and moves](#pokémon-details-and-moves). |
 | `learnableMoves(player, uuid)` | **API 28.** The moves it can use now and the ones it could learn, by source. See [Pokémon details and moves](#pokémon-details-and-moves). |
 | `pokedex(player, species?)` | `{ seen, caught, total, entries: [{ species, status, forms }] }`. `species` narrows the list. `forms` (API 3): `[{ form, status, genders, shinies }]`, per form as in Cobblemon's Pokédex (`form: null` is the base form); empty when only the species is known. |
-| `nearby({ player \| at, radius? })` | `{ pokemon: [{ entityId, species, form, level, shiny, alpha, tag, source, entryId, bucket, herdId, dimension, location, distance }] }`: wild Pokémon, nearest first. `radius` 1–128 blocks (1–64 before API 3; default 16), up to 50 results. `source` (`world`, `snack`, `fishing`), `entryId` and `bucket` say where it came from; see [Spawn tables](#spawn-tables). `herdId` is shared by the Pokémon of one herd ([Herds](#herds)). |
+| `pokedexIndex({ offset?, limit? })` | **API 29.** Every species in the Pokédex with its forms, a page at a time. Needs no player. See [Pokédex pages](#pokédex-pages). |
+| `pokedexEntry(species, form?)` | **API 29.** Height, weight, Pokédex text, gender ratio and evolutions of a species or a form. See [Pokédex pages](#pokédex-pages). |
+| `nearby({ player \| at, radius? })` | `{ pokemon: [{ entityId, species, form, level, shiny, alpha, gender, tag, source, entryId, bucket, herdId, dimension, location, distance }] }`: wild Pokémon, nearest first. `radius` 1–128 blocks (1–64 before API 3; default 16), up to 50 results. `source` (`world`, `snack`, `fishing`), `entryId` and `bucket` say where it came from; see [Spawn tables](#spawn-tables). `herdId` is shared by the Pokémon of one herd ([Herds](#herds)). `gender` (`male`, `female`, `genderless`) is API 29, and so it is in `wild_spawned` and `pokemon_encountered` too. |
 | `species(id)` | Its data: name, number, types, base stats, abilities, catch rate, forms, `labels` (`gen1`, `starter`, `legendary`…), `evYield`, and which add-on registered it (`null` for Cobblemon Bedrock's own). `labels` and `evYield` are API 3. |
 | `spawnTable({ player \| at \| snack, bucket?, area? })` | **API 3.** What can spawn there and how likely it is. See [Spawn tables](#spawn-tables). |
 | `spawnDetail(ids)` | **API 3.** Cobblemon's own conditions for 1–32 entries. See [Spawn tables](#spawn-tables). |
@@ -1466,7 +1469,9 @@ for (let i = 1; i <= 4; i++) {
 
 ### Pokémon details and moves
 
-API 28. For a summary screen of your own. Both queries take the `uuid` of a
+API 28. For a summary screen of your own ([The party summary as a chest
+screen](SUMMARY_SCREEN.md) shows how to build one and keep it up to date).
+Both queries take the `uuid` of a
 Pokémon in the party or the PC; any other is an error. They only read: in a
 battle they give what was saved at the end of the last turn, the same that
 Cobblemon Bedrock's own summary shows.
@@ -1510,6 +1515,69 @@ three with `allowAll`.
 const { pokemon } = await cobblemon.pokemonDetails(player, uuid);
 const moves = await cobblemon.learnableMoves(player, uuid);
 await cobblemon.setMove(player, uuid, 0, moves.benched[0].id);
+```
+
+### Pokédex pages
+
+API 29. For a Pokédex of your own. `pokedex(player)` says what a player has
+seen and caught; these three give the rest.
+
+**`pokedexIndex({ offset?, limit? })`** lists every species, ordered by
+national number, with add-on species at the end. It needs no player and
+only reads. It comes in pages of `limit` entries (default 200, at most 300):
+ask again with `offset: next` until `next` is `null`.
+
+```js
+const all = [];
+for (let offset = 0; offset !== null; ) {
+  const page = await cobblemon.pokedexIndex({ offset });
+  all.push(...page.entries);
+  offset = page.next;
+}
+```
+
+Each entry is `{ species, number, nameKey, addon, forms }`. `forms` lists
+the alternate forms only, as `[{ form, nameKey }]`; the base form always
+exists and isn't listed. Battle-only forms (Mega, Gigantamax…) are left out,
+as in Cobblemon's Pokédex. `form` is the same id `nearby`, `species` and
+`pokedex` use (`alolan`, `galarian`…).
+
+**`pokedexEntry(species, form?)`** gives one page. Without `form` (or with
+`null`), the base form:
+
+| Field | What it is |
+| --- | --- |
+| `number`, `nameKey`, `formNameKey` | National number, and the language keys of the species name and the form name (`null` for the base form). |
+| `descKey` | Language key of the Pokédex text, in all eleven languages. A form with its own text uses it (`cooblemon.species.meowth-galar.desc`). `null` for add-on species: use `description`. |
+| `description` | The text itself for add-on species; `null` for Cobblemon Bedrock's own. |
+| `primaryType`, `secondaryType` | Of the form when it has its own. |
+| `height`, `weight` | Metres and kilograms, of the form when it has its own (Galarian Meowth weighs 7.5 kg, the base one 4.2 kg). `null` if unknown. |
+| `maleRatio`, `genderless` | Chance of being male, 0–1. Genderless species have `maleRatio: null` and `genderless: true`. |
+| `preEvolution` | The species it evolves from, or `null`. |
+| `evolutions` | `[{ species, form, method, item, requirements }]`. `method` is Cobblemon's variant (`level_up`, `item_interact`, `trade`, `block_click`); `item` is the item or block for `item_interact` and `block_click` (`cobblemon:water_stone`), otherwise `null`. `requirements` are Cobblemon's own, untouched: `{ variant: "level", minLevel: 16 }`, `{ variant: "friendship", amount: 160 }`… |
+
+There is no category text ("Seed Pokémon"): Cobblemon doesn't have one.
+
+**`pokedexScan(player, entityId)`** is an action. It registers a wild Pokémon
+as seen with its species, form, gender and shiny, exactly like Cobblemon
+Bedrock's Pokédex scanner. It fires `pokedex_registered` the first time the
+player registers that species, and `pokemon_encountered` with `via: "scan"`
+every time. It plays no sound and shows nothing: that's up to your screen.
+
+It answers `{ species, form, gender, shiny, level, newlySeen, pokemon }`.
+`newlySeen` is `true` when the species was new to this player, and
+`pokemon` is the wild Pokémon as `nearby` describes it. It fails when:
+
+- the entity isn't loaded or isn't a Pokémon;
+- it has a trainer (a player's Pokémon, or one in a pasture);
+- it's in a battle, which covers raid bosses and trainers' Pokémon;
+- it's the boss of a raid that hasn't started yet (`spawn` with `raid`);
+- it's in another dimension or more than 128 blocks from the player.
+
+```js
+const { pokemon } = await cobblemon.nearby({ player, radius: 16 });
+const result = await cobblemon.pokedexScan(player, pokemon[0].entityId);
+if (result.newlySeen) console.log(`${player.name} registered ${result.species}`);
 ```
 
 ### Item icons and names
@@ -1774,7 +1842,8 @@ Cobblemon Bedrock uses for its PC, Pokédex and battle screens. Unlike a form,
 the screen updates live: no closing and reopening on every tap. The library
 has the engine; your resource pack draws the screen. See
 [Chest screens](CHEST_SCREENS.md) for the whole recipe; the example add-on's
-Spawn Radar is a working one.
+Spawn Radar is a working one. For a summary screen with live data, see
+[The party summary as a chest screen](SUMMARY_SCREEN.md).
 
 
 ## Sounds

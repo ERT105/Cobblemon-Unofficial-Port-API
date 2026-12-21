@@ -251,7 +251,8 @@ Bedrock provides, Cobblemon Bedrock rejects it with a clear error.
   (`sprites`), the list of every spawn entry (`spawnEntries`), item and block icons and names (`itemInfo`), a HUD channel
   that shares the title with the party panel (`hud`), the `wild_spawned` and `pokemon_encountered` events, where each
   wild Pokémon came from in `nearby`, the Pokédex per form, species `labels`
-  and `evYield`, and [chest screens](CHEST_SCREENS.md).
+  and `evYield`, and [chest screens](CHEST_SCREENS.md) (see also
+  [the party summary as a chest screen](SUMMARY_SCREEN.md)).
 - API 4 adds your own [mega evolution animation](REFERENCE.md#mega-animation)
   in battle (`megaAnimation`, and the `mega_evolution` event).
 

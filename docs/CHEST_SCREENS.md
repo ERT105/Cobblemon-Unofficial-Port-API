@@ -153,3 +153,9 @@ Things to know about the names:
   of your block, the tap goes to the control.
 - The UI items (`cooblemon:ui_slot`, `cooblemon:ui_empty`) are invisible and
   are taken back if they end up in the player's inventory.
+
+## Next
+
+[The party summary as a chest screen](SUMMARY_SCREEN.md): how Cobblemon
+Bedrock's own summary is built, and how to build one that shows a Pokémon's
+details and keeps them up to date.

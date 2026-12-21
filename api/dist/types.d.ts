@@ -1552,6 +1552,8 @@ export interface WildPokemon {
     alpha: boolean;
     /** API 23. Whether it's a dark Pokémon. Missing with an older Cobblemon Bedrock. */
     dark?: boolean;
+    /** API 29. Its gender. Missing with an older Cobblemon Bedrock. */
+    gender?: "male" | "female" | "genderless";
     tag: string | null;
     /**
      * API 3. Which spawner put it there, or `null` if none did: spawned by an
@@ -2064,6 +2066,102 @@ export interface SpeciesInfo {
     addon: string | null;
     entity: string;
 }
+/** API 29. One form in `pokedexIndex`. Battle-only forms (Mega, Gigantamax…) are left out, as in Cobblemon's Pokédex. */
+export interface PokedexIndexForm {
+    /** The id `species`, `nearby` and `pokedex` use for this form (`alolan`, `galarian`…). */
+    form: string;
+    /** Lang key of the form's name (`cooblemon.ui.pokedex.info.form.meowth-alola` → "Alolan Form"). */
+    nameKey: string;
+}
+/** API 29. One species in `pokedexIndex`. */
+export interface PokedexIndexEntry {
+    species: string;
+    /** National Pokédex number. */
+    number: number;
+    /** Lang key of the species name (`entity.cooblemon:bulbasaur.name`). */
+    nameKey: string;
+    /** The add-on that registered it, or `null` for Cobblemon Bedrock's own. */
+    addon: string | null;
+    /** Only the alternate forms: the base form is always there and has no entry. */
+    forms: PokedexIndexForm[];
+}
+/**
+ * API 29. A page of the full Pokédex. Ordered by national number, with
+ * add-on species at the end in the order they were registered. `next` is the
+ * `offset` of the next page, or `null` on the last one.
+ */
+export interface PokedexIndexResult {
+    total: number;
+    offset: number;
+    next: number | null;
+    entries: PokedexIndexEntry[];
+}
+/** API 29. One way to evolve, as in Cobblemon's species data. */
+export interface PokedexEvolution {
+    /** The species it becomes. */
+    species: string;
+    /** The form it becomes, or `null` for the base form. */
+    form: string | null;
+    /**
+     * Cobblemon's evolution variant: `level_up`, `item_interact` (use an item
+     * on it), `trade`, `block_click`…
+     */
+    method: string;
+    /** For `item_interact` and `block_click`, the item or block (`cobblemon:water_stone`); otherwise `null`. */
+    item: string | null;
+    /**
+     * Cobblemon's requirements, untouched (`{ variant: "level", minLevel: 16 }`,
+     * `{ variant: "friendship", amount: 160 }`, `{ variant: "time_range", range: "night" }`…).
+     */
+    requirements: Array<{
+        variant: string;
+    } & Record<string, unknown>>;
+}
+/**
+ * API 29. What a Pokédex page shows for one species or form. There is no
+ * category ("Seed Pokémon"): Cobblemon has no such text.
+ */
+export interface PokedexEntryInfo {
+    species: string;
+    /** The form asked for, or `null` for the base form. */
+    form: string | null;
+    number: number;
+    nameKey: string;
+    /** Lang key of the form's name, or `null` for the base form. */
+    formNameKey: string | null;
+    /**
+     * Lang key of the Pokédex text, the form's own when it has one
+     * (`cooblemon.species.meowth-galar.desc`). `null` for add-on species, which
+     * have no lang key: use `description`.
+     */
+    descKey: string | null;
+    /** The text itself, for add-on species. `null` for Cobblemon Bedrock's own: use `descKey`. */
+    description: string | null;
+    primaryType: ElementalType;
+    secondaryType: ElementalType | null;
+    /** Height in metres, of the form when it has its own. `null` if unknown. */
+    height: number | null;
+    /** Weight in kilograms, of the form when it has its own. `null` if unknown. */
+    weight: number | null;
+    /** Chance of being male, 0–1. `null` when it's genderless (`genderless` is then `true`). */
+    maleRatio: number | null;
+    genderless: boolean;
+    /** The species it evolves from, or `null`. */
+    preEvolution: string | null;
+    evolutions: PokedexEvolution[];
+}
+/** API 29. What `pokedexScan` registered. */
+export interface PokedexScanResult {
+    species: string;
+    form: string | null;
+    gender: "male" | "female" | "genderless";
+    shiny: boolean;
+    level: number;
+    /** `true` the first time this player registers the species (the same moment `pokedex_registered` fires). */
+    newlySeen: boolean;
+    /** The wild Pokémon, as `nearby` describes it. */
+    pokemon: WildPokemon;
+}
 /** The raid boss in raid events. */
 export interface RaidBossRef {
     species: string;
@@ -2394,6 +2492,24 @@ export interface CobblemonClient {
         pokemon: NearbyPokemon[];
     }>;
     species(id: string): Promise<SpeciesInfo>;
+    /**
+     * API 29. Every species in the Pokédex, with its forms. Needs no player.
+     * Pages of `limit` entries (default 200, at most 300).
+     */
+    pokedexIndex(options?: {
+        offset?: number;
+        limit?: number;
+    }): Promise<PokedexIndexResult>;
+    /** API 29. Height, weight, Pokédex text, gender ratio and evolutions of a species or one of its forms. */
+    pokedexEntry(species: string, form?: string | null): Promise<PokedexEntryInfo>;
+    /**
+     * API 29. Registers a wild Pokémon in the player's Pokédex as seen, like
+     * Cobblemon Bedrock's own Pokédex scanner (species, form, gender, shiny).
+     * Fires `pokedex_registered` the first time and `pokemon_encountered` with
+     * `via: "scan"` every time. Fails for a Pokémon with a trainer, one in
+     * battle, a raid boss, or one more than 128 blocks away.
+     */
+    pokedexScan(player: PlayerLike, entityId: string): Promise<PokedexScanResult>;
     /**
      * API 3. What can spawn somewhere and how likely it is, worked out the same
      * way Cobblemon Bedrock's spawner draws. Looks at one spot, not an area:
