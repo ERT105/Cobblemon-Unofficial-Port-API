@@ -1536,7 +1536,12 @@ for (let offset = 0; offset !== null; ) {
 }
 ```
 
-Each entry is `{ species, number, nameKey, addon, forms }`. `forms` lists
+The list has every species `pokedex(player)` counts in its `total`, so the
+two always match and there are no gaps in the numbers. Species with
+`available: false` are listed but can't be found or obtained yet (they
+have no model of their own); show them as unknown.
+
+Each entry is `{ species, number, nameKey, addon, available, forms }`. `forms` lists
 the alternate forms only, as `[{ form, nameKey }]`; the base form always
 exists and isn't listed. Battle-only forms (Mega, Gigantamax…) are left out,
 as in Cobblemon's Pokédex. `form` is the same id `nearby`, `species` and

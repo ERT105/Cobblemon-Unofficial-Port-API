@@ -2000,6 +2000,12 @@ export interface PokedexIndexEntry {
   nameKey: string;
   /** The add-on that registered it, or `null` for Cobblemon Bedrock's own. */
   addon: string | null;
+  /**
+   * Library 1.33.1. `false` for species Cobblemon Bedrock lists but can't
+   * spawn or give yet (no model of its own). They count in `pokedex`'s
+   * `total`, so the list has no gaps; show them as unknown.
+   */
+  available?: boolean;
   /** Only the alternate forms: the base form is always there and has no entry. */
   forms: PokedexIndexForm[];
 }
@@ -2042,6 +2048,8 @@ export interface PokedexEvolution {
  */
 export interface PokedexEntryInfo {
   species: string;
+  /** Library 1.33.1. Same as in `pokedexIndex`. */
+  available?: boolean;
   /** The form asked for, or `null` for the base form. */
   form: string | null;
   number: number;
