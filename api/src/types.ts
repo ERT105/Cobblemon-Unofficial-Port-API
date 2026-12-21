@@ -1256,6 +1256,62 @@ export interface PartyPokemon extends PokemonSummary {
   status: string | null;
 }
 
+/** API 28. A move with what a screen needs to draw it. */
+export interface MoveInfo {
+  id: string;
+  nameKey: string;
+  type: ElementalType;
+  category: "physical" | "special" | "status";
+  /** `null` for status moves. */
+  power: number | null;
+  /** `null` for moves that never miss. */
+  accuracy: number | null;
+  /** Its catalog PP, without PP Ups. */
+  pp: number;
+}
+
+/** API 28. Everything about one Pokémon, from `pokemonDetails`. */
+export interface PokemonDetails extends PokemonSummary {
+  place: { kind: "party"; slot: number } | { kind: "pc"; box: number; slot: number };
+  nature: string;
+  natureKey: string;
+  ability: string;
+  abilityKey: string;
+  abilityDescKey: string;
+  /** Real stats, nature included. */
+  stats: Stats;
+  hp: { current: number; max: number };
+  ivs: Stats;
+  evs: Stats;
+  /** Its moves in order; `pp` and `maxPp` are this Pokémon's, PP Ups included. */
+  moves: Array<MoveInfo & { maxPp: number }>;
+  heldItem: string | null;
+  friendship: number;
+  status: string | null;
+  experience: number;
+  /** 0 at level 100. */
+  experienceToNextLevel: number;
+  /** `null` for Pokémon saved before the base kept it. */
+  originalTrainer: { name: string | null; id: string | null } | null;
+}
+
+/** API 28. One entry of `learnableMoves`; `known` = it has it now. */
+export type LearnableMove = MoveInfo & { known: boolean };
+
+/** API 28. A move is in one list only, the first of these where it appears. */
+export interface LearnableMoves {
+  /** The ids of its moves now. */
+  current: string[];
+  /** Up to its level, for its species and form; `level` 0 = learnt on evolving. */
+  levelUp: Array<LearnableMove & { level: number }>;
+  /** Known before and not in the four now. TMs taught wait here too. */
+  benched: LearnableMove[];
+  /** What it could learn, even if it never did. */
+  tm: LearnableMove[];
+  egg: LearnableMove[];
+  tutor: LearnableMove[];
+}
+
 // —— Actions and queries ——
 
 /** A player: their id, their name, or the `Player` object itself. */
@@ -2225,6 +2281,27 @@ export interface CobblemonClient {
    */
   updatePokemon(player: PlayerLike, uuid: string, changes: PokemonUpdate): Promise<{ pokemon: PartyPokemon; evolved: boolean }>;
   party(player: PlayerLike): Promise<{ pokemon: PokemonSummary[] }>;
+  /**
+   * API 28. Everything about one Pokémon of the party or the PC: nature,
+   * ability, real stats, IVs, EVs, moves, item, friendship, experience and
+   * original trainer. Read-only; works in battle too.
+   */
+  pokemonDetails(player: PlayerLike, uuid: string): Promise<{ pokemon: PokemonDetails }>;
+  /** API 28. The moves it can use now and the ones it could learn, by source. */
+  learnableMoves(player: PlayerLike, uuid: string): Promise<LearnableMoves>;
+  /**
+   * API 28. Puts `move` in slot 0–3 of a party Pokémon, outside battle. Only
+   * `levelUp` and `benched` moves, plus `tm`, `egg` and `tutor` with
+   * `allowAll`. The new move starts with full PP; the replaced one goes to
+   * `benched`.
+   */
+  setMove(
+    player: PlayerLike,
+    uuid: string,
+    slot: number,
+    move: string,
+    options?: { allowAll?: boolean }
+  ): Promise<{ pokemon: PokemonDetails; benched: string[] }>;
   /** The species the player has seen or caught; `species` narrows the list. */
   pokedex(player: PlayerLike, species?: string[]): Promise<PokedexResult>;
   nearby(request: NearbyRequest): Promise<{ pokemon: NearbyPokemon[] }>;

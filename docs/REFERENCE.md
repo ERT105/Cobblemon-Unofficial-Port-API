@@ -1440,6 +1440,7 @@ for (let i = 1; i <= 4; i++) {
 | `endRaid(raidId, { result })` | **API 16.** Ends one of your raids now: `won` (to the catch phase), `lost` or `aborted`. See [Dynamax raids](#dynamax-raids). | `{ raidId, result }` |
 | `setRaidPokemon(player, pokemon)` | **API 20.** The Pokémon (`uuid` from `party`) a player takes into their next raid of yours, Equipo Ball raids included; `null` clears it. Rejected if it isn't in their party or can't battle. See [Dynamax raids](#dynamax-raids). | — |
 | `heal(player)` | Heals the whole party, like a healing machine. | — |
+| `setMove(player, uuid, slot, move, { allowAll? })` | **API 28.** Puts `move` in slot 0–3 of a party Pokémon (not in battle or a raid). Takes only a move it can use now: from `levelUp` or `benched` in [`learnableMoves`](#pokémon-details-and-moves). With `allowAll: true`, also its `tm`, `egg` and `tutor` moves (a paid tutor, say), never one outside its learnset. Rejected if it already knows the move, or if `slot` is past the next free one. The new move starts with full PP; the others keep theirs and their PP Ups. The move it replaces goes to `benched`, so it can be put back later. | `{ pokemon, benched }` (`pokemon` as in `pokemonDetails`) |
 | `spawnNpc({ npc, at, yaw?, tag? })` | Puts one of your NPCs in the world. See [NPCs](#npcs). | `{ entityId }` |
 | `despawnNpc(entityId)` | Removes one of your NPCs. | — |
 | `markZone(zone, at)` | Marks the center of one of your zones. See [Spawn zones](#spawn-zones). | `{ added }` |
@@ -1450,6 +1451,8 @@ for (let i = 1; i <= 4; i++) {
 | Call | Result |
 | --- | --- |
 | `party(player)` | `{ pokemon: [...] }`: the party, as event summaries (with `tag`). |
+| `pokemonDetails(player, uuid)` | **API 28.** `{ pokemon }`: everything about one Pokémon of the party or the PC, in battle too. See [Pokémon details and moves](#pokémon-details-and-moves). |
+| `learnableMoves(player, uuid)` | **API 28.** The moves it can use now and the ones it could learn, by source. See [Pokémon details and moves](#pokémon-details-and-moves). |
 | `pokedex(player, species?)` | `{ seen, caught, total, entries: [{ species, status, forms }] }`. `species` narrows the list. `forms` (API 3): `[{ form, status, genders, shinies }]`, per form as in Cobblemon's Pokédex (`form: null` is the base form); empty when only the species is known. |
 | `nearby({ player \| at, radius? })` | `{ pokemon: [{ entityId, species, form, level, shiny, alpha, tag, source, entryId, bucket, herdId, dimension, location, distance }] }`: wild Pokémon, nearest first. `radius` 1–128 blocks (1–64 before API 3; default 16), up to 50 results. `source` (`world`, `snack`, `fishing`), `entryId` and `bucket` say where it came from; see [Spawn tables](#spawn-tables). `herdId` is shared by the Pokémon of one herd ([Herds](#herds)). |
 | `species(id)` | Its data: name, number, types, base stats, abilities, catch rate, forms, `labels` (`gen1`, `starter`, `legendary`…), `evYield`, and which add-on registered it (`null` for Cobblemon Bedrock's own). `labels` and `evYield` are API 3. |
@@ -1460,6 +1463,54 @@ for (let i = 1; i <= 4; i++) {
 | `sprites([{ species, form?, shiny? }])` | **API 3.** `{ sprites: [{ species, form, shiny, sprite, face }] }`: texture paths for 1–64 Pokémon, to use as-is in your UI (resource pack textures are shared between packs). `null` when there's none. For a Pokémon the player hasn't seen, use `textures/ui/dex/mod/platform_unknown`, the mod's "unknown" picture that Cobblemon Bedrock's Pokédex shows. |
 | `itemInfo(ids)` | **API 3.** `{ items: [{ id, kind, nameKey, icon }] }` for 1–64 item or block ids, Cobblemon Bedrock's or Minecraft's. See [Item icons and names](#item-icons-and-names). |
 | `battleGimmicks(player)` | **API 5.** `{ inBattle }`, and in a battle also `megaUsed`, `dynamaxUsed`, `teraUsed`, `zUsed`, `canMegaEvolve`, `canTerastallize`, `terastallized`, `teraType` and `pokemon` (the player's Pokémon in battle); API 6 adds `canDynamax`, `dynamaxed`, `gigantamax` and `dynamaxTurnsLeft`; API 8 adds `maxMoves`, what each move button turns into while dynamaxed (`move`, `maxMove`, `type`, `category`, `power`, `pp`, `maxPp`); API 12 adds `canZMove` and `zMoves`, what each move would become with the Z button on, only for the moves its crystal upgrades (`move`, `zMove`, `kind`, `type`, `category`, `power`, `pp`). See [One gimmick per battle](#one-gimmick-per-battle). |
+
+### Pokémon details and moves
+
+API 28. For a summary screen of your own. Both queries take the `uuid` of a
+Pokémon in the party or the PC; any other is an error. They only read: in a
+battle they give what was saved at the end of the last turn, the same that
+Cobblemon Bedrock's own summary shows.
+
+`pokemonDetails(player, uuid)` gives the event summary plus:
+
+| Field | What it is |
+| --- | --- |
+| `place` | `{ kind: "party", slot }` or `{ kind: "pc", box, slot }`. |
+| `nature`, `natureKey` | Its nature and the language key of its name. |
+| `ability`, `abilityKey`, `abilityDescKey` | Its ability, and the language keys of its name and description. Every ability has both, in all eleven languages. |
+| `stats` | Its real stats, nature included: `{ hp, attack, defence, specialAttack, specialDefence, speed }`. |
+| `hp` | `{ current, max }`. |
+| `ivs`, `evs` | Same keys as `stats`. |
+| `moves` | `[{ id, nameKey, type, category, power, accuracy, pp, maxPp }]`, in their order. `power` is `null` for status moves; `accuracy` is `null` for moves that never miss. |
+| `heldItem` | Its item id, or `null`. Names and icons come from [`itemInfo`](#item-icons-and-names). |
+| `friendship` | 0–255. |
+| `status` | `poison`, `paralysis`…, or `null`. |
+| `experience`, `experienceToNextLevel` | Total experience, and how much it still needs (0 at level 100). |
+| `originalTrainer` | `{ name, id }` (the player's name and id), or `null` for Pokémon saved before Cobblemon Bedrock kept it. Either field can be `null`. |
+
+Where, when and at what level it was caught isn't stored, so there's no
+`caught` field.
+
+`learnableMoves(player, uuid)` gives `{ current, levelUp, benched, tm, egg, tutor }`.
+`current` is the ids of its moves now. The rest are lists of
+`{ id, nameKey, type, category, power, accuracy, pp, known }`, and `known` is
+true for the moves it has now:
+
+| List | What's in it |
+| --- | --- |
+| `levelUp` | Level-up moves of its species **and form** up to its level, each with `level` (0 for the moves it learns on evolving). Regional forms have their own lists. |
+| `benched` | Moves it knew and doesn't have now (Cobblemon's `benchedMoves`). TMs go here too: like the mod, a TM taught with four moves known waits here, and a move taken out of the four always comes here, so a TM is never lost. There's no separate list of TMs taught. |
+| `tm`, `egg`, `tutor` | What it **could** learn by TM, as an egg move or from a tutor, even if it never did. |
+
+A move is in one list only: the first of `levelUp`, `benched`, `tm`, `egg`,
+`tutor`. [`setMove`](#actions) takes `levelUp` and `benched`, and the other
+three with `allowAll`.
+
+```js
+const { pokemon } = await cobblemon.pokemonDetails(player, uuid);
+const moves = await cobblemon.learnableMoves(player, uuid);
+await cobblemon.setMove(player, uuid, 0, moves.benched[0].id);
+```
 
 ### Item icons and names
 

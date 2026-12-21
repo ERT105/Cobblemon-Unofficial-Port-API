@@ -221,6 +221,10 @@ export function registerAddon(def: AddonDefinition): CobblemonClient {
     heal: (player) => action<undefined>("heal", { player: playerId(player) }).then(() => undefined),
     updatePokemon: (player, uuid, changes) => action("update_pokemon", { ...changes, player: playerId(player), uuid }),
     party: (player) => query("party", { player: playerId(player) }),
+    pokemonDetails: (player, uuid) => query("pokemon_details", { player: playerId(player), uuid }),
+    learnableMoves: (player, uuid) => query("learnable_moves", { player: playerId(player), uuid }),
+    setMove: (player, uuid, slot, move, options) =>
+      action("set_move", { player: playerId(player), uuid, slot, move, allowAll: options?.allowAll }),
     pokedex: (player, species) => query("pokedex", { player: playerId(player), species }),
     nearby: (req) => query("nearby", { player: playerId(req.player), at: req.at, radius: req.radius }),
     species: (id) => query("species", { species: id }),
