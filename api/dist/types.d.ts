@@ -1420,6 +1420,21 @@ export interface PokemonRequest {
      * the PC and when traded. An older base ignores it.
      */
     dark?: boolean;
+    /**
+     * API 31. Its Dynamax Level (0–10), as if it had eaten Dynamax Candy. With
+     * `give` it's stored on the Pokémon whether it goes to the party or the PC;
+     * with `spawn` the wild one keeps it when caught. On a raid boss with
+     * `dynamax`, it also raises the boss's HP like a Dynamax does: ×1.5 at
+     * level 0 up to ×2 at level 10, on top of the tier's HP and `hpMultiplier`.
+     * An older base ignores it.
+     */
+    dynamaxLevel?: number;
+    /**
+     * API 31. The Gigantamax Factor, as if it had had Max Soup. Only for species
+     * with a Gigantamax form: asking for it on another species fails. An older
+     * base ignores it.
+     */
+    gigantamaxFactor?: boolean;
 }
 /**
  * Changes for `updatePokemon`. All optional; HP is **not** refilled by the
@@ -2334,7 +2349,18 @@ export interface RaidOptions {
      * plain folder otherwise. `"default"` forces the plain folder.
      */
     screenStyle?: "default" | "dynamax" | "tera";
+    /**
+     * API 31. The battle mechanics players can use in this raid: `["dynamax"]`,
+     * `["tera"]`, or `[]` for none. The others don't show up on their battle
+     * screen, even with the accessory in the off-hand, and `battleGimmicks`
+     * answers `false` for them. When the battle starts, the log says once what
+     * can be used. Without it, everything works as before. AI allies follow
+     * their own `dynamax` setting. An older base ignores it.
+     */
+    gimmicks?: RaidGimmick[];
 }
+/** API 31. A battle mechanic for {@link RaidOptions.gimmicks}. */
+export type RaidGimmick = "mega" | "dynamax" | "tera" | "z";
 /**
  * API 18. An AI ally in a raid. The API spawns its Pokémon in a free spot in
  * front of the boss, like a player's, with the NPC standing behind it, and

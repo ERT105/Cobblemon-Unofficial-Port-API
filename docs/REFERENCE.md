@@ -590,6 +590,14 @@ while it's dynamaxed), and you change them with
 yours works, with [`partyItems`](#items-used-on-a-pokémon). Cobblemon Bedrock
 shows them in the party screen once an add-on registers Dynamax.
 
+**API 31.** `spawn` and `give` take them too, as
+[Pokémon fields](#the-pokémon-spawn-and-give): a Pokémon can arrive with them
+already, in the party, the PC or the wild (a wild one keeps them when
+caught). On the boss of a raid with `dynamax`, `dynamaxLevel` raises its HP
+the way a Dynamax does: ×1.5 at level 0 up to ×2 at level 10, on top of the
+tier's HP and `hpMultiplier`. Without `dynamaxLevel` the boss's HP is as
+before, so a raid that already used `hpMultiplier` for this can drop it.
+
 ### Dynamax raids
 
 **API 8.** `startRaid` turns a wild Pokémon you spawned into the boss of a
@@ -819,6 +827,7 @@ Two more options for `startRaid` and `spawn`'s `raid`:
 | `dynamaxLimit` | 1–4 | **API 21.** How many participants can Dynamax in the whole raid, players and AI allies alike (in Sword and Shield, one). The first to Dynamax takes it. Once the limit is reached nobody else sees the Dynamax button, and the others' battle logs say who used it; a player who picked Dynamax in the same moment gets their move without it. Without it, each player can Dynamax once in their own battle. Players still need a Dynamax Band. |
 | `turnLimit` | 1–50 | **API 22.** Turns for each player, like the storm in Sword and Shield (10 there). Each player counts their own, because each one battles on their own screen and at their own pace. Every action is a turn: a move, an item, a cheer. Their battle log says how many are left at the start and from 3 down. A player who uses them up is out of the raid, like a faint (their Pokémon doesn't faint). When nobody is left battling and someone ran out of turns, the raid ends with `result: "timeout"`; if everyone fainted, `failed` as always. AI allies have no turns: they keep acting while someone battles. A `raid_turn` event comes after every turn. |
 | `screenStyle` | `"default"`, `"dynamax"`, `"tera"` | **API 27.** Which look the [raid screen](#the-raid-screen) uses. Without it, `"tera"` for a raid with `terastallized: true`, `"dynamax"` for one with a dynamaxed boss, and the plain look otherwise. `"default"` forces the plain look. |
+| `gimmicks` | list of `"mega"`, `"dynamax"`, `"tera"`, `"z"` | **API 31.** The battle mechanics players can use in this raid: `["dynamax"]`, `["tera"]`, or `[]` for none. The others don't show up on their battle screen, even with the accessory in the off-hand, and [`battleGimmicks`](#queries) answers `false` for them (`canMegaEvolve`, `canZMove`…). When the battle starts, the log says once what can be used ("In this raid you can only use Dynamax."). Without it, everything works as before. AI allies follow their own `dynamax`. |
 | `teraCharge` | 1–10 | **API 19.** Each player's Tera Orb starts empty and charges with this many damaging moves that hit the boss. Until then there's no Terastallize button; when it fills, their battle log says so. Players still need a Tera Orb and still terastallize once per battle (a Pokémon back with `revive` doesn't do it again). Without it, they can terastallize from the first turn. |
 
 ```js
@@ -1377,6 +1386,8 @@ and nature, level-up moves, and a level from the species' spawn rules.
 | `nickname` | Up to 32 characters. |
 | `tag` | Up to 64 characters. **It stays with the Pokémon** and appears as `pokemon.tag` in every event about it (`captured`, `level_up`, `evolved`, `released`…). Use it to recognize "the Articuno from my altar". |
 | `dark` | API 23. `true` for a [dark Pokémon](#dark-pokémon). |
+| `dynamaxLevel` | **API 31.** 0–10, as if it had eaten Dynamax Candy. With `give` it's stored whether the Pokémon goes to the party or the PC; with `spawn` the wild one keeps it when caught. On the boss of a raid with `dynamax`, it also raises its HP (see [Dynamax raids](#dynamax-raids)). |
+| `gigantamaxFactor` | **API 31.** `true` for the Gigantamax Factor, as with Max Soup. Only for species with a Gigantamax form: on any other species the request fails. |
 
 There are no limits on what you can ask for: shiny, legendary or perfect-IV
 Pokémon are all allowed. What doesn't exist is rejected (an unknown nature,
