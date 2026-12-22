@@ -1554,6 +1554,17 @@ export interface WildPokemon {
     dark?: boolean;
     /** API 29. Its gender. Missing with an older Cobblemon Bedrock. */
     gender?: "male" | "female" | "genderless";
+    /**
+     * API 30. Its ability id (`intimidate`), or `null` while it hasn't been
+     * decided: a wild Pokémon gets one when a battle starts, a Poké Ball hits it
+     * or `pokedexScan` scans it. Fished, baited and add-on Pokémon have one from
+     * the start. Missing with an older Cobblemon Bedrock.
+     */
+    ability?: string | null;
+    /** API 30. The language key of its ability's name (`cooblemon.ability.intimidate`), or `null`. */
+    abilityKey?: string | null;
+    /** API 30. Whether `ability` is its hidden ability, or `null` while it has none. */
+    hiddenAbility?: boolean | null;
     tag: string | null;
     /**
      * API 3. Which spawner put it there, or `null` if none did: spawned by an

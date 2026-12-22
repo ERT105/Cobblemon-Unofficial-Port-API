@@ -1571,7 +1571,17 @@ every time. It plays no sound and shows nothing: that's up to your screen.
 
 It answers `{ species, form, gender, shiny, level, newlySeen, pokemon }`.
 `newlySeen` is `true` when the species was new to this player, and
-`pokemon` is the wild Pokémon as `nearby` describes it. It fails when:
+`pokemon` is the wild Pokémon as `nearby` describes it.
+
+**API 30.** Scanning also decides the Pokémon's ability if it didn't have one
+yet, with the usual odds for the hidden one, and keeps it: the battle and the
+capture use that same ability. `pokemon.ability`, `pokemon.abilityKey` and
+`pokemon.hiddenAbility` tell you which. `nearby` gives them too once the
+ability is decided (scanned, fished, baited, or set by an add-on's `spawn`),
+and `null` before that, because a wild Pokémon only gets its ability when
+something needs it.
+
+It fails when:
 
 - the entity isn't loaded or isn't a Pokémon;
 - it has a trainer (a player's Pokémon, or one in a pasture);
