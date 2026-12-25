@@ -2289,6 +2289,27 @@ export interface RaidOptions {
    * their own `dynamax` setting. An older base ignores it.
    */
   gimmicks?: RaidGimmick[];
+  /**
+   * API 33. Shared turns, as in Sword and Shield. Only with `dynamax` (the
+   * request fails otherwise). Every turn all players choose, then the
+   * players' Pokémon, the AI allies and the boss act one after another,
+   * fastest first (move priority counts). The boss acts **once per turn**,
+   * against one player or ally picked at random; the others read it in their
+   * battle log. Each player has 15 seconds to choose; whoever doesn't gets a
+   * random move, and 5 seconds later loses the turn if they still don't
+   * answer (bag open, say). A cheer or an item uses up the player's turn.
+   * `turnLimit` then counts shared turns for everyone, and `raid_turn` comes
+   * once per player after each shared turn, all with the same `turn`.
+   * Without it (default), each player battles at their own pace as before.
+   */
+  sharedTurns?: boolean;
+  /**
+   * API 33. Chance (0–1) that the Dynamaxed boss uses a Max Move on its
+   * turn; otherwise it uses one of its normal moves, with all its effects.
+   * Default: 1 (Max Moves only, as before), or 1/3 with `sharedTurns`. Only
+   * with `dynamax`.
+   */
+  maxMoveChance?: number;
 }
 
 /** API 31. A battle mechanic for {@link RaidOptions.gimmicks}. */

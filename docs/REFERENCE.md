@@ -828,6 +828,8 @@ Two more options for `startRaid` and `spawn`'s `raid`:
 | `turnLimit` | 1–50 | **API 22.** Turns for each player, like the storm in Sword and Shield (10 there). Each player counts their own, because each one battles on their own screen and at their own pace. Every action is a turn: a move, an item, a cheer. Their battle log says how many are left at the start and from 3 down. A player who uses them up is out of the raid, like a faint (their Pokémon doesn't faint). When nobody is left battling and someone ran out of turns, the raid ends with `result: "timeout"`; if everyone fainted, `failed` as always. AI allies have no turns: they keep acting while someone battles. A `raid_turn` event comes after every turn. |
 | `screenStyle` | `"default"`, `"dynamax"`, `"tera"` | **API 27.** Which look the [raid screen](#the-raid-screen) uses. Without it, `"tera"` for a raid with `terastallized: true`, `"dynamax"` for one with a dynamaxed boss, and the plain look otherwise. `"default"` forces the plain look. |
 | `gimmicks` | list of `"mega"`, `"dynamax"`, `"tera"`, `"z"` | **API 31.** The battle mechanics players can use in this raid: `["dynamax"]`, `["tera"]`, or `[]` for none. The others don't show up on their battle screen, even with the accessory in the off-hand, and [`battleGimmicks`](#queries) answers `false` for them (`canMegaEvolve`, `canZMove`…). When the battle starts, the log says once what can be used ("In this raid you can only use Dynamax."). Without it, everything works as before. AI allies follow their own `dynamax`. |
+| `sharedTurns` | boolean | **API 33.** Shared turns in speed order, with one boss action per turn and 15 seconds to choose, as in Sword and Shield. Only with `dynamax`. See [Shared turns](#shared-turns). |
+| `maxMoveChance` | 0–1 | **API 33.** Chance that the Dynamaxed boss uses a Max Move on its turn; otherwise one of its normal moves, with its effects. Default 1 (only Max Moves), or 1/3 with `sharedTurns`. See [Shared turns](#shared-turns). |
 | `teraCharge` | 1–10 | **API 19.** Each player's Tera Orb starts empty and charges with this many damaging moves that hit the boss. Until then there's no Terastallize button; when it fills, their battle log says so. Players still need a Tera Orb and still terastallize once per battle (a Pokémon back with `revive` doesn't do it again). Without it, they can terastallize from the first turn. |
 
 ```js
@@ -895,6 +897,48 @@ await cobblemon.startRaid({
   ],
 });
 ```
+
+#### Shared turns
+
+**API 33.** In Sword and Shield, a Max Raid is one battle: everybody picks a
+move, then everyone acts in speed order, and the boss acts once per turn.
+`sharedTurns: true` (with `dynamax`) plays a raid that way:
+
+- Each turn every player picks. When the last one has picked, the players'
+  Pokémon, the AI allies and the boss act one after another, fastest first.
+  Move priority counts (Quick Attack, Max Guard).
+- The boss acts **once per turn**, against one player or AI ally picked at
+  random. The player it targets sees it in their battle; the others read
+  "Boss used Move on Ana's Pokémon!" in their log. If its target fainted
+  before its turn, it picks another one.
+- Each player has **15 seconds** to choose. Whoever doesn't is told so and
+  gets a random usable move. If they still don't answer 5 seconds later
+  (they had the bag open, say), they lose that turn.
+- A cheer or an item uses up the player's turn; it takes effect right away.
+- Dynamax, Mega Evolution and the other transformations happen at the start
+  of the turn, before any move.
+- AI allies act in the speed order too, and the boss no longer answers each
+  of their attacks.
+- `turnLimit` counts shared turns for everyone, like the 10 turns of the
+  storm. A player whose Pokémon is waiting to come back (`revive`) still
+  spends them. `raid_turn` comes once per player after each shared turn.
+- Players who are waiting see "Waiting for the other players…".
+
+`maxMoveChance` (0–1) is the chance that the Dynamaxed boss uses a Max Move
+on its turn; otherwise it uses one of its normal moves, with all its effects
+(burns, stat drops…). By default it's 1 (Max Moves only, as before), or 1/3
+with `sharedTurns`. It also works without `sharedTurns`.
+
+```js
+await cobblemon.startRaid({
+  entity, players, raidTier: 5, dynamax: true, sharedTurns: true,
+  turnLimit: 10, maxMoveChance: 0.3,
+});
+```
+
+**Limits.** Each player still battles their own copy of the boss, sharing
+its HP and shields. A stat change or status condition the boss gets (or
+gives itself) stays in the battle where it happened.
 
 #### Rental Pokémon
 
@@ -1498,7 +1542,7 @@ for (let i = 1; i <= 4; i++) {
 | `spawn({ pokemon, at \| nearPlayer, battle?, raid?, herd? })` | Spawns a wild Pokémon. `at: { dimension, x, y, z }` or `nearPlayer` (two blocks next to them). `battle: player` starts a battle with that player right away. `pokemon.catchable: false` makes it impossible to catch (an event boss). **API 9:** `raid: { raidTier, … }` makes it a raid boss that players start with the Equipo Ball (see [Dynamax raids](#dynamax-raids)). **API 13:** `herd`, and more options for the Pokémon: see [Wild Pokémon options](#wild-pokémon-options). | `{ entityId, battle, shiny }` |
 | `give({ player, pokemon, destination? })` | Gives a Pokémon to a player. `destination`: `party` (default, the PC if the party is full) or `pc`. `pokemon.ball`: the Poké Ball it comes in (`cooblemon:ultra_ball`…). It's registered in their Pokédex as caught. | `{ destination, pokemon }` |
 | `startBattle(player, entityId)` | A battle against a wild Pokémon already in the world. | `{ battle }` |
-| `startRaid({ entity, players, raidTier, dynamax?, animation?, shields?, capture?, catchRate?, loot?, stationDistance?, terastallized?, timeLimit?, faintPenalty?, revive?, cheers?, cheerCount?, allies?, teraCharge?, dynamaxLimit?, turnLimit? })` | **API 8.** A Dynamax raid for 1–4 players against a wild Pokémon you spawned. API 16: Tera raids, tiers 6–7 and a time limit. API 17: coming back after fainting and cheers. API 18: AI allies. API 19: `teraCharge`. API 20: `players` takes `{ player, pokemon }`. API 32: or `{ player, rental }`. API 21: `dynamaxLimit`, `dynamax` in allies. API 22: `turnLimit`. See [Dynamax raids](#dynamax-raids). | `{ raidId, entityId, players, notStarted, reasons }` |
+| `startRaid({ entity, players, raidTier, dynamax?, animation?, shields?, capture?, catchRate?, loot?, stationDistance?, terastallized?, timeLimit?, faintPenalty?, revive?, cheers?, cheerCount?, allies?, teraCharge?, dynamaxLimit?, turnLimit? })` | **API 8.** A Dynamax raid for 1–4 players against a wild Pokémon you spawned. API 16: Tera raids, tiers 6–7 and a time limit. API 17: coming back after fainting and cheers. API 18: AI allies. API 19: `teraCharge`. API 20: `players` takes `{ player, pokemon }`. API 32: or `{ player, rental }`. API 33: `sharedTurns`, `maxMoveChance`. API 21: `dynamaxLimit`, `dynamax` in allies. API 22: `turnLimit`. See [Dynamax raids](#dynamax-raids). | `{ raidId, entityId, players, notStarted, reasons }` |
 | `endRaid(raidId, { result })` | **API 16.** Ends one of your raids now: `won` (to the catch phase), `lost` or `aborted`. See [Dynamax raids](#dynamax-raids). | `{ raidId, result }` |
 | `createRental(player, pokemon)` | **API 32.** A rental Pokémon for a player, described like `give`'s (no `ball`). Nobody gets it; use it in `startRaid`. See [Rental Pokémon](#rental-pokémon). | `{ rental }` |
 | `updateRental(rental, changes)` | **API 32.** `hp`, `heal`, `cure`, `heldItem`, `pp` of a rental, between battles. See [Rental Pokémon](#rental-pokémon). | `{ rental }` |

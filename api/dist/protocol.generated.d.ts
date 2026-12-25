@@ -3,7 +3,7 @@
  * Message ids and API version shared by Cobblemon Bedrock and this library
  * (`docs/REFERENCE.md`).
  */
-export declare const API_VERSION = 32;
+export declare const API_VERSION = 33;
 export declare const ApiEvents: {
     readonly HELLO: "cooblemon:api.hello";
     readonly PART: "cooblemon:api.part";
