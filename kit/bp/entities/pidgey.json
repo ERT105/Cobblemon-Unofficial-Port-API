@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.50",
+  "format_version": "1.26.50",
   "minecraft:entity": {
     "description": {
       "identifier": "cooblemon:pidgey",
@@ -237,10 +237,6 @@
         },
         "minecraft:movement.fly": {},
         "minecraft:physics": {},
-        "minecraft:pushable": {
-          "is_pushable": true,
-          "is_pushable_by_piston": true
-        },
         "minecraft:behavior.float": {
           "priority": 1
         },
@@ -253,7 +249,6 @@
           "speed_multiplier": 1,
           "xz_dist": 15,
           "y_dist": 1,
-          "y_offset": 0,
           "can_land_on_trees": true
         },
         "minecraft:behavior.random_stroll": {
@@ -315,7 +310,15 @@
               }
             ]
           }
-        }
+        },
+        "minecraft:pushable_by_entity": {
+          "presets": [
+            {
+              "push_mode": "default"
+            }
+          ]
+        },
+        "minecraft:pushable_by_block": {}
       },
       "cooblemon:herd_follow": {
         "minecraft:behavior.follow_mob": {
@@ -579,10 +582,6 @@
         },
         "minecraft:movement.fly": {},
         "minecraft:physics": {},
-        "minecraft:pushable": {
-          "is_pushable": true,
-          "is_pushable_by_piston": true
-        },
         "minecraft:is_tamed": {},
         "minecraft:tameable": {
           "probability": 1,
@@ -621,7 +620,15 @@
         },
         "minecraft:behavior.float": {
           "priority": 0
-        }
+        },
+        "minecraft:pushable_by_entity": {
+          "presets": [
+            {
+              "push_mode": "default"
+            }
+          ]
+        },
+        "minecraft:pushable_by_block": {}
       },
       "cooblemon:pasture_wander": {
         "minecraft:behavior.random_fly": {
@@ -719,10 +726,6 @@
         },
         "minecraft:movement.fly": {},
         "minecraft:physics": {},
-        "minecraft:pushable": {
-          "is_pushable": true,
-          "is_pushable_by_piston": true
-        },
         "minecraft:attack": {
           "damage": 3
         },
@@ -774,7 +777,15 @@
           "speed_multiplier": 1.25,
           "xz_dist": 12,
           "y_dist": 6
-        }
+        },
+        "minecraft:pushable_by_entity": {
+          "presets": [
+            {
+              "push_mode": "default"
+            }
+          ]
+        },
+        "minecraft:pushable_by_block": {}
       },
       "cooblemon:fof_fleeing": {
         "minecraft:damage_sensor": {
@@ -851,10 +862,6 @@
         },
         "minecraft:movement.fly": {},
         "minecraft:physics": {},
-        "minecraft:pushable": {
-          "is_pushable": true,
-          "is_pushable_by_piston": true
-        },
         "minecraft:behavior.avoid_mob_type": {
           "priority": 1,
           "entity_types": [
@@ -882,7 +889,15 @@
           "speed_multiplier": 1.5,
           "xz_dist": 18,
           "y_dist": 8
-        }
+        },
+        "minecraft:pushable_by_entity": {
+          "presets": [
+            {
+              "push_mode": "default"
+            }
+          ]
+        },
+        "minecraft:pushable_by_block": {}
       },
       "cooblemon:fof_companion_defend": {
         "minecraft:damage_sensor": {
@@ -959,10 +974,6 @@
         },
         "minecraft:movement.fly": {},
         "minecraft:physics": {},
-        "minecraft:pushable": {
-          "is_pushable": true,
-          "is_pushable_by_piston": true
-        },
         "minecraft:attack": {
           "damage": 3
         },
@@ -1022,7 +1033,15 @@
         },
         "minecraft:behavior.float": {
           "priority": 0
-        }
+        },
+        "minecraft:pushable_by_entity": {
+          "presets": [
+            {
+              "push_mode": "default"
+            }
+          ]
+        },
+        "minecraft:pushable_by_block": {}
       },
       "cooblemon:order_attack": {
         "minecraft:damage_sensor": {
@@ -1099,10 +1118,6 @@
         },
         "minecraft:movement.fly": {},
         "minecraft:physics": {},
-        "minecraft:pushable": {
-          "is_pushable": true,
-          "is_pushable_by_piston": true
-        },
         "minecraft:attack": {
           "damage": 3
         },
@@ -1166,7 +1181,15 @@
         },
         "minecraft:behavior.float": {
           "priority": 0
-        }
+        },
+        "minecraft:pushable_by_entity": {
+          "presets": [
+            {
+              "push_mode": "default"
+            }
+          ]
+        },
+        "minecraft:pushable_by_block": {}
       },
       "cooblemon:order_retaliate": {
         "minecraft:damage_sensor": {
@@ -1243,10 +1266,6 @@
         },
         "minecraft:movement.fly": {},
         "minecraft:physics": {},
-        "minecraft:pushable": {
-          "is_pushable": true,
-          "is_pushable_by_piston": true
-        },
         "minecraft:attack": {
           "damage": 3
         },
@@ -1282,7 +1301,15 @@
           "speed_multiplier": 1.25,
           "xz_dist": 12,
           "y_dist": 6
-        }
+        },
+        "minecraft:pushable_by_entity": {
+          "presets": [
+            {
+              "push_mode": "default"
+            }
+          ]
+        },
+        "minecraft:pushable_by_block": {}
       },
       "cooblemon:asleep": {
         "minecraft:movement": {
@@ -1314,9 +1341,12 @@
         "minecraft:underwater_movement": {
           "value": 0
         },
-        "minecraft:pushable": {
-          "is_pushable": false,
-          "is_pushable_by_piston": false
+        "minecraft:pushable_by_entity": {
+          "presets": [
+            {
+              "push_mode": "none"
+            }
+          ]
         }
       },
       "cooblemon:body_scale": {
@@ -1709,7 +1739,8 @@
             "cause": "fall",
             "deals_damage": "no"
           }
-        }
+        },
+        "minecraft:body_rotation_always_follows_head": {}
       }
     },
     "components": {
@@ -1805,10 +1836,6 @@
         "width": 0.35,
         "height": 0.49
       },
-      "minecraft:pushable": {
-        "is_pushable": true,
-        "is_pushable_by_piston": true
-      },
       "minecraft:nameable": {},
       "minecraft:timer": {
         "looping": false,
@@ -1817,6 +1844,14 @@
           "event": "cooblemon:may_despawn"
         }
       },
+      "minecraft:pushable_by_entity": {
+        "presets": [
+          {
+            "push_mode": "default"
+          }
+        ]
+      },
+      "minecraft:pushable_by_block": {},
       "minecraft:equipment": {
         "table": "loot_tables/empty.json",
         "slot_drop_chance": [

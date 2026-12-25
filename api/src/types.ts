@@ -873,6 +873,8 @@ export interface RaidPlayerResult {
   damage: number;
   /** Whether they caught the boss in the catch phase. */
   captured: boolean;
+  /** API 32. The id of the rental Pokémon they battled with, or `null` if they used their party. */
+  rental: string | null;
 }
 
 export interface CobblemonEvents {
@@ -1168,6 +1170,8 @@ export interface CobblemonEvents {
     /** Only after a faint: the seconds just taken off, and whose Pokémon it was. */
     penalty?: number;
     player?: PlayerRef;
+    /** API 32. With `player`: the rental Pokémon that fainted, or `null` if it was from their party. */
+    rental?: string | null;
     /** API 18. Instead of `player`, when it was an AI ally's Pokémon. */
     ally?: { name: string };
   };
@@ -1181,6 +1185,8 @@ export interface CobblemonEvents {
     addon: string | null;
     bossTag: string | null;
     player: PlayerRef;
+    /** API 32. The rental Pokémon that player battles with, or `null`. */
+    rental: string | null;
     cheer: "attack" | "defense" | "heal";
     /** Cheers that player has left. */
     remaining: number;
@@ -1196,6 +1202,8 @@ export interface CobblemonEvents {
     addon: string | null;
     bossTag: string | null;
     player: PlayerRef;
+    /** API 32. The rental Pokémon that player battles with, or `null`. */
+    rental: string | null;
     /** Turns that player has played, from 1. */
     turn: number;
     /** Turns that player has left. */
@@ -1272,7 +1280,8 @@ export interface MoveInfo {
 
 /** API 28. Everything about one Pokémon, from `pokemonDetails`. */
 export interface PokemonDetails extends PokemonSummary {
-  place: { kind: "party"; slot: number } | { kind: "pc"; box: number; slot: number };
+  /** API 32: `{ kind: "rental" }` for a rental Pokémon (`rentalDetails`). */
+  place: { kind: "party"; slot: number } | { kind: "pc"; box: number; slot: number } | { kind: "rental" };
   nature: string;
   natureKey: string;
   ability: string;
@@ -2346,6 +2355,14 @@ export interface EndRaidOptions {
 export interface RaidPlayer {
   player: PlayerLike;
   /**
+   * API 32. The `id` of a rental Pokémon of that player (`createRental`):
+   * they battle with it instead of their party, which isn't touched (no HP,
+   * experience or friendship change). Can't go with `pokemon`. If the rental
+   * doesn't exist, belongs to someone else, is already battling or has
+   * fainted, the whole `startRaid` is rejected.
+   */
+  rental?: string;
+  /**
    * The `uuid` of a Pokémon in their party, as `party(player)` gives it.
    * If it isn't in the party any more, has fainted or can't battle, the
    * player goes to `notStarted` with the reason in `reasons`: another
@@ -2370,6 +2387,34 @@ export interface StartRaidRequest extends RaidOptions {
    * Pokémon one of them takes; both kinds can be mixed.
    */
   players: Array<PlayerLike | RaidPlayer>;
+}
+
+/**
+ * API 32. A rental Pokémon: one that belongs to nobody. It isn't in the
+ * player's party or PC, isn't saved on the player and doesn't count as
+ * caught in the Pokédex. It's tied to one player until `releaseRental`, until
+ * that player leaves, or until the world closes. Its `id` is also its `uuid`.
+ *
+ * `hp` here is `{ current, max }`, as in `pokemonDetails`.
+ */
+export interface RentalPokemon extends PokemonDetails {
+  id: string;
+  /** One or two types, of its form. */
+  types: string[];
+}
+
+/** API 32. What `updateRental` changes; all optional. */
+export interface RentalUpdate {
+  /** Sets its HP (capped at its max). 0 leaves it fainted. Not with `heal`. */
+  hp?: number;
+  /** Adds this many HP, or `"full"`. Not with `hp`. */
+  heal?: number | "full";
+  /** `true` clears its status (burn, poison, sleep…). */
+  cure?: boolean;
+  /** An item id to hold, or `null` to take it away. */
+  heldItem?: string | null;
+  /** `"full"`, or the PP of each move in order (capped at each move's max). */
+  pp?: "full" | number[];
 }
 
 /** API 8. What `startRaid` returns. */
@@ -2421,6 +2466,20 @@ export interface CobblemonClient {
    * join doesn't open the raid at all.
    */
   setRaidPokemon(player: PlayerLike, pokemon: string | null): Promise<void>;
+  /**
+   * API 32. Creates a rental Pokémon for a player, described like `give`'s
+   * (species, form, level, moves, ability, item, nature, shiny, IVs,
+   * `dynamaxLevel`, `gigantamaxFactor`…; no `ball`). Nobody gets it: pass its
+   * `id` to `startRaid` (`players: [{ player, rental }]`) and release it with
+   * `releaseRental`. Up to 16 at once per player and add-on.
+   */
+  createRental(player: PlayerLike, pokemon: PokemonRequest): Promise<{ rental: RentalPokemon }>;
+  /** API 32. A rental Pokémon as it is now: after a raid, with the HP, PP and status it ended with. */
+  rentalDetails(rental: string): Promise<{ rental: RentalPokemon }>;
+  /** API 32. Changes a rental Pokémon between battles (not while it battles). */
+  updateRental(rental: string, changes: RentalUpdate): Promise<{ rental: RentalPokemon }>;
+  /** API 32. Forgets a rental Pokémon. Rejected while it battles. */
+  releaseRental(rental: string): Promise<void>;
   /** Heals the player's whole party, like a healing machine. */
   heal(player: PlayerLike): Promise<void>;
   /**

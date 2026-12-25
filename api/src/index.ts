@@ -212,12 +212,18 @@ export function registerAddon(def: AddonDefinition): CobblemonClient {
       action("start_raid", {
         ...req,
         players: req.players.map((p) =>
-          typeof p === "object" && p !== null && "player" in p ? { player: playerId(p.player), pokemon: p.pokemon } : playerId(p)
+          typeof p === "object" && p !== null && "player" in p
+            ? { player: playerId(p.player), pokemon: p.pokemon, rental: p.rental }
+            : playerId(p)
         ),
       }),
     endRaid: (raidId, options) => action("end_raid", { raidId, result: options?.result }),
     setRaidPokemon: (player, pokemon) =>
       action<undefined>("set_raid_pokemon", { player: playerId(player), pokemon }).then(() => undefined),
+    createRental: (player, pokemon) => action("create_rental", { player: playerId(player), pokemon }),
+    rentalDetails: (rental) => query("rental_details", { rental }),
+    updateRental: (rental, changes) => action("update_rental", { ...changes, rental }),
+    releaseRental: (rental) => action<undefined>("release_rental", { rental }).then(() => undefined),
     heal: (player) => action<undefined>("heal", { player: playerId(player) }).then(() => undefined),
     updatePokemon: (player, uuid, changes) => action("update_pokemon", { ...changes, player: playerId(player), uuid }),
     party: (player) => query("party", { player: playerId(player) }),

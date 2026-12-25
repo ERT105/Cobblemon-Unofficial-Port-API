@@ -896,6 +896,57 @@ await cobblemon.startRaid({
 });
 ```
 
+#### Rental Pokémon
+
+**API 32.** For raids where players don't use their own team (a Dynamax
+Adventure, say), create a rental Pokémon and send the player in with it. A
+rental belongs to nobody: it isn't in the party or the PC, isn't saved on the
+player and isn't registered in the Pokédex. It stays tied to that player until
+you call `releaseRental`, the player leaves, or the world closes. Up to 16 at
+once per player and add-on.
+
+```js
+const { rental } = await cobblemon.createRental(player, { species: "charmeleon", level: 65 });
+// Show rental.types, rental.ability, rental.moves and rental.stats in your picker.
+await cobblemon.startRaid({ entity, players: [{ player, rental: rental.id }], turnLimit: 10 });
+// After the battle: it keeps the HP, PP and status it ended with.
+const { rental: now } = await cobblemon.rentalDetails(rental.id);
+await cobblemon.updateRental(rental.id, { heal: Math.floor(now.hp.max / 2), heldItem: "cobblemon:leftovers" });
+await cobblemon.releaseRental(rental.id);
+```
+
+- `createRental(player, pokemon)` takes the same Pokémon fields as `give`,
+  except `ball`. It returns `{ rental }`, which is everything
+  [`pokemonDetails`](#pokémon-details-and-moves) gives, plus `id` (also its
+  `uuid`) and `types`, with `place: { kind: "rental" }`.
+- In `startRaid`, `players: [{ player, rental: id }]` sends that player in
+  with the rental instead of their party. Their party isn't touched: no HP,
+  experience, friendship or Pokédex change. If they had a Pokémon out, it's
+  put back in its ball when the battle starts. `rental` can't go with
+  `pokemon`. Players with and without a rental can be mixed.
+- If the rental doesn't exist, belongs to another player, is battling or has
+  fainted, `startRaid` is rejected: it's your add-on's mistake, not the
+  player's, so the player doesn't go to `notStarted`.
+- The rental gains no experience and never levels up or evolves. It can
+  Dynamax if the player has a Dynamax Band and the raid allows it
+  (`dynamaxLimit`, `gimmicks`), like a Pokémon of their own.
+- When the battle ends it keeps its HP, PP and status for the next one. One
+  that ended fainted comes back with 1 HP; give it more with `updateRental`.
+  Capturing the boss still works as usual, and the caught Pokémon goes to the
+  player's real party or PC.
+- `updateRental(id, changes)`, not while it battles: `hp` (sets it), `heal`
+  (adds HP, or `"full"`), `cure: true` (clears its status), `heldItem` (an
+  item id, or `null` to take it away) and `pp` (`"full"`, or one number per
+  move in order). It returns the updated `{ rental }`.
+- `rentalDetails(id)` returns `{ rental }` as it is now, in battle too.
+  `releaseRental(id)` forgets it; rejected while it battles. A released
+  rental, or one whose player left, makes every call fail with a clear
+  reason.
+- The raid events say which rental each player battles with: `rental` (its
+  id, or `null` with their own party) in each entry of `raid_end.players`, in
+  `raid_turn` and `raid_cheer`, and in `raid_timer` next to `player` after a
+  faint.
+
 #### The raid screen
 
 Cobblemon Bedrock 1.8.17 or later. Every raid started with `startRaid` (or
@@ -1447,8 +1498,11 @@ for (let i = 1; i <= 4; i++) {
 | `spawn({ pokemon, at \| nearPlayer, battle?, raid?, herd? })` | Spawns a wild Pokémon. `at: { dimension, x, y, z }` or `nearPlayer` (two blocks next to them). `battle: player` starts a battle with that player right away. `pokemon.catchable: false` makes it impossible to catch (an event boss). **API 9:** `raid: { raidTier, … }` makes it a raid boss that players start with the Equipo Ball (see [Dynamax raids](#dynamax-raids)). **API 13:** `herd`, and more options for the Pokémon: see [Wild Pokémon options](#wild-pokémon-options). | `{ entityId, battle, shiny }` |
 | `give({ player, pokemon, destination? })` | Gives a Pokémon to a player. `destination`: `party` (default, the PC if the party is full) or `pc`. `pokemon.ball`: the Poké Ball it comes in (`cooblemon:ultra_ball`…). It's registered in their Pokédex as caught. | `{ destination, pokemon }` |
 | `startBattle(player, entityId)` | A battle against a wild Pokémon already in the world. | `{ battle }` |
-| `startRaid({ entity, players, raidTier, dynamax?, animation?, shields?, capture?, catchRate?, loot?, stationDistance?, terastallized?, timeLimit?, faintPenalty?, revive?, cheers?, cheerCount?, allies?, teraCharge?, dynamaxLimit?, turnLimit? })` | **API 8.** A Dynamax raid for 1–4 players against a wild Pokémon you spawned. API 16: Tera raids, tiers 6–7 and a time limit. API 17: coming back after fainting and cheers. API 18: AI allies. API 19: `teraCharge`. API 20: `players` takes `{ player, pokemon }`. API 21: `dynamaxLimit`, `dynamax` in allies. API 22: `turnLimit`. See [Dynamax raids](#dynamax-raids). | `{ raidId, entityId, players, notStarted, reasons }` |
+| `startRaid({ entity, players, raidTier, dynamax?, animation?, shields?, capture?, catchRate?, loot?, stationDistance?, terastallized?, timeLimit?, faintPenalty?, revive?, cheers?, cheerCount?, allies?, teraCharge?, dynamaxLimit?, turnLimit? })` | **API 8.** A Dynamax raid for 1–4 players against a wild Pokémon you spawned. API 16: Tera raids, tiers 6–7 and a time limit. API 17: coming back after fainting and cheers. API 18: AI allies. API 19: `teraCharge`. API 20: `players` takes `{ player, pokemon }`. API 32: or `{ player, rental }`. API 21: `dynamaxLimit`, `dynamax` in allies. API 22: `turnLimit`. See [Dynamax raids](#dynamax-raids). | `{ raidId, entityId, players, notStarted, reasons }` |
 | `endRaid(raidId, { result })` | **API 16.** Ends one of your raids now: `won` (to the catch phase), `lost` or `aborted`. See [Dynamax raids](#dynamax-raids). | `{ raidId, result }` |
+| `createRental(player, pokemon)` | **API 32.** A rental Pokémon for a player, described like `give`'s (no `ball`). Nobody gets it; use it in `startRaid`. See [Rental Pokémon](#rental-pokémon). | `{ rental }` |
+| `updateRental(rental, changes)` | **API 32.** `hp`, `heal`, `cure`, `heldItem`, `pp` of a rental, between battles. See [Rental Pokémon](#rental-pokémon). | `{ rental }` |
+| `releaseRental(rental)` | **API 32.** Forgets a rental. See [Rental Pokémon](#rental-pokémon). | — |
 | `setRaidPokemon(player, pokemon)` | **API 20.** The Pokémon (`uuid` from `party`) a player takes into their next raid of yours, Equipo Ball raids included; `null` clears it. Rejected if it isn't in their party or can't battle. See [Dynamax raids](#dynamax-raids). | — |
 | `heal(player)` | Heals the whole party, like a healing machine. | — |
 | `setMove(player, uuid, slot, move, { allowAll? })` | **API 28.** Puts `move` in slot 0–3 of a party Pokémon (not in battle or a raid). Takes only a move it can use now: from `levelUp` or `benched` in [`learnableMoves`](#pokémon-details-and-moves). With `allowAll: true`, also its `tm`, `egg` and `tutor` moves (a paid tutor, say), never one outside its learnset. Rejected if it already knows the move, or if `slot` is past the next free one. The new move starts with full PP; the others keep theirs and their PP Ups. The move it replaces goes to `benched`, so it can be put back later. | `{ pokemon, benched }` (`pokemon` as in `pokemonDetails`) |
@@ -1464,6 +1518,7 @@ for (let i = 1; i <= 4; i++) {
 | --- | --- |
 | `party(player)` | `{ pokemon: [...] }`: the party, as event summaries (with `tag`). |
 | `pokemonDetails(player, uuid)` | **API 28.** `{ pokemon }`: everything about one Pokémon of the party or the PC, in battle too. See [Pokémon details and moves](#pokémon-details-and-moves). |
+| `rentalDetails(rental)` | **API 32.** `{ rental }`: a rental Pokémon as it is now. See [Rental Pokémon](#rental-pokémon). |
 | `learnableMoves(player, uuid)` | **API 28.** The moves it can use now and the ones it could learn, by source. See [Pokémon details and moves](#pokémon-details-and-moves). |
 | `pokedex(player, species?)` | `{ seen, caught, total, entries: [{ species, status, forms }] }`. `species` narrows the list. `forms` (API 3): `[{ form, status, genders, shinies }]`, per form as in Cobblemon's Pokédex (`form: null` is the base form); empty when only the species is known. |
 | `pokedexIndex({ offset?, limit? })` | **API 29.** Every species in the Pokédex with its forms, a page at a time. Needs no player. See [Pokédex pages](#pokédex-pages). |

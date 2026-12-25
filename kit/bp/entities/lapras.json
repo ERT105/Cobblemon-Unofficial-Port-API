@@ -230,6 +230,13 @@
           "look_distance": 6,
           "probability": 0.01
         },
+        "minecraft:behavior.move_to_water": {
+          "priority": 2,
+          "search_range": 8,
+          "search_height": 8,
+          "goal_radius": 0.5,
+          "speed_multiplier": 1
+        },
         "minecraft:pushable_by_entity": {
           "presets": [
             {
@@ -1485,6 +1492,27 @@
       "cooblemon:aquatic_stranded": {
         "minecraft:physics": {
           "has_gravity": true
+        },
+        "minecraft:navigation.generic": {
+          "can_path_over_water": false,
+          "can_sink": false,
+          "can_swim": true,
+          "can_walk": true,
+          "is_amphibious": false,
+          "can_breach": true
+        }
+      },
+      "cooblemon:aquatic_in_water": {
+        "minecraft:physics": {
+          "has_gravity": false
+        },
+        "minecraft:navigation.generic": {
+          "can_path_over_water": false,
+          "can_sink": false,
+          "can_swim": true,
+          "can_walk": false,
+          "is_amphibious": false,
+          "can_breach": true
         }
       },
       "cooblemon:habitat_resident": {
@@ -3169,9 +3197,19 @@
           "component_groups": [
             "cooblemon:aquatic_stranded"
           ]
+        },
+        "add": {
+          "component_groups": [
+            "cooblemon:aquatic_in_water"
+          ]
         }
       },
       "cooblemon:aquatic_leave_water": {
+        "remove": {
+          "component_groups": [
+            "cooblemon:aquatic_in_water"
+          ]
+        },
         "add": {
           "component_groups": [
             "cooblemon:aquatic_stranded"
