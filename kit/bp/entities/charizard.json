@@ -1919,9 +1919,18 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 0
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 0
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
@@ -1931,9 +1940,18 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 1
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 1
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
@@ -1943,9 +1961,18 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 3
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 3
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
@@ -1955,9 +1982,18 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 4
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 4
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
@@ -1967,13 +2003,34 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 2
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 2
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
                 "cooblemon:body_scale"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "bool_property",
+              "domain": "cooblemon:alpha",
+              "value": true
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:alpha_scale"
               ]
             }
           }
@@ -2393,9 +2450,18 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 0
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 0
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
@@ -2405,9 +2471,18 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 1
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 1
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
@@ -2417,9 +2492,18 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 3
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 3
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
@@ -2429,9 +2513,18 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 4
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 4
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
@@ -2441,13 +2534,34 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 2
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 2
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
                 "cooblemon:body_scale"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "bool_property",
+              "domain": "cooblemon:alpha",
+              "value": true
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:alpha_scale"
               ]
             }
           }
@@ -2524,9 +2638,18 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 0
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 0
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
@@ -2536,9 +2659,18 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 1
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 1
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
@@ -2548,9 +2680,18 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 3
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 3
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
@@ -2560,9 +2701,18 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 4
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 4
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
@@ -2572,13 +2722,34 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 2
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 2
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
                 "cooblemon:body_scale"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "bool_property",
+              "domain": "cooblemon:alpha",
+              "value": true
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:alpha_scale"
               ]
             }
           }
@@ -2964,9 +3135,18 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 0
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 0
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
@@ -2976,9 +3156,18 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 1
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 1
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
@@ -2988,9 +3177,18 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 3
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 3
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
@@ -3000,9 +3198,18 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 4
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 4
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
@@ -3012,13 +3219,34 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 2
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 2
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
                 "cooblemon:body_scale"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "bool_property",
+              "domain": "cooblemon:alpha",
+              "value": true
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:alpha_scale"
               ]
             }
           }
@@ -3164,9 +3392,18 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 0
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 0
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
@@ -3176,9 +3413,18 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 1
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 1
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
@@ -3188,9 +3434,18 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 3
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 3
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
@@ -3200,9 +3455,18 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 4
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 4
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
@@ -3212,13 +3476,34 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 2
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 2
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
                 "cooblemon:body_scale"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "bool_property",
+              "domain": "cooblemon:alpha",
+              "value": true
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:alpha_scale"
               ]
             }
           }
@@ -3282,9 +3567,18 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 0
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 0
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
@@ -3294,9 +3588,18 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 1
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 1
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
@@ -3306,9 +3609,18 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 3
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 3
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
@@ -3318,9 +3630,18 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 4
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 4
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
@@ -3330,13 +3651,34 @@
           },
           {
             "filters": {
-              "test": "int_property",
-              "domain": "cooblemon:size",
-              "value": 2
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "cooblemon:size",
+                  "value": 2
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "cooblemon:alpha",
+                  "value": false
+                }
+              ]
             },
             "add": {
               "component_groups": [
                 "cooblemon:body_scale"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "bool_property",
+              "domain": "cooblemon:alpha",
+              "value": true
+            },
+            "add": {
+              "component_groups": [
+                "cooblemon:alpha_scale"
               ]
             }
           }

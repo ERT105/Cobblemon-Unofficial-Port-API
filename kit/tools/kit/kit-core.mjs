@@ -3257,6 +3257,142 @@ for (const form of REGIONAL_FORMS) {
   (REGIONAL_FORMS_BY_SPECIES[form.species] ??= []).push(form);
 }
 
+// bp/src/data/retiredSpecies.ts
+var RETIRED_SPECIES = [
+  "raikou",
+  "entei",
+  "suicune",
+  "celebi",
+  "gulpin",
+  "swalot",
+  "kyogre",
+  "groudon",
+  "jirachi",
+  "deoxys",
+  "uxie",
+  "mesprit",
+  "azelf",
+  "dialga",
+  "palkia",
+  "heatran",
+  "giratina",
+  "cresselia",
+  "phione",
+  "manaphy",
+  "darkrai",
+  "shaymin",
+  "arceus",
+  "victini",
+  "vullaby",
+  "mandibuzz",
+  "cobalion",
+  "terrakion",
+  "virizion",
+  "tornadus",
+  "thundurus",
+  "reshiram",
+  "zekrom",
+  "landorus",
+  "kyurem",
+  "keldeo",
+  "meloetta",
+  "genesect",
+  "yveltal",
+  "zygarde",
+  "diancie",
+  "hoopa",
+  "volcanion",
+  "oranguru",
+  "passimian",
+  "typenull",
+  "silvally",
+  "tapukoko",
+  "tapulele",
+  "tapubulu",
+  "tapufini",
+  "cosmog",
+  "cosmoem",
+  "solgaleo",
+  "lunala",
+  "nihilego",
+  "buzzwole",
+  "pheromosa",
+  "xurkitree",
+  "kartana",
+  "guzzlord",
+  "necrozma",
+  "magearna",
+  "marshadow",
+  "stakataka",
+  "blacephalon",
+  "zeraora",
+  "meltan",
+  "melmetal",
+  "blipbug",
+  "dottler",
+  "orbeetle",
+  "zacian",
+  "zamazenta",
+  "kubfu",
+  "urshifu",
+  "glastrier",
+  "spectrier",
+  "calyrex",
+  "enamorus",
+  "pawmi",
+  "pawmo",
+  "pawmot",
+  "bombirdier",
+  "greattusk",
+  "screamtail",
+  "brutebonnet",
+  "fluttermane",
+  "slitherwing",
+  "sandyshocks",
+  "irontreads",
+  "ironbundle",
+  "ironhands",
+  "ironmoth",
+  "ironthorns",
+  "frigibax",
+  "arctibax",
+  "baxcalibur",
+  "wochien",
+  "chienpao",
+  "chiyu",
+  "roaringmoon",
+  "ironvaliant",
+  "koraidon",
+  "miraidon",
+  "okidogi",
+  "munkidori",
+  "fezandipiti",
+  "ogerpon",
+  "gougingfire",
+  "ragingbolt",
+  "ironcrown",
+  "terapagos",
+  "pecharunt"
+];
+var RETIRED_FORMS = [
+  "growlithe:hisuian",
+  "arcanine:hisuian",
+  "articuno:galarian",
+  "zapdos:galarian",
+  "moltres:galarian",
+  "darumaka:galarian",
+  "darmanitan:galarian",
+  "darmanitan:galar_zen",
+  "floette:eternal",
+  "ursaluna:bloodmoon",
+  "rayquaza:mega"
+];
+var SPECIES_SET = new Set(RETIRED_SPECIES);
+var FORM_SET = new Set(RETIRED_FORMS);
+function isBaseRetiredSpecies(species) {
+  return !!species && SPECIES_SET.has(species.toLowerCase());
+}
+
 // tools/kit/kit.ts
 import { spawnSync } from "node:child_process";
 
@@ -6743,6 +6879,7 @@ var MODIFIER_ASPECTS = /^(shiny|female|male|alpha.*)$/;
 async function convertAdditions(ns, input, assets, own, convert, additions) {
   const addonRoots = [.../* @__PURE__ */ new Set([path11.join(input, "assets", "cobblemon"), assets])].filter((d) => existsSync10(d));
   const looks = /* @__PURE__ */ new Map();
+  const bodies = /* @__PURE__ */ new Set();
   const resolverFiles = (await Promise.all(addonRoots.map((r) => walk4(path11.join(r, "bedrock", "pokemon", "resolvers"))))).flat();
   for (const file of resolverFiles.filter((f) => f.endsWith(".json"))) {
     const r = await readJson3(file);
@@ -6752,6 +6889,11 @@ async function convertAdditions(ns, input, assets, own, convert, additions) {
       if (!v.model && !textureRef(v.texture) && !v.poser) continue;
       const formAspects = (v.aspects ?? []).filter((a) => !MODIFIER_ASPECTS.test(a));
       if (formAspects.length === 0) {
+        if (isBaseRetiredSpecies(name)) {
+          bodies.add(name);
+          if (!looks.has(name)) looks.set(name, /* @__PURE__ */ new Set());
+          continue;
+        }
         logWarn(`${name}: the addon changes the species' default look; only forms can be changed in Cobblemon Bedrock (skipped)`);
         continue;
       }
@@ -6792,6 +6934,7 @@ async function convertAdditions(ns, input, assets, own, convert, additions) {
         continue;
       }
       const raw = await readJson3(file);
+      if (bodies.has(name)) await convert(raw, resolved.get(name), [jarAssets, ...addonRoots], { form: null, aspects: [] });
       for (const aspect of aspects) {
         await convert(raw, resolved.get(name), [jarAssets, ...addonRoots], { form: formIdOf(aspect), aspects: [aspect] });
       }
@@ -6992,7 +7135,7 @@ async function main() {
   const spriteJobs = [];
   const convert = async (raw, res, animRoots, addition) => {
     const name = speciesName(raw.name);
-    const entityName = addition ? `${name}_${addition.form}` : name;
+    const entityName = addition?.form ? `${name}_${addition.form}` : name;
     const id = `${ns}:${entityName}`;
     const baseAspects = addition?.aspects ?? [];
     const base2 = res?.resolve(baseAspects);
@@ -7160,6 +7303,13 @@ async function main() {
     };
     await buildEntity(null, []);
     await writeJson5(path11.join(rp, "animations", ns, `${entityName}.animation.json`), { format_version: "1.8.0", animations: renamed });
+    if (addition && !addition.form) {
+      const list = additions.get(name) ?? [];
+      list.unshift({ name: "", implement: { entity: id, battleClips, locators } });
+      additions.set(name, list);
+      logStep(`  ${id}: implements ${name} (no model in Cobblemon Bedrock), ${baseRoles.roles.size} poses, ${Object.keys(battleClips).length} battle clips`);
+      return;
+    }
     if (addition) {
       const list = additions.get(name) ?? [];
       list.push({ name: addition.form, entity: id, battleClips, locators });
@@ -7184,7 +7334,11 @@ async function main() {
   };
   for (const raw of rawSpecies) await convert(raw, resolved.get(speciesName(raw.name)), [assets], null);
   await convertAdditions(ns, args.input, assets, own, convert, additions);
-  const ADDITIONS = [...additions].map(([target, forms]) => ({ target, forms }));
+  const ADDITIONS = [...additions].map(([target, list]) => {
+    const body = list.find((f) => f.name === "" && f.implement);
+    const forms = list.filter((f) => f !== body);
+    return body ? { target, implement: body.implement, forms } : { target, forms };
+  });
   const sprites = args.sprites && spriteJobs.length ? await renderSprites(
     ns,
     [path11.join(args.input, "assets", "cobblemon"), assets].filter((d) => existsSync10(d)),

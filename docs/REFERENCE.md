@@ -10,7 +10,7 @@
 | `version` | Your add-on's version, shown in the content log. |
 | `moves` | New moves, based on Cobblemon Bedrock's. See [Moves](#moves). |
 | `species` | List of species (below). |
-| `additions` | Forms and looks for Cobblemon Bedrock species. See [Additions](#additions-to-cobblemon-bedrock-species). |
+| `additions` | Forms and looks for Cobblemon Bedrock species, and bodies for the ones without a model (API 34). See [Additions](#additions-to-cobblemon-bedrock-species). |
 | `spawn` | `{ entries, levels }`: where and at what level they spawn. |
 | `sprites` | UI textures per variant. |
 | `evolutions` | New evolutions for species that aren't yours. |
@@ -233,6 +233,49 @@ additions: [
 - Sprites for those forms go without namespace: `"cyndaquil|hisui_bias|0"`.
 - Your entity's behavior file is a full Pokémon entity, like your species'.
   The kit builds it for you from the mod's files.
+
+### Species without a model (`implement`)
+
+*API 34.* Cobblemon Bedrock has the data of every Cobblemon species, but some
+have no model: Ultra Beasts, many legendaries and a few others
+(`pokedex_entry` answers `available: false` for them). With `implement` your
+add-on gives one of them its body:
+
+```js
+additions: [
+  { target: "kartana", implement: { entity: "myaddon:kartana", battleClips, locators } },
+],
+spawn: { entries: [{ species: "kartana", biome: "end", bucket: "ultra-rare" }] },
+sprites: { "kartana||0": { pc: "…", face: "…" }, "kartana||1": { pc: "…", face: "…" } },
+```
+
+| Field | Notes |
+| --- | --- |
+| `implement.entity` | **Your** entity (`myaddon:…`) with the species' model. A full Pokémon entity, like your species'. |
+| `implement.battleClips`, `implement.locators` | As in a species. |
+| `implement.baseScale`, `implement.hitbox` | Optional. Override the mod's values for the species. |
+| `implement.cry` | Optional. Sound id of its cry in your RP. Defaults to `<addon>.pokemon.cry.<species>`. Cobblemon Bedrock's own cry for these species is silent. |
+
+From then on the species is a normal Cobblemon Bedrock species that uses your
+entity everywhere: your spawns, `give` and `spawn`, capture, PC and party,
+battles and raids, evolutions into and out of it, the Pokédex, shiny, and
+anything in Cobblemon Bedrock that picks species on its own (legendary spawns,
+trainer teams). Its data — types, stats, abilities, moves, evolutions — is
+Cobblemon's.
+
+- Only one add-on can implement a species. A second one gets an error.
+- If Cobblemon Bedrock has its own model for the species, now or in a later
+  version, **Cobblemon Bedrock's wins**: yours is ignored with a warning in the
+  content log and your add-on keeps loading.
+- Spawns can use it with no `form`. Sprites go without namespace:
+  `"kartana||0"`; they're used for all its forms that bring no sprites of their own.
+- Its forms work as with any species: `forms` in the same addition, with their
+  own entity if they change the model. A retired form of a species with a model
+  (like `growlithe` `hisuian`) comes back the same way: `forms` with an `entity`.
+- Without your add-on, those Pokémon stay saved in the PC and party, but can't
+  be sent out until it's installed again.
+- The kit does it for you: a resolver for a species without a model whose
+  variation has `aspects: []` becomes `<ns>:<species>` and an `implement` entry.
 
 ## Evolutions into your species
 
@@ -1573,7 +1616,7 @@ for (let i = 1; i <= 4; i++) {
 | `spawnDetail(ids)` | **API 3.** Cobblemon's own conditions for 1–32 entries. See [Spawn tables](#spawn-tables). |
 | `spawnEntries(species?)` | **API 3.** `{ ids }`: every spawn entry id, world and fishing, or only a species' ones. What Cobblenav's `catalogue grant all` and `grant species` use. See [Spawn tables](#spawn-tables). |
 | `fishingTable(player, bucket?)` | **API 3.** What can bite on the player's rod and how likely it is. See [Fishing](#fishing). |
-| `sprites([{ species, form?, shiny? }])` | **API 3.** `{ sprites: [{ species, form, shiny, sprite, face }] }`: texture paths for 1–64 Pokémon, to use as-is in your UI (resource pack textures are shared between packs). `null` when there's none. For a Pokémon the player hasn't seen, use `textures/ui/dex/mod/platform_unknown`, the mod's "unknown" picture that Cobblemon Bedrock's Pokédex shows. |
+| `sprites([{ species, form?, shiny? }])` | **API 3.** `{ sprites: [{ species, form, shiny, sprite, face }] }`: texture paths for 1–64 Pokémon, to use as-is in your UI (resource pack textures are shared between packs). `null` when there's none. From Cobblemon Bedrock 1.8.18, `face` is the square 64×64 side portrait of the party panel, the one its battle screens use (before, a 112×104 front face). For a Pokémon the player hasn't seen, use `textures/ui/dex/mod/platform_unknown`, the mod's "unknown" picture that Cobblemon Bedrock's Pokédex shows. |
 | `itemInfo(ids)` | **API 3.** `{ items: [{ id, kind, nameKey, icon }] }` for 1–64 item or block ids, Cobblemon Bedrock's or Minecraft's. See [Item icons and names](#item-icons-and-names). |
 | `battleGimmicks(player)` | **API 5.** `{ inBattle }`, and in a battle also `megaUsed`, `dynamaxUsed`, `teraUsed`, `zUsed`, `canMegaEvolve`, `canTerastallize`, `terastallized`, `teraType` and `pokemon` (the player's Pokémon in battle); API 6 adds `canDynamax`, `dynamaxed`, `gigantamax` and `dynamaxTurnsLeft`; API 8 adds `maxMoves`, what each move button turns into while dynamaxed (`move`, `maxMove`, `type`, `category`, `power`, `pp`, `maxPp`); API 12 adds `canZMove` and `zMoves`, what each move would become with the Z button on, only for the moves its crystal upgrades (`move`, `zMove`, `kind`, `type`, `category`, `power`, `pp`). See [One gimmick per battle](#one-gimmick-per-battle). |
 

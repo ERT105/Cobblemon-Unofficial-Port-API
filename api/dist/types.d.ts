@@ -126,17 +126,48 @@ export interface AddedForm extends SpeciesForm {
     /** Model points of your entity, for particles. */
     locators?: Record<string, number[][]>;
 }
+/**
+ * API 34. The body of a Cobblemon Bedrock species that has its data but no
+ * model (Kartana, Kyogre, Pawmot…: `available: false` in `pokedex_entry`).
+ */
+export interface SpeciesImplementation {
+    /** Your entity with the species' model: `myaddon:kartana`. A full Pokémon entity, like your species'. */
+    entity: string;
+    /** Battle animations of your entity. */
+    battleClips?: Record<string, [string, number, number?]>;
+    /** Model points of your entity, for particles. */
+    locators?: Record<string, number[][]>;
+    /** Overrides the species' `baseScale` (the mod's, by default). */
+    baseScale?: number;
+    /** Overrides the species' hitbox (the mod's, by default). */
+    hitbox?: {
+        width: number;
+        height: number;
+    };
+    /**
+     * Sound id of its cry, from your resource pack. Defaults to
+     * `<addon>.pokemon.cry.<species>` (`myaddon.pokemon.cry.kartana`).
+     */
+    cry?: string;
+}
 /** Forms (and looks) for a Cobblemon Bedrock species. */
 export interface SpeciesAddition {
     /** The Cobblemon Bedrock species: `cyndaquil`. */
     target: string;
-    forms: AddedForm[];
+    /**
+     * API 34. Gives a body to a species Cobblemon Bedrock has no model for. From
+     * then on it works everywhere with your entity. Ignored with a warning if
+     * Cobblemon Bedrock has its own model for it (now or in a later version).
+     */
+    implement?: SpeciesImplementation;
+    forms?: AddedForm[];
 }
 /** A spawn entry, using the mod's biome tags. */
 export interface SpawnEntry {
     /**
-     * One of your species, or a Cobblemon Bedrock one with a `form` you added.
-     * In an entry with `zone`, any Cobblemon Bedrock species too.
+     * One of your species, a Cobblemon Bedrock one with a `form` you added, or
+     * one you `implement` (API 34). In an entry with `zone`, any Cobblemon
+     * Bedrock species too.
      */
     species: string;
     /** A form of the same species, by its id (`alolan`). */
@@ -434,6 +465,7 @@ export interface AddonDefinition {
     /**
      * Keyed by `species|form|shiny`: `"myaddon:species||0"`, `"myaddon:species|alolan|1"`.
      * For a form you added to a Cobblemon Bedrock species: `"cyndaquil|hisui_bias|0"`.
+     * For a species you `implement` (API 34): `"kartana||0"`, `"kartana||1"`.
      */
     sprites?: Record<string, SpriteSet>;
     /** New evolutions for species that aren't the add-on's: `{ "pikachu": [ … ] }`. */
